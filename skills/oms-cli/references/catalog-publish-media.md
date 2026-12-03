@@ -2,24 +2,26 @@
 
 发布写入前必须读取[发布输入契约与错误恢复](catalog-publish-input.md)，并用 `catalog-publish input-schema <action>` 核对请求形状；不能从预览输出或历史数据猜输入。
 
-## 第 1 节 图片分三次确认
+示例以独立 CLI 的 `oms` 命令展示；Native 使用 `oms_cli` 参数数组，去掉 `oms` 并按原参数顺序传入，内联 JSON 作为一个字符串参数。业务选择与确认按 [oms-cli](../SKILL.md) 的实际宿主分支处理：优先调用实际 ask 工具，正文同时告知用户未看到卡片时如何回复确认；工具缺失或明确失败时按 [确认流程](../../oms-product/references/confirmation-flow.md) 等待明确文本确认，不绕过宿主强制审批。执行遵守宿主现有权限模式和 CLI guard，不额外引入强制审批策略。
 
-1. **上传确认**：展示用户提供的本地文件及用途；确认后 `oms catalog-media upload <file> --yes` 直接上传 file-app。
-2. **关联确认**：取得返回 `accessUrl` 后，展示要放入的主商品/SKU/渠道草稿及图片顺序，确认后调用对应更新命令。
-3. **发布确认**：关联成功不代表已发到渠道；保存草稿、预览影响，再单独确认 submit。
+## 第 1 节 按用户图片指令直接执行
+
+用户明确要求“把这张图设为商品主图”或“设为指定 SKU 图片”，且图片、目标和用途明确时，该指令已授权所需上传和绑定，不再分别询问。核实当前环境、IAM 登录及租户/商户上下文即可沿用授权；不新增认证步骤或反复确认。仍需读取最新对象版本和现有图片，确保不覆盖无关内容。
+
+1. **取得图片并上传**：Native 支持附件桥接时，按 [商品附件流程](../../oms-product/references/confirmation-flow.md) 第 4 节选择真实 reference，再通过 `oms_cli` 上传；外部直接运行 CLI 时，对获准的可读本地文件执行 `oms catalog-media upload <file> --yes`。只要求上传但未要求绑定时，不擅自关联商品。
+2. **直接关联并回读**：取得真实 `accessUrl` 后，按用户指定用途更新并回读。设主图时将其置于 `imageUrls` 首位，保留其他图片的相对顺序并避免重复，不清空旧图；设 SKU 图片时只更新目标 SKU 的 `defaultImageUrl`，不修改其他 SKU 或主商品图片。目标归属不匹配、图片/目标有歧义、图片上限不足或并发冲突改变操作影响时才停下说明或补问。上传成功但绑定失败不重新上传。
+3. **发布另行授权**：设图不等于授权发布到渠道；发布仍需针对最新预览按发布流程取得授权，不从图片指令推导。发布读取已存商品图及已保存的渠道图片覆盖，不重新从会话找图上传。
 
 ```bash
 oms catalog-media upload './images/tee-front.jpg' --dry-run
 oms catalog-media upload './images/tee-front.jpg' --yes
 ```
 
-`<file>` 是相对工作区根目录的路径，`generate_image` 返回的 `images/xxx.jpg` 原样传入即可，前导 `./` 或 `/` 都按根目录理解；报「文件不存在」时先用文件工具确认路径，不要换写法反复重试。
-
-此命令仅用于商品图片，不是通用文件上传。只支持 JPG/JPEG、PNG，非空且不超过 5 MiB；CLI 检查扩展名与文件头必须一致，拒绝 WebP/GIF/PDF/文档及改后缀文件，不自动转换。底层文件服务与 Native 聊天附件上传逻辑不变。dry-run 只展示请求与文件元信息，不上传。可在宿主实际支持的图片查看能力里预览，但不依赖专用 inspect/hash 工具。成功返回文件名、类型、大小、sha256、accessUrl、permanent；若使用 `--sha256 <已确认摘要>`，内容变化会被拒绝，须重新确认。
+此命令仅用于商品图片，不是通用文件上传。只支持 JPG/JPEG、PNG，非空且不超过 5 MiB；CLI 检查扩展名与文件头必须一致，拒绝 WebP/GIF/PDF/文档及改后缀文件，不自动转换。底层文件服务不变。Native 工具声明支持 `attachments list` 时，由宿主把当前会话选中的用户图（`source=user`）或成功生成图（`source=generated`）原文件交给 CLI，Agent 只使用返回的真实 reference 执行 `catalog-media upload <reference> --yes`，不读取服务器路径。生成图依据成功 `mcp__image_gen__GenerateImage` 元数据，历史用 `generated:<message-id>:<tool-call-id>:<file-index>` 定位；当前轮尚未保存历史的成功原图用宿主返回的 `generated-live:<turn-id>:<tool-call-id>:<file-index>`，其 `messageId=null`，同轮可直接上传，不等待历史落库或要求用户补发消息。当前轮结束、停止、重置或重连后重新列出历史引用；Native 通过平台 `GET /api/v1/open/sessions/{sessionId}/files?path=...` 读取原文件。`size=null` 表示原文件大小未知，不代表缩略图大小；仍需校验 5 MiB PNG/JPEG。绝不上传 200px 预览，不用 `ShareFiles` 一次性链接，不让模型传 path/url/base64。未部署该扩展时不能因加载 Skill 就假定桥接可用。外部直接运行 CLI 仍需同环境真实存在且实际可读的文件；远端 `filePath` 不能作为本地路径，没有可读文件或受支持的桥接时说明缺项，不伪造路径、引用或自动下载远端地址。dry-run 只展示请求与文件元信息，不上传。可在宿主实际支持的图片查看能力里预览，但不依赖专用 inspect/hash 工具。成功返回文件名、类型、大小、sha256、accessUrl、permanent；若使用 `--sha256 <已确认摘要>`，内容变化会被拒绝，须重新确认。
 
 文件服务地址由所选 profile 固定解析，不让 Agent 传 URL，也不让用户为上传另外配置 API key。dev/staging 对应预发文件服务；已有定制 prod/production profile 对应生产文件服务，并校验 IAM 环境一致。这不代表 CLI 已提供内置生产登录。上传请求没有服务端重放保证；超时或返回无效 URL 时如实报告“上传结果未知”，不自动重传。
 
-关联字段：主商品 `imageUrls`（首张主图，最多 15 张）；SKU `defaultImageUrl`；渠道草稿 `publishDraft.channelImageUrls` / `publishDraft.variantPrices[SKU_ID].channelImageUrl`。保留现有图片集合，先展示追加、替换、排序差异，不能把“上传一张”理解为清空旧图。只引用真实返回 URL，不伪造链接。
+关联字段：主商品 `imageUrls`（首张主图，最多 15 张）；SKU `defaultImageUrl`；渠道草稿 `publishDraft.channelImageUrls` / `publishDraft.variantPrices[SKU_ID].channelImageUrl`。保留现有图片集合，不能把“上传一张”理解为清空旧图；明确的设主图/SKU 图片指令直接执行，不追加绑定确认，未明确的追加/替换范围才询问。只引用真实返回 URL，不伪造链接。
 
 ## 包装结果只由服务端派生
 
@@ -31,7 +33,7 @@ oms catalog-media upload './images/tee-front.jpg' --yes
 
 ## 第 2 节 发布命令面
 
-下表前缀均为 `oms catalog-publish`。
+下表命令均加 `oms catalog-publish` 前缀；Native 按入口转换为 `oms_cli` 参数数组，`--data` 建议内联 JSON。外部沿用宿主固定的 profile；写入遵循 [oms-cli 执行边界](../SKILL.md)。
 
 | 命令 | 用途 / 输入 |
 |---|---|
@@ -44,17 +46,35 @@ oms catalog-media upload './images/tee-front.jpg' --yes
 | draft-update <jobId> | `--data` 保存 version、publishDraft，可带顶层 dynamicFields、dynamicFormSnapshotByInstallation |
 | draft-preview <jobId> | `--data` 的 version、forceDraftPublish；只读校验已保存草稿 |
 | draft-submit <jobId> | `--data --yes` 的 version、previewFingerprint、forceDraftPublish；触发渠道发布 |
-| draft-cancel <jobId> | `--data '{"version":2}' --yes` 取消草稿 |
+| draft-cancel <jobId> | `--data` 的 version 与 `--yes`；取消草稿，不是渠道下架 |
 | list, get <batchId> | 发布批次历史/逐渠道 job；list 可筛 master-product-id、status、operation-type、source-channel/code、installation-code、submitted-from/to |
 | workbench | 分页工作台，可筛 keyword/status/installation-code |
 | workbench-summary, workbench-stores | 工作台统计/店铺；summary 可筛 keyword/installation-code |
 | product-summaries | `--master-product-id` 可重复，查询商品发布摘要 |
 
-## 第 3 节 Agent 编排与真实输入
+## 第 3 节 Agent 执行步骤
 
-先查主商品/SKU、targets、forms，再识别缺项。通用字段放主商品；平台特殊要求按 form schema 填动态字段，不塞进通用属性。映射缺失先走映射分册；READY 仅表示当前校验通过，不等于业务审批。
+1. **读商品、选目标**：查询主商品/SKU 和 targets；通过实际 ask_single_choice/ask_multiple_choice 展示渠道选择卡并等待结果，已经通过本流程选择的目标不重复问；选择只授权准备草稿与预检，不是最终发布确认。展示 name、pluginCode、externalCode、installationCode，目标 id 是 salesChannelId，不是安装 ID。通用字段放主商品，渠道要求不反写通用属性。
+2. **读表单、补缺项与映射**：已有草稿先 draft-get；新任务先 draft-create 再 draft-get，取得 effectiveOperationType 后按选定 installation 读取 forms；规格/属性另读 field-schema，按当前渠道类目传 channelCategoryId。依据 schema 和 [映射分册](catalog-mappings-pairings.md) 解释缺项，按入口确认规则收集本次 channelFields 或共享映射的选择并等待结果；不猜 externalId，不借 dynamicFields 绕过字典。需要激活商品或修改映射时分别取得业务确认，不自动降级或跳过。
+3. **创建/保存草稿**：已有发布意图且目标、载荷已明确时，直接执行 draft-create 或 draft-update；不为已确认的发布意图追加保存确认。已有草稿先 draft-get，保留未改配置，使用最新 version；只把成功返回的 ID/版本作为后续输入。
+4. **技术预检与补全**：对已保存草稿调用 draft-preview，展示 READY/WARNING/BLOCKED、实际动作、价格/币种、图片、阻断与警告。预检 BLOCKED 不提交；按真实候选/schema 展示缺项推荐，通过选择卡收集类目、属性和规格。方案完整时展示全部补全项、作用范围及发布摘要，调用 ask_single_choice 提供“采用方案并发布”“修改方案”“暂不发布”。例如 Color/red/blue 只有真实候选支持且 SKU 对应明确时才推荐，不把示例当事实。用户确认“采用方案并发布”后保存并重新预检；同一确认方案通过后直接提交，不再追加最终发布确认卡。仍 BLOCKED、查询失败或无可行候选时说明剩余问题，不伪造修复成功。实际动作变化需重新读取 forms 与 field-schema 并核对方案。违规词检查未接入实际工具时标记“未执行”，READY 不表示合规审核、平台审核或用户审批通过。
+5. **最终确认与提交**：首次预检通过后必须展示最终发布确认卡。先在正文展示商品、店铺、实际动作、SKU 价格币种、图片、类目/属性/规格及警告，再调用 ask_single_choice 提供“确认发布”“修改方案”“暂不发布”；正文同时提示“如果没有看到确认卡，也可以回复‘确认发布’”；等待用户确认后才能 draft-submit。最初发布请求与渠道选择均不代替此确认。失败补全路径已确认“采用方案并发布”且复检同方案通过时，不重复出卡。ask 返回 pending_action_request 后停止等待，取消/未提交不得 submit。使用最新 version、previewFingerprint 和已确认的 forceDraftPublish，不自动设 true，不沿用旧 fingerprint。超出已确认范围或新增待决定风险时重新确认；仅刷新版本且方案与影响未变时重新预检，不重复询问。完整规则见 [确认流程](../../oms-product/references/confirmation-flow.md)。
+6. **回查并报告**：按真实 batch/job ID 查询，逐渠道报告成功、失败、处理中或未知。HTTP 成功/请求被接受不等于渠道上架；未知时附已知 ID 和错误，不无限等待，不重复创建或发布“试试看”。没有实际终态证据不宣称成功，也不承诺会话结束后自动通知。
 
-以下 ID、版本、安装 code、fingerprint 均需替换为实际查询结果；JSON 展示的是端点真实形状，不能整段盲执行：
+### 页面六步
+
+以上是 Agent 执行步骤，不是页面向导。当前页面顺序为：
+
+1. **价格设置**：价格规则与 SKU 价格/币种。
+2. **类目设置**：渠道类目及本次规格/属性 channelFields。
+3. **标题与描述**：本次渠道文案。
+4. **图片设置**：沿用当前图片步骤与执行边界。
+5. **合规检查（占位）**：违规词检查未执行，不表示已通过合规审核。
+6. **审阅与提交**：汇总本次配置、预览并确认提交。
+
+## 第 4 节 草稿字段与并发
+
+以下展示独立 CLI 的 shell 输入形状；所有命令沿用入口确定的同一 profile。示例 ID、金额、币种、版本和 fingerprint 不是已确认业务事实，须替换为本轮查询及用户确认的值；不要整段盲执行：
 
 ```bash
 oms catalog-publish targets
@@ -67,13 +87,13 @@ oms catalog-publish draft-submit 2070000000000000080 --data '{"version":2,"previ
 oms catalog-publish get 2070000000000000090
 ```
 
-草稿 update 是全量保存：从 draft-get 保留本次不改的配置，再构造请求；示例省略项不能机械覆盖已有草稿。null 覆盖值表示恢复继承，空文本/列表表示清空；`dynamicFields` 在请求顶层。只保存后再以新 version 预览，展示后端返回的 READY/WARNING/BLOCKED、价格、币种、问题与修复建议；BLOCKED 不提交，WARNING 解释后让用户决定。`forceDraftPublish` 会改变发布选择，不能为绕过问题自动设 true。
+草稿 update 是全量保存：从 draft-get 保留本次不改的配置，再构造请求；示例省略项不能机械覆盖已有草稿。null 覆盖值表示恢复继承，空文本/列表表示清空；`dynamicFields` 在请求顶层。只保存后再以新 version 预览。
 
-仅本次草稿的类目覆盖使用 `publishDraft.channelCategoryId` 和 `publishDraft.channelCategoryName`，值分别来自用户选定候选的 externalId 与 name（candidate.name 写入 channelCategoryName），不是 OMS categoryId。先 draft-get，保留现有 publishDraft、dynamicFields 与 dynamicFormSnapshotByInstallation，再替换这两个字段并携最新 version 保存；不是只发两个字段去覆盖整份草稿。清除本次类目覆盖时将两字段设为 null，恢复继承后须重新 preview，可能再次出现缺映射；此操作不写共享字典表。
+仅本次草稿的类目覆盖使用 `publishDraft.channelCategoryId` 和 `publishDraft.channelCategoryName`，值分别来自用户选定候选的 externalId 与 name（candidate.name 写入 channelCategoryName；共享映射请求的 externalName 也取 candidate.name），不是 OMS categoryId。先 draft-get，保留现有 publishDraft、dynamicFields 与 dynamicFormSnapshotByInstallation，再替换这两个字段并携最新 version 保存；不是只发两个字段去覆盖整份草稿。清除本次类目覆盖时将两字段设为 null，恢复继承后须重新 preview，可能再次出现缺映射；此操作不写共享字典表。
 
 价格规则 `base` 为 BASE_PRICE/COST_PRICE；percentage 是乘数百分比，110 表示 1.10 倍，fixedAdjustment 为固定调整。`variantPrices` 是 SKU ID → `{channelPrice,channelCurrency,channelImageUrl}` 的对象。CLI 校验输入形状后原样传递这些参数，不做定价/换汇算法；缺价格或币种不能编造，结果以服务端预览为准，没有 `prices-preview` 命令。
 
-变更主数据、映射、图片、草稿或价格后，重新保存/预览并确认，不能沿用旧 fingerprint；版本冲突先读新详情，不盲增版本。submit 返回成功只说明请求被接受，须按返回 batch/job ID 查询结果，逐渠道区分成功、失败、处理中。超时/未知先查当前 draft、批次/工作台；不能重复创建草稿或重复发布来“试一次”。没有明确结果就报告未知及已知 ID。
+变更主数据、映射、图片、草稿或价格后重新保存/预览；是否再次确认按第 3 节处理，同一补全方案已获发布授权且复检通过不重复确认。版本冲突先读新详情，不盲增版本。超时/未知先查当前 draft、批次/工作台；幂等头不等于所有端点都支持去重。externalProductId 属于渠道，新建处理中可为 null，不能仅凭 null 判定失败或渠道未创建。
 
 ## 第 5 节 本次渠道规格与属性
 
@@ -103,4 +123,4 @@ oms catalog-publish field-schema --installation-code shopify-1 --operation-type 
 - 换类目（含清除覆盖、恢复继承）必须重新查询 schema 并核对 channelFields。前端切换类目会清空 channelFields，但后端 PUT 不会自动清空；Agent 应展示影响，获得确认后显式清空或按新 schema 重建，不能机械保留旧规格/属性。
 - Shopify 返回 `SHOPIFY:GLOBAL` 缓存中的规格建议及受支持的简单 PRODUCT 属性，非实时类目 schema；传 channelCategoryId 不代表按该类目实时拉取定义。检查 `truncated`，为 true 时明确结果被截断，为 false 也不代表 Shopify 全部字段或实时全集。空结果、不可编辑或 schema 查询失败时不编造字段。
 
-保存时保留未改配置，携最新 version 执行 draft-update → draft-preview → 展示差异并确认 → draft-submit，使用新 previewFingerprint。实际动作、类目、channelFields 或 schema 发生变化后重新保存、预览和确认；BLOCKED 不提交，旧 fingerprint 和旧授权不能复用。CLI 校验固定输入结构后传递 JSON，不自动查询渠道 schema、修复映射或编排发布。
+保存时保留未改配置，携最新 version 执行 draft-update → draft-preview → 按第 3 节取得最终确认或沿用补全方案授权 → draft-submit，使用新 previewFingerprint。实际动作、类目、channelFields 或 schema 发生变化后重新保存、预览；超出已确认补全方案或新增业务风险才重新确认；BLOCKED 不提交，旧 fingerprint 和旧授权不能复用。CLI 校验固定输入结构后传递 JSON，不自动查询渠道 schema、修复映射或编排发布。

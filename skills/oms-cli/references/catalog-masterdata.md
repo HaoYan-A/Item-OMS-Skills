@@ -1,5 +1,7 @@
 # 商品主数据
 
+示例以独立 CLI 的 `oms` 命令展示；Native 使用 `oms_cli` 参数数组，去掉 `oms` 并按原参数顺序传入，内联 JSON 作为一个字符串参数。业务选择与确认按 [oms-cli](../SKILL.md) 的实际宿主分支处理：优先调用实际 ask 工具，正文同时告知用户未看到卡片时如何回复确认；工具缺失或明确失败时按 [确认流程](../../oms-product/references/confirmation-flow.md) 等待明确文本确认，不绕过宿主强制审批。执行遵守宿主现有权限模式与 CLI guard。
+
 ## 第 1 节 判断与读取
 
 先确认用户要维护 OMS 主商品、SKU 还是渠道草稿。`product` 是主商品，`variant` 是 SKU，`listing` 是渠道商品；同名不等于同一对象。通用属性、SKU 变体轴与渠道特殊字段不能混为一谈。
@@ -54,7 +56,7 @@ oms catalog product-locked-fields-update 2070000000000000001 --data '{"version":
 oms catalog archive 2070000000000000001 --yes
 ```
 
-`--data @payload.json`（先用文件工具写进工作区）适合大矩阵/组合体。CLI 原样传递 `version`、数组和 null，不生成版本、不合并并发差异、不计算 SKU 笛卡尔积。版本冲突后重新读取、解释差异、重新确认，不能只改 version 再发旧内容。字段的 null/空数组含义依端点而异，不能统一当“不修改”。
+`--data @payload.json` 适合大矩阵/组合体；也支持 stdin。CLI 原样传递 `version`、数组和 null，不生成版本、不合并并发差异、不计算 SKU 笛卡尔积。版本冲突后重新读取、解释差异、重新确认，不能只改 version 再发旧内容。字段的 null/空数组含义依端点而异，不能统一当“不修改”。
 
 创建前实际读取本分册，先根据用户资料和 schema 形成可解释草稿，一次列出全部 SKU 缺失或不确定内容；Agent 可给建议，但品牌/类目 ID、SKU、条码、重量、价格不能编造。主商品 `code` 合法，SKU 编码用 `sku`；售价用 `basePrice`，不是 `price`；单位用 `uomCode/weightUom/dimensionUom`，不是 unit/weightUnit/dimensionUnit。多规格用 `productClass=VARIATION_PARENT`，实体商品用 `productType=PHYSICAL_PRODUCT`，不是 `MULTI`；规格定义为 `options=[{name,values:[{value}]}]`，SKU 选项为 `selectedOptions={轴名:值}`，不是 specs 数组。不能因命令帮助或 dry-run 没报错就声称输入契约已验证，更不能先正式创建再逐项补首个错误。替换矩阵、BOM、模板前先读现有集合，向用户列出保留、新增、删除项；空数组不能作为省略字段的替代。
 
@@ -70,7 +72,9 @@ oms catalog archive 2070000000000000001 --yes
 
 顶层另需 code/name/productClass 和非空 variants；SIMPLE 恰好一个 SKU、selectedOptions 省略或为空。商品未传 status 默认 DRAFT，不将用户要求 ACTIVE 自动降级。不再询问或提交商品 `defaultWeight/defaultLength/...`、`defaultPackage*` 或 SKU `package*`；这些主数据字段已移除，仍须填写 SKU 自重和本体尺寸。品牌、类目、图片、条码、HS Code、产地不在这组通用11项内，但特定渠道可能要求。所有单位带明确数值口径，币种使用真实有效代码。
 
-SKU 编码/名称可以根据用户给定商品编码提出命名建议，先查询是否占用并经用户确认，不伪称已有标识。用户要求价格、尺寸估算时参考 product-assistant：标明仅为建议、依据与不确定性，未确认不进入请求；没有市场或成本资料不编造行情，不默认USD。ACTIVE 创建成功仅表示OMS档案满足当前校验，不等于渠道字段或映射齐全、已发布。
+SKU 查重和商品模糊查询仅提供已查范围内证据，不是唯一性保证；空页不能证明编码未占用，冲突以服务端结果为准，不自动换编码重建。
+
+SKU 编码/名称可以根据用户给定商品编码提出命名建议，先查询是否占用并经用户确认，不伪称已有标识。用户要求价格、尺寸估算时参考 [oms-product](../../oms-product/SKILL.md)：标明仅为建议、依据与不确定性，未确认不进入请求；没有市场或成本资料不编造行情，不默认USD。ACTIVE 创建成功仅表示OMS档案满足当前校验，不等于渠道字段或映射齐全、已发布。
 
 ## 第 4 节 商品耗材、组套与序列号
 

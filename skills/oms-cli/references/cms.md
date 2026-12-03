@@ -1,16 +1,67 @@
 # CMS 内容与视频命令
 
-内置工作台使用 `oms_cli`，参数数组从资源名开始。所有 ID 用字符串，租户与商户取当前上下文。查询可由前台执行，草稿、上传、渲染操作交给获准写入的 Worker。工作台关闭该商户写入时，可继续查询原内容与任务。
+内置工作台使用 `oms_cli`，参数数组从资源名开始（直接终端运行则在前面加 `oms`）。所有 ID 用字符串，租户与商户取当前上下文。查询可由前台执行，草稿、上传、渲染操作需要获准写入；工作台关闭该商户写入时，可继续查询原内容与任务。
+
+- 业务编排与发布确认见 [oms-cms](../../oms-cms/SKILL.md) 与 [确认与结果流程](../../oms-cms/references/confirmation-flow.md)。
+- 社交媒体只读分析命令见 [CMS 社交媒体分析命令](cms-analytics.md)。
+- 会话附件上传与异常恢复见 [CMS 会话图片与异常恢复](cms-attachments-recovery.md)。
+
+## 第 1 节 查询
 
 | 操作 | 命令 |
 |---|---|
-| 找账号、草稿及版本 | `cms accounts`、`cms content-list`、`cms content-get <contentId>`、`cms revisions <contentId>` |
-| 导入用户选定的图片或配音 | `cms-media upload <工作区相对路径>`、`cms-media upload-audio <工作区相对路径>` |
-| 新建或改草稿 | `cms content-create --data <JSON>`、`cms content-update <contentId> --data <JSON>`，正文为 `{title,body,fileIds}`，更新另带当前 `version` |
-| 查发布批次或账号任务 | `cms publication-by-request-key --request-key <原发布键>`、`cms publication-list --content-id <contentId>`、`cms publication-get <publicationId>` |
-| 对账平台结果 | 确认目标处于 `UNKNOWN` 后，用 `cms publication-reconcile <publicationId>` 请求对账，再读原任务 |
-| 查看可用视频模式、历史和进度 | `cms-video capabilities`、`cms-video history`、`cms-video status <jobId>` |
-| 提交与找回视频 | `cms-video create --data <JSON>`、`cms-video by-request-key --request-key <原渲染键>` |
-| 继续生成或应用成片 | 服务端返回 `canRetry` 且用户要求继续时用 `cms-video retry <jobId> --yes`；草稿冲突时按用户选择用 `cms-video apply <jobId> --yes --data <JSON>` |
+| 查社交账号 | `cms accounts`（返回 `id/platform/displayName/status/publishingEnabled`） |
+| 查内容列表 | `cms content-list --keyword <词> --size 10`（支持 `--page/--size/--keyword`） |
+| 查内容详情与版本 | `cms content-get <contentId>`、`cms revisions <contentId>`（最多返回 100 条不可变版本，版本标识为 `id`） |
+| 查发布批次或逐账号任务 | `cms publication-by-request-key --request-key <原发布键>`、`cms publication-list --content-id <contentId> --size 10`、`cms publication-get <publicationId>` |
+| 查社交媒体分析 | `cms social-analytics ...`（参数与视图见 [CMS 社交媒体分析命令](cms-analytics.md)） |
+| 查视频模式、历史与进度 | `cms-video capabilities`、`cms-video history`、`cms-video status <jobId>`、`cms-video by-request-key --request-key <原渲染键>` |
 
-发布、预约、取消及人工重试由前台 `cms_publication_confirm` 准备并核对业务确认卡。Worker 在报告中给出真实的内容 ID、版本、媒体文件或作业 ID。用户在工作台的 CMS 编辑器上传 MP4，Agent 接收 CMS 草稿或媒体引用。用户图片与生成图均从用户明确选定的工作区文件读取，保留顺序。
+任务列表的 `--platform`、`--account-id`、`--status` 可重复（如 `--status UNKNOWN --status FAILED`），另支持 `--keyword/--from/--to`。账号必须来自真实查询，核对 `publishingEnabled`，最终以服务端平台校验为准；版本查询不是分页接口，准确版本未返回时停止，不替换为当前版本。
+
+## 第 2 节 媒体导入与草稿保存
+
+- 导入用户选定的图片或配音：`cms-media upload <文件或附件引用> --yes`、`cms-media upload-audio <文件> --yes`（音频支持 WAV/MP3/M4A、最大 20 MiB；图片支持 JPEG/PNG、单张最大 5 MiB）。
+- 新建或修改草稿：
+
+```bash
+oms cms content-create --data '{"title":"活动预告","body":"本周活动开始啦","fileIds":["2071234567890123459"]}'
+oms cms content-update <contentId> --data '{"title":"活动预告","body":"更新正文","fileIds":[],"version":1}'
+```
+
+标题必填、最多 200 字符；正文最多 10,000 字符；`fileIds` 按最终展示顺序、最多 4 个字符串 ID，无图片时传 `[]`，正文和图片不能同时为空。更新必须带整数 `version`，冲突时不覆盖。
+
+保存返回内容 ID 后 CLI 自动回读真实 `version/revisionId`。若回读失败，错误携带 `error.data.contentId` 与 `status:UNKNOWN`；用该 ID 查询，不再次创建。文件 ID 只能来自成功上传或已核实的当前内容，不用商品图片 URL 替代。
+
+## 第 3 节 活动视频渲染
+
+先用 `cms-video capabilities` 核实可用模式，按用户选定模式与素材提交异步渲染：
+
+```bash
+oms cms-video create --data '{"title":"日出活动","body":"活动文案","renderSpec":{"scenes":[{"fileId":"2071234567890123459","durationSeconds":4,"caption":"开场字幕"}],"output":{"width":1080,"height":1920,"fps":30,"bitrateKbps":6000}}}'
+```
+
+- 创建立即返回 `id/status=QUEUED`。用 `cms-video status <jobId>` 查询进度；`PREPARING/RENDERING/UPLOADING` 为正常中间态，不在单回合持续轮询到超时。
+- `SUCCEEDED` 返回 `contentId/revisionId/videoFileId/posterFileId/projectFileId`，此时仍只是草稿，发布前须走确认流程。
+- `READY_TO_APPLY` 表示渲染期间原草稿版本已变化：按用户选择执行 `cms-video apply <jobId> --data '{}' --yes` 新建草稿，或传 `targetContentId/expectedContentVersion` 应用到当前版本，不自动覆盖。
+- 服务端返回 `canRetry` 且用户要求继续时，执行 `cms-video retry <jobId> --yes`；超时先用 `cms-video by-request-key --request-key <原渲染键>` 找回，避免重复提交。
+
+## 第 4 节 发布与任务动作
+
+内置工作台由前台 `cms_publication_confirm` 准备并核对确认卡；外部 CLI 在取得完整方案确认后提交：
+
+```bash
+oms cms publish <contentId> --data '{"revisionId":"2071234567890123457","accountIds":["101","102"],"scheduleZone":"Asia/Shanghai"}' --yes
+```
+
+- `revisionId` 必须属于显式 `contentId` 且为已确认的不可变版本；`accountIds` 为 1–20 个不重复字符串 ID。
+- 立即发布省略 `scheduledAt`，仍显式传 IANA `scheduleZone`；预约另加带明确偏移的 `scheduledAt`（如 `2026-12-01T10:00:00+08:00`）。
+- CLI 内部核验准确 revision 仅允许纯文字、JPEG/PNG 图集或单个合规 MP4（最大 50 MiB、最长 180 秒）。`--dry-run` 只输出请求计划，不是平台预检。
+
+| 动作 | 命令与语义 |
+|---|---|
+| 取消发布任务 | `cms publication-cancel <publicationId> --yes`（仅 `SCHEDULED/READY_TO_DISPATCH` 可取消，不删除已公开帖子） |
+| 人工重试 | `cms publication-retry <publicationId> --yes`（仅 `REJECTED/FAILED` 且无外部帖子 ID 可重试，会立即提交；原任务转 `CANCELLED`） |
+| 对账平台结果 | `cms publication-reconcile <publicationId>`（确认处于 `UNKNOWN` 后请求对账，再回查原任务；属写操作） |
+
+CMS 写端点没有重放去重保证，失败或超时先查记录，不自动重试。

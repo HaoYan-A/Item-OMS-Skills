@@ -33,7 +33,10 @@ oms --profile <profile> whoami
 
 | 任务 | 同 Skill 分册 |
 |---|---|
+| 外部宿主安装、用户登录、配置目录持久会话与只读连通核验 | [外部运行接入](references/external-runtime.md) |
 | CMS 图文、视频草稿、渲染进度、社交账号和逐账号发布结果 | [CMS 内容与视频](references/cms.md) |
+| CMS 社交媒体账号日报总览、趋势与账号排名只读查询 | [CMS 社交媒体分析命令](references/cms-analytics.md) |
+| CMS 会话附件选择、原图上传与写操作异常恢复 | [CMS 会话图片与异常恢复](references/cms-attachments-recovery.md) |
 | 找销售订单、查金额和 SKU 实发量、待办、审核与资金流水 | [销售订单](references/sales-orders.md) |
 | 销售订单建单、快建 SKU、改单、取消与恢复 | [销售订单建单与生命周期](references/sales-lifecycle.md) |
 | 销售订单渠道改单、履约承诺、异常处置和发货台账 | [销售订单履约与变更](references/sales-fulfillment.md) |
@@ -65,7 +68,7 @@ oms --profile <profile> whoami
 | 图片上传、关联、发布草稿、价格、渠道结果 | [图片与渠道发布](references/catalog-publish-media.md) |
 | **Amazon FBA 商品发布：productType、变体主题、规格映射、AI 建议生成** | [Amazon FBA 发布](references/catalog-publish-amazon-fba.md) |
 
-商品首次写入前必须实际读取对应分册，不能只加载本索引：建品读商品主数据及逐 SKU 缺项清单；发布读图片与渠道发布、[发布输入契约](references/catalog-publish-input.md)，并查询 `catalog-publish input-schema <action>`。不能从历史响应或命令帮助猜输入。只读当前任务需要的分册。商品 CLI 逐条封装已有接口；语义理解、缺项诊断、候选解释及操作顺序由 Agent 负责，不需要专用商品执行工具。需要分析、资料完善、价格或文案建议时，可搭配同一宿主实际已加载的 `product-assistant`（源码位于 `oms-product-agent/skills/product-assistant/`，本目录不再包含副本）；普通查询与明确字段的修改不强制加载它。只分发 oms-cli 也能使用本技能命令，product-assistant 是可选业务指导。
+商品首次写入前必须实际读取对应分册，不能只加载本索引：建品读商品主数据及逐 SKU 缺项清单；发布读图片与渠道发布、[发布输入契约](references/catalog-publish-input.md)，并查询 `catalog-publish input-schema <action>`。不能从历史响应或命令帮助猜输入。只读当前任务需要的分册。商品 CLI 逐条封装已有接口；语义理解、缺项诊断、候选解释及操作顺序由 Agent 负责，不需要专用商品执行工具。需要商品分析、资料完善、价格或文案建议时，可搭配 [oms-product](../oms-product/SKILL.md)；普通查询与明确字段的修改不强制加载它。只安装 `oms-cli` 也能使用本技能命令，`oms-product` 是可选业务指导。
 
 ## 第 3 节 输出与查询
 
