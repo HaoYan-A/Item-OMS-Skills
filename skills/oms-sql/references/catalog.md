@@ -555,6 +555,8 @@ OMS 渠道批量推送中某个平台的一次实际推送任务
 | `deleted` | smallint |  |
 | `next_delivery_at` | timestamp without time zone | 下一次允许认领投递的 UTC 时间，空表示未认领，不改变冻结发布内容 |
 | `delivery_attempt_count` | integer | OMS 投递认领次数，恢复仍使用原发布尝试与幂等键 |
+| `sales_channel_id` | bigint | 冻结发布目标的销售渠道主键；旧任务无法唯一定位时为空，不得默选安装下的首渠道 |
+| `callback_version` | bigint | 当前冻结发布尝试已应用的单调回调版本；空表示插件未提供版本 |
 
 ## catalog_channel_publish_job_event
 

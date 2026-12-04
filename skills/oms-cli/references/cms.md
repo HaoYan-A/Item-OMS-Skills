@@ -65,3 +65,9 @@ oms cms publish <contentId> --data '{"revisionId":"2071234567890123457","account
 | 对账平台结果 | `cms publication-reconcile <publicationId>`（确认处于 `UNKNOWN` 后请求对账，再回查原任务；属写操作） |
 
 CMS 写端点没有重放去重保证，失败或超时先查记录，不自动重试。
+
+## 第 5 节 核对发布结果与帖子链接
+
+1. 沿用当前商户及本次发布确认回执里的 `publicationIds`，逐条调用 `cms publication-get <publicationId>`。只有原发布请求键时，先用 `cms publication-by-request-key --request-key <原发布键>` 找回任务 ID；只有内容 ID 时，先用 `cms publication-list --content-id <contentId>` 找任务。同一内容有多次发布且目标不明确时，请用户按账号、版本或发布时间选择。
+2. 从详情读取 `status`、`accountDisplayName`、`error` 和 `externalPostUrl`，按账号回复。处理中、失败、取消或待对账时，按实际状态说明；追问链接时也查原任务详情。
+3. 已发布且 `externalPostUrl` 有值时，直接展示指向该地址的「查看帖子」；已发布且字段明确为空时，提示「已发布，暂未取得公开链接」；详情查询失败或字段缺失时，说明公开链接未能核实。帖子 ID 可作核对依据，公开链接取自详情中的 `externalPostUrl`。

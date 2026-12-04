@@ -670,6 +670,7 @@
 | `inactive_detail` | character varying | 上游错误原文摘要，供商户区分同一原因码下的不同处置方式（如令牌被撤销 vs 店铺欠费）。 内容由插件负责、OMS 不做脱敏：OMS 无法对自由文本判断哪些是客户数据，契约上要求插件只传协议级文案、不传响应体，OMS 侧只做 512 字长度校验。例：Shopify HTTP 402 |
 | `order_change_decision_mode` | character varying | 订单变更请求决定模式：MANUAL / AUTOMATIC，与自动履约独立 |
 | `notify_customer_on_shipment` | boolean | 仓库发货后通知买家：TRUE 发货首次同步到渠道时要求渠道通知买家 / FALSE 不通知（默认）。更正运单、发货同步重新开启后补推的积压发货一律不通知；仅插件声明支持（plugin.supports_notify_customer）时可开启 |
+| `external_target_key` | character varying | 插件安装内授权目标的不透明键，由插件生成；空表示单渠道模式，非空按安装和目标键隔离 |
 
 ## sales_channel_business_info
 

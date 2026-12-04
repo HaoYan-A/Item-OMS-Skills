@@ -28,7 +28,7 @@
 | `reference_no` | character varying | 上游业务参考号；OMS 下发的单以 OMS 为准、仓库快照不覆盖，仓库直建的单跟随仓库 |
 | `rma_no` | character varying | 退货授权号 |
 | `receipt_type` | character varying | 仓库单据类型原话（开放词表，纯审计展示）；收敛分类由插件在 receiptCategory 契约字段给出，本列不参与判断；仓库存量迁移单存在空值，允许为空 |
-| `receipt_category` | character varying | 收敛分类：PURCHASE 采购收货 / TRANSFER 调拨收货 / RETURN 退货收货 / OTHER 其他；由插件翻译层按自家单据类型词表显式映射，词表外由消化段按 OTHER 安全降级；在途口径按分类过滤 |
+| `receipt_category` | character varying | 收货分类，取内置值或自动值。内置值：PURCHASE 采购收货 / TRANSFER 调拨收货 / RETURN 退货收货 / MATERIAL_PURCHASE 物料采购 / ASSEMBLY 组装收货 / INVENTORY_RECEIPT 库存收货 / CUSTOMER_TRANSFER 客户转入 / OTHER 其他（仓库没给单据类型）；只有 PURCHASE / TRANSFER / RETURN 能用来建单。自动值：仓库插件映射不到、原样上报的仓库单据类型，规整为大写下划线形式后存下（如 TRANSLOAD），只出现在仓库直建的单上。在途口径按分类过滤 |
 | `status` | character varying | OMS 派生状态：PENDING 已建单未获仓库回执（手工下发单专属，不计在途）/ IN_TRANSIT 在途 / RECEIVING 收货中 / RECEIVED 已收完 / CLOSED_SHORT 短收关单 / CANCELLED 已取消（唯一硬终态） |
 | `external_status` | character varying | 仓库状态原话（开放词表，纯审计展示）；状态派生走快照的标准生命周期词，本列不参与判断 |
 | `exception_flag` | smallint | 异常旁路旗：1 有异常 / 0 正常；EXCEPTION 标准生命周期信号走这里，主状态不动 |

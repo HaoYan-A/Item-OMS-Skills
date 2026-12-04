@@ -163,8 +163,8 @@
 | `pending_revision` | jsonb | 行编辑修改稿（JSONB）：目标行清单 + 操作人 + 请求时间。非空表示存在待应用的行修改（配合 CANCEL_REQUESTED 状态即「修改重下中」）；改道收口应用后清空，撤单被拒或用户取消时作废清空 |
 | `external_import_order_code` | character varying | 外部系统单号：接口导入时由外部系统提供，Excel 导入时取表格里的外部单号，是重复推送 / 重复上传的去重锚点；页面手工建单、履约派发等其余建单路径为空 |
 | `external_app_installation_id` | bigint | 推单进来的外部应用安装实例 id，接口导入建单时写入；Excel 导入与其余建单路径为空 |
-| `currency` | character varying | 单据币种，ISO 4217 编码如 USD；销售来源建单时取自销售订单，空表示该单无金额上下文（调拨腿 / 仓库直建镜像等）。单据内单币种：本列非空时行级币种必须为空或与之相同 |
 | `ship_to_store_no` | character varying | 收货方门店号 / DUNS 编码，零售商路由用（EDI 940 N1 段 id code），随收货地址下发仓库 |
+| `currency` | character varying | 单据币种，ISO 4217 编码如 USD；销售来源建单时取自销售订单，空表示该单无金额上下文（调拨腿 / 仓库直建镜像等）。单据内单币种：本列非空时行级币种必须为空或与之相同 |
 | `ship_from_country_code` | character varying | 发货国家 ISO 3166-1 alpha-2 编码（如 US），快照自 Location；NULL=无可信编码（仓库地址归一不上 / 全名被仓库回写改动后清空）。下发 WMS 优先取本列，展示用 ship_from_country |
 | `ship_from_province_code` | character varying | 发货省/州 ISO 3166-2 编码（如 US-CA），快照自 Location；NULL=无可信编码。下发 WMS 优先取本列（插件剥前缀成裸缩写），展示用 ship_from_province |
 | `ship_to_street2` | character varying | 收货街道地址第二行（公寓号 套房号等），快照自履约单，与第一行分列不拼接 |
@@ -283,6 +283,9 @@
 | `expiration_date` | date | 指定到期日（纯日历日期，不作时区转换）；空表示未指定，与 expire_date_after 最低效期要求及实发批次效期独立 |
 | `retailer_sku` | character varying | 零售商货号快照：建单当刻按零售商 SKU 映射冻结的零售商侧货号，对外发货 webhook 行 sku 优先取它；导入命中映射时为命中的报文原值，由履约单生成时为按零售商与规格反查的映射值；未命中映射为空 |
 | `owner_rule` | jsonb | 行货主由零售商货主规则定出时的规则来源（JSONB），为空表示行货主不是规则定的（手填、导入或仓库回报）。结构：ruleId 规则 id；scope 规则范围 ALL_PRODUCTS 全部商品 / SELECTED_PRODUCTS 指定商品。建单时定下，改规则不影响已建的单；换仓、自动分仓重落时按新仓重新挑；行货主改了（页面改单或仓库改绑）时清空 |
+| `substituted_from_variant_id` | bigint | 原商品 master_variant.id：本行是用替代商品补这个原商品时有值，例 5001；普通行为空 |
+| `substituted_from_sku` | character varying | 原商品 SKU 快照，例 FULL-PACK-01；普通行为空 |
+| `substitution_ratio` | integer | 建单时的倍率快照：1 个原商品订单单位 = 几个替代商品单位，例 2；普通行为空 |
 
 ## outbound_order_claim
 

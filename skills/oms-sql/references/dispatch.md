@@ -63,3 +63,51 @@
 | `name` | character varying | 规则组名称：运营可读，同商户内不重名 |
 | `display_order` | integer | 规则组显示顺序：升序，值越小越先匹配（组间整单互斥首命中按此遍历） |
 | `group_when` | jsonb | 规则组级 When 条件：JSONB 数组 [{field,op,values}]，整单匹配（AND）；空数组或 NULL 表示全命中兜底组 |
+
+## substitution_rule
+
+缺货替代规则：原商品在某个仓缺货时按倍率改发替代商品，一行是一组「原商品 → 替代商品 + 替代商品单位」
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `id` | bigint |  |
+| `master_variant_id` | bigint | 原商品（顾客下单的商品），master_variant.id |
+| `substitute_variant_id` | bigint | 替代商品，master_variant.id；不能等于原商品 |
+| `master_uom_code` | character varying | 原商品单位，原商品的 OMS 单位编码 master_variant_uom.oms_uom_code；同一原商品下各行相同，例 EA |
+| `substitute_uom_code` | character varying | 替代商品单位，替代商品的 OMS 单位编码 master_variant_uom.oms_uom_code，例 CS |
+| `ratio` | integer | 替代倍率：1 个 master_uom_code 的原商品 = ratio 个 substitute_uom_code 的替代商品，正整数，按配置原样使用、不折算基准单位，例 12 |
+| `priority` | integer | 同一原商品下替代商品的先后，升序，值越小越先用 |
+| `enabled` | smallint | 是否启用：1 启用 / 0 停用 |
+| `retailer_scope` | character varying | 零售商订单的适用范围：ALL 全部零售商 / SELECTED 只限 retailer_ids 里的零售商 / NONE 不适用零售商订单。没有零售商的订单不看本列，启用即适用 |
+| `retailer_ids` | jsonb | 适用的零售商 retailer.id 数组，仅 retailer_scope = SELECTED 时有值，例 [1930000000000101, 1930000000000102]；其余取值为空 |
+| `create_time` | timestamp without time zone |  |
+| `update_time` | timestamp without time zone |  |
+| `deleted` | smallint |  |
+
+## substitution_log
+
+缺货替代日志：自动分仓给原商品不够发的行检查替代规则，一次分仓里的一行记一条
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `id` | bigint |  |
+| `fulfillment_order_id` | bigint | 履约单 id |
+| `fulfillment_order_line_id` | bigint | 履约单行 id，即订单要的原商品那一行 |
+| `sales_order_id` | bigint | 销售订单 id，手工建的履约单可能为空 |
+| `sales_order_no` | character varying | 销售订单号快照，例 SO-20261201-0012 |
+| `retailer_code` | character varying | 零售商编码快照；不是零售商订单时为空 |
+| `retailer_name` | character varying | 零售商名称快照；不是零售商订单或主数据里找不到时为空 |
+| `trigger_type` | character varying | 触发方式：INITIAL_DISPATCH 首次分仓 / AUTO_RESCAN 挂起单定时重扫（只在本轮建出了出库单时记）/ MANUAL_RESCAN 手动重新分仓 |
+| `master_variant_id` | bigint | 原商品 master_variant.id |
+| `sku` | character varying | 原商品 SKU 快照 |
+| `uom_code` | character varying | 下单单位，例 EA |
+| `ordered_qty` | integer | 本次分仓要发的原商品数量（下单单位），已发过的不算 |
+| `original_shipped_qty` | integer | 本次直接发原商品的数量（下单单位） |
+| `substituted_qty` | integer | 本次用替代商品补上的原商品数量（下单单位），例 3 表示补了 3 个原商品 |
+| `short_qty` | integer | 本次分仓后还缺的原商品数量（下单单位） |
+| `result` | character varying | 结果：SUBSTITUTED 全部用替代商品发出 / PARTIAL 原商品发一部分其余用替代商品补齐 / OUT_OF_SCOPE 还缺货且没有一条规则在这家零售商的范围内 / INSUFFICIENT 用了替代商品也还缺货 |
+| `shipments` | jsonb | 实际发货明细数组，每项：仓库 locationId、locationName，出库单 outboundOrderId、outboundOrderNo，商品 variantId、sku，数量 quantity、单位 uomCode，用的规则 ruleId（发原商品时为空） |
+| `trace` | jsonb | 判断过程：rules 为原商品下每条规则的判断（含已停用），warehouses 为各仓原商品与各替代商品的可用量、用量或用不了的原因；数量按当时库存 |
+| `create_time` | timestamp without time zone |  |
+| `update_time` | timestamp without time zone |  |
+| `deleted` | smallint |  |
