@@ -8,7 +8,27 @@ Install with a single command via the [`skills`](https://skills.sh) CLI, and pai
 
 ## Quick Start
 
-### 1. Install the OMS CLI
+### 1. Recommended: Install the Auto-Discovery Entry Skill (`oms-find-skills`)
+
+Install just **one** skill, and your AI agent will automatically recognize which Item OMS skill is needed for any task and install it on demand:
+
+```bash
+npx skills add HaoYan-A/Item-OMS-Skills --skill oms-find-skills -g
+```
+
+Or install **all** Item OMS skills at once:
+
+```bash
+npx skills add HaoYan-A/Item-OMS-Skills -g
+```
+
+Discover available skills without installing:
+
+```bash
+npx skills add HaoYan-A/Item-OMS-Skills --list
+```
+
+### 2. Install the OMS CLI (`@obsidian-oms/cli`)
 
 Requires **Node.js >= 20.10** (and **Node.js >= 22.20** for `npx skills`).
 
@@ -30,34 +50,6 @@ oms whoami
 > Do not install the unrelated unscoped `oms-cli` package from npm — both register the `oms` command.
 > Installing `@obsidian-oms/cli` from npm does not remove the IAM confidential-client secret requirement; never paste secrets or tokens into an agent conversation.
 
-### 2. Install Agent Skills
-
-Install all Item OMS skills into your current project:
-
-```bash
-npx skills add HaoYan-A/Item-OMS-Skills
-```
-
-Install globally across all projects:
-
-```bash
-npx skills add HaoYan-A/Item-OMS-Skills -g
-```
-
-Install a specific skill or target a specific agent:
-
-```bash
-npx skills add HaoYan-A/Item-OMS-Skills --skill oms-cli
-npx skills add HaoYan-A/Item-OMS-Skills --skill oms-product -a claude-code
-npx skills add HaoYan-A/Item-OMS-Skills --skill oms-sql -a codex
-```
-
-Discover available skills without installing:
-
-```bash
-npx skills add HaoYan-A/Item-OMS-Skills --list
-```
-
 ---
 
 ## Available Skills
@@ -66,12 +58,13 @@ All skills follow the open [Agent Skills specification](https://skills.sh) with 
 
 | Skill | Description | Install |
 | :--- | :--- | :--- |
-| **`oms-cli`** | Complete OMS CLI playbook: orders, fulfillment, inbound/outbound, inventory, catalog, rule center, Connection Center, CMS, operations diagnostics, and external CLI login guide. | `npx skills add HaoYan-A/Item-OMS-Skills --skill oms-cli` |
-| **`oms-sql`** | Read-only SQL query playbook for `oms sql`: allow-listed tables, join paths, soft-delete rules, example queries, and 16 domain schema references. | `npx skills add HaoYan-A/Item-OMS-Skills --skill oms-sql` |
-| **`oms-product`** | Product catalog & publishing guide: product analysis, missing-field checklists, reference pricing, image binding, and guided channel publishing (paired with `oms-cli`). | `npx skills add HaoYan-A/Item-OMS-Skills --skill oms-product` |
-| **`oms-cms`** | CMS content & social publishing guide: image/video drafts, FilmCraft video rendering, social account selection, scheduled/immediate publishing, cancellation, and retry (paired with `oms-cli`). | `npx skills add HaoYan-A/Item-OMS-Skills --skill oms-cms` |
-| **`oms-cms-analytics`** | Read-only social media analytics guide: daily KPIs, platform breakdown, trends, account rankings, data freshness/coverage, and period-over-period comparisons (paired with `oms-cli`). | `npx skills add HaoYan-A/Item-OMS-Skills --skill oms-cms-analytics` |
-| **`oms-amazon-fba`** | Guided Amazon FBA product publishing workflow: `productType` recommendations, variation theme mapping, required attributes, and submission (paired with `oms-cli`). | `npx skills add HaoYan-A/Item-OMS-Skills --skill oms-amazon-fba` |
+| **`oms-find-skills`** | **Start here (auto-discovery).** Teaches your AI agent what every Item OMS skill does and lets it dynamically discover and install the right skill (and `@obsidian-oms/cli`) on demand. | `npx skills add HaoYan-A/Item-OMS-Skills --skill oms-find-skills -g` |
+| **`oms-cli`** | **Core OMS CLI playbook.** Orders, fulfillment, inbound/outbound, inventory, catalog, rule center, Connection Center, CMS, operations diagnostics, and external CLI login guide. | `npx skills add HaoYan-A/Item-OMS-Skills --skill oms-cli -g` |
+| **`oms-sql`** | **Read-only SQL analytics.** Allow-listed tables, join paths, soft-delete rules, example queries, and 16 domain schema references for `oms sql`. | `npx skills add HaoYan-A/Item-OMS-Skills --skill oms-sql -g` |
+| **`oms-product`** | **Product catalog & publishing.** Product analysis, missing-field checklists, reference pricing, image binding, and guided channel publishing (pairs with `oms-cli`). | `npx skills add HaoYan-A/Item-OMS-Skills --skill oms-product -g` |
+| **`oms-cms`** | **CMS content & social publishing.** Image/video drafts, FilmCraft video rendering, social account selection, scheduled/immediate publishing, cancellation, and retry (pairs with `oms-cli`). | `npx skills add HaoYan-A/Item-OMS-Skills --skill oms-cms -g` |
+| **`oms-cms-analytics`** | **Social media analytics.** Read-only daily KPIs, platform breakdown, trends, account rankings, data freshness/coverage, and period-over-period comparisons (pairs with `oms-cli`). | `npx skills add HaoYan-A/Item-OMS-Skills --skill oms-cms-analytics -g` |
+| **`oms-amazon-fba`** | **Amazon FBA publishing.** Guided `productType` recommendations, variation theme mapping, required attributes, and submission (pairs with `oms-cli`). | `npx skills add HaoYan-A/Item-OMS-Skills --skill oms-amazon-fba -g` |
 
 ---
 
@@ -112,6 +105,8 @@ Compatible with agents supported by [`skills.sh`](https://skills.sh), including:
 Item-OMS-Skills/
 ├── README.md
 └── skills/
+    ├── oms-find-skills/
+    │   └── SKILL.md
     ├── oms-cli/
     │   ├── SKILL.md
     │   └── references/
