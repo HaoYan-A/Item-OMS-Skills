@@ -145,7 +145,7 @@
 | `demand_cap_quantity` | integer | 需求上限（销售单位件数）：运营取消剩余数量后这一行最多还要发的数量，有效需求取 qty − cancelled_quantity − refunded_quantity 与它的较小值；为空表示没有上限。只由 OMS 写、只往小里改，不是渠道事实，也不回写渠道 |
 | `demand_capped_at` | timestamp without time zone | 最近一次取消剩余数量的时间（UTC）；为空表示没取消过 |
 | `demand_capped_by` | character varying | 最近一次取消剩余数量的操作人（运营账号）；为空表示没取消过 |
-| `bundle_snapshot` | jsonb | 认货时冻结的组套快照。空表示普通商品或尚未认货。包含 bundleVariantId 组套变体、bomVersion 清单版本、setsPerSalesUnit 每个销售单位的套数、components 组件列表（variantId、sku、name、baseQtyPerSet 每套用量、baseUomCode 基准单位码）。unresolvedReason 非空表示不可拆，组件列表为空 |
+| `bundle_snapshot` | jsonb | 认货时冻结的组套快照。空表示普通商品或尚未认货。包含 bundleVariantId 组套变体、bomVersion 清单版本、setsPerSalesUnit 每个销售单位的套数、components 组件列表（variantId、sku、name、baseQtyPerSet 每套基准量、baseUomCode 基准单位码、uomCode 组套配方里配的单位、quantityPerSet 按配方单位每套几个；早先冻结的快照没有后两项，按基准单位）。unresolvedReason 非空表示不可拆，组件列表为空 |
 
 ## sales_order_address
 

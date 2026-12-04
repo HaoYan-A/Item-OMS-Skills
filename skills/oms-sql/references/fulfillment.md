@@ -100,6 +100,7 @@
 | `source_sales_qty` | integer | 履约行承担的原销售单位数量，创建或明确调整批次时写入；组合品组件行保存同一份原销售数量，按履约单和销售行汇总只计一次，禁止按当前 BOM 反算 |
 | `bundle_sets_per_sales_unit` | integer | 组套组件行的每销售单位套数。建批时从销售快照写入，调量不改。普通行和无快照的旧组件行为空 |
 | `bundle_base_qty_per_set` | integer | 组套每套需要的本组件基准量。建批时从销售快照写入，调量不改。普通行和无快照的旧组件行为空 |
+| `bundle_qty_per_set` | integer | 组套组件行每套需要几个本组件，按本行单位（组套配方里配的单位）计，例如配方 1 BOX 记 1、配方 3 EA 记 3。建批时从销售快照写入，调量不改。普通行为空；早先按基准单位拆出的组件行为空，按 bundle_base_qty_per_set 算 |
 
 ## fulfillment
 
