@@ -12,7 +12,7 @@
 |---|---|---|
 | `id` | bigint |  |
 | `order_no` | character varying | 出库单号，格式 OB-YYYYMMDD-NNNNN，同商户同日递增 |
-| `type` | character varying | 出库类型：SALES 销售出库 / TRANSFER 调拨出库 / PURCHASE_RETURN 采购退货出库 / OTHER 其他出库 |
+| `type` | character varying | 出库类型：SALES 销售出库 / TRANSFER 调拨出库 / PURCHASE_RETURN 采购退货出库 / OTHER 其他出库（手工建单、导入单，或仓库报来的类型规整不出合法代码）；仓库直建的单另有 TITLE_TRANSFER 所有权转移 / TRANSLOAD 转运 / DIRECT_SHIP_TO_FACILITY 直送仓库，以及自动值：仓库插件映射不到、原样上报的订单类型规整成的大写下划线代码（字母开头，最长 32 位，如 CROSS_DOCK）。仓库直建单只在建单时取插件换算的值，之后不随快照变；插件没报时记 SALES |
 | `status` | character varying | 出库单状态：PENDING 待下发 / DISPATCHED 已下发受理 / PARTIALLY_SHIPPED 部分发货 / SHIPPED 已发货 / COMPLETED 已完成 / ON_HOLD 挂起（可恢复）/ CANCEL_REQUESTED 取消处理中 / CANCELLED 已取消 / CLOSED_SHORT 短装关闭 / MERGED 已合并（行已挪进合并主单的空壳原单）。仓库拒单、下发失败不占状态，记在 exception_flag 与 exception_type（REJECTED / FAILED），状态回到 PENDING。统计有效出库单时排除 CANCELLED 和 MERGED |
 | `fulfillment_order_id` | bigint | 来源履约单 ID，关联 fulfillment_order.id |
 | `fulfillment_order_no` | character varying | 来源履约单号（冗余方便查找） |
@@ -707,7 +707,7 @@
 
 ## notice_setting
 
-通知单的商户级设置，一个商户每种通知类型一行：开没开、发送时机、哪些来源的单据能出、内容更正后是否重发；商户没有行等同于没开。收货确认只按这份出；发货确认是零售商约定的默认，出库单没挂零售商或零售商时机留空时按这份
+通知单的商户级设置，一个商户每种通知类型一行：开没开、发送时机、哪些来源和类型的单据能出、内容更正后是否重发；商户没有行等同于没开。收货确认只按这份出；发货确认是零售商约定的默认，出库单没挂零售商或零售商时机留空时按这份
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
@@ -715,12 +715,13 @@
 | `enabled` | boolean | 是否出这种通知：TRUE 出 / FALSE 不出。收货确认是入库单收完或短收关单后出一张；发货确认按发送时机出 |
 | `order_sources` | jsonb | 允许新出通知的单据来源（JSONB 字符串数组），取值按通知类型：收货确认是入库单来源 API 接口导入 / MANUAL 页面手工建或 Excel 导入 / WAREHOUSE 仓库直建 / TRANSFER 调拨 / PURCHASE 采购；发货确认是出库原单来源 MANUAL 手工创建 / API 接口创建 / EDI 电子数据交换 / SALES 销售履约 / WAREHOUSE 仓库直建 / TRANSFER 调拨 / PURCHASE_RETURN 采购退货；NULL 或空数组表示不限制，例：["API"] |
 | `resend_on_revision` | boolean | 内容更正后是否重发：TRUE 已出的单出了新版本就自动再推一次 / FALSE 新版本只留存，需要时人工重发 |
-| `enabled_at` | timestamp without time zone | 设置的生效起点（UTC）：开关由关变开、或开着时改了发送时机或来源时记为当时，其余保存不变；自动出单与对账只认这之后才收完（收货确认）或发货（发货确认）的单，从没打开过为空 |
+| `enabled_at` | timestamp without time zone | 设置的生效起点（UTC）：开关由关变开、或开着时改了发送时机、来源或要发的类型时记为当时，其余保存不变；自动出单与对账只认这之后才收完（收货确认）或发货（发货确认）的单，从没打开过为空 |
 | `create_time` | timestamp without time zone |  |
 | `update_time` | timestamp without time zone |  |
 | `deleted` | smallint |  |
 | `notice_type` | character varying | 通知类型：RECEIPT_CONFIRMATION 收货确认 / SHIPMENT_CONFIRMATION 发货确认 |
 | `send_timing` | character varying | 发送时机：发货确认 EACH_SHIPMENT 每次发货，仓库每回报一个发货批次出一张 / ORDER_COMPLETE 整单发完，出库单发完后出一张，打开时必填；收货确认只有一种时机，为空 |
+| `order_types` | jsonb | 允许新出通知的单据类型（JSONB 字符串数组），取值按通知类型：收货确认是入库单收货分类，内置值 PURCHASE 采购收货 / TRANSFER 调拨收货 / RETURN 退货收货 / MATERIAL_PURCHASE 物料采购 / ASSEMBLY 组装收货 / INVENTORY_RECEIPT 库存收货 / CUSTOMER_TRANSFER 客户转入 / OTHER 其他，另可填仓库直建单上的自动值（如 TRANSLOAD）；发货确认是出库类型，内置值 SALES 销售出库 / TRANSFER 调拨出库 / PURCHASE_RETURN 采购退货出库 / TITLE_TRANSFER 所有权转移 / TRANSLOAD 转运 / DIRECT_SHIP_TO_FACILITY 直送仓库 / OTHER 其他出库，另可填仓库直建单上的自动值，只作用于按商户默认出的单。只拦新出通知，已出的单照常出新版本；NULL 或空数组表示不限制，例：["PURCHASE","TRANSFER"] |
 
 ## outbound_load
 

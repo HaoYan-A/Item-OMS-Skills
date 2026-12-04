@@ -51,13 +51,16 @@ oms outbound-orders import --task 2070000000000000502 --item-status FAILED --pag
 oms outbound-orders confirmation-setting
 oms outbound-orders confirmation-setting --data '{"enabled":false,"sendTiming":"ORDER_COMPLETE","orderSources":[],"resendOnRevision":false}' --dry-run
 oms outbound-orders confirmation-setting --data '{"enabled":true,"sendTiming":"EACH_SHIPMENT","orderSources":["MANUAL","WAREHOUSE"],"resendOnRevision":false}' --yes
+oms outbound-orders confirmation-setting --data '{"enabled":true,"sendTiming":"ORDER_COMPLETE","orderSources":[],"orderTypes":["SALES","CROSS_DOCK"],"resendOnRevision":false}' --yes
 ```
 
 无 `--data` 时读取。更新是四项完整替换：`enabled`、`sendTiming`、`orderSources`、`resendOnRevision`。开启时 `sendTiming` 必须是 `EACH_SHIPMENT` 或 `ORDER_COMPLETE`；关闭时可为 null。来源允许 `MANUAL/API/EDI/SALES/WAREHOUSE/TRANSFER/PURCHASE_RETURN`，空数组不限来源。
 
+可选的 `orderTypes` 是要发发货确认的出库类型，只有这些类型的出库单会新出：不传保持已存的值，传空数组表示不限类型，最多 50 个。勾了一部分以后，仓库新出现的类型不会自动加进来。取值是内置出库类型 `SALES/TRANSFER/PURCHASE_RETURN/TITLE_TRANSFER/TRANSLOAD/DIRECT_SHIP_TO_FACILITY/OTHER`，或仓库直建单上的自动值：仓库订单类型映射不到内置值时，规整成的大写下划线代码（如 `CROSS_DOCK`）。本商户实际出现过哪些类型，以出库单列表的类型筛选为准。
+
 从未保存过设置时，读取为关闭、`sendTiming:null`、来源不限、更正后重发。页面第一次打开会预选 `ORDER_COMPLETE`，保存后便有一条设置记录；CLI 按实际请求保存并返回服务端结果。关闭与删除记录不同，没有删除或“恢复从未配置”的命令；需要核对保存效果时再读一次设置。
 
-设置适用于没有零售商或跟随商户默认的出库单，零售商独立配置不受影响。返回的 `enabledAt` 是自动发送的生效点；开着时改时机或来源会重算它。历史发运需要在通知模块显式重新判定；保存设置不会自动补发历史通知。`resendOnRevision` 决定已出确认内容更正后的自动重推行为。
+设置适用于没有零售商或跟随商户默认的出库单，零售商独立配置不受影响。返回的 `enabledAt` 是自动发送的生效点；开着时改时机、来源或要发的类型会重算它。历史发运需要在通知模块显式重新判定；保存设置不会自动补发历史通知。`resendOnRevision` 决定已出确认内容更正后的自动重推行为。
 
 ## 仓库回传记录处置
 

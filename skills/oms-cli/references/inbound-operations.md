@@ -42,11 +42,12 @@ oms inbound-orders import --task 2070000000000000502 --item-status FAILED --page
 ```bash
 oms inbound-orders confirmation-setting
 oms inbound-orders confirmation-setting --data '{"enabled":true,"orderSources":["MANUAL","WAREHOUSE"],"resendOnRevision":false}' --yes
+oms inbound-orders confirmation-setting --data '{"enabled":true,"orderSources":[],"receiptCategories":["PURCHASE"],"resendOnRevision":false}' --yes
 ```
 
-无 `--data` 时读取当前商户设置。保存是 `enabled/orderSources/resendOnRevision` 三项完整替换，不接受发货确认的 `sendTiming`。来源为 `API/MANUAL/WAREHOUSE/TRANSFER/PURCHASE`，空数组不限来源。保存后返回服务端当前设置和 `enabledAt`；需要核对持久结果时再读取一次。
+无 `--data` 时读取当前商户设置。保存是 `enabled/orderSources/resendOnRevision` 三项完整替换，不接受发货确认的 `sendTiming`。来源为 `API/MANUAL/WAREHOUSE/TRANSFER/PURCHASE`，空数组不限来源。可选的 `receiptCategories` 是要发收货确认的收货分类，只有这些分类的入库单会新出：不传保持已存的值，传空数组表示不限分类，最多 50 个；取值是内置收货分类（如 `PURCHASE`、`MATERIAL_PURCHASE`），或仓库直建单上的自动值（大写下划线代码，如 `TRANSLOAD`）。保存后返回服务端当前设置和 `enabledAt`；需要核对持久结果时再读取一次。
 
-从未保存过时默认关闭、来源不限、更正后重发。开启或开着时修改来源会重算自动生效点。设置只影响符合条件的新通知；历史已结束入库单需要按单补出。已有通知的内容修订与是否重推分别处理，`resendOnRevision` 控制更正后的自动重推。
+从未保存过时默认关闭、来源不限、更正后重发。开启或开着时修改来源或要发的分类会重算自动生效点。设置只影响符合条件的新通知；历史已结束入库单需要按单补出。已有通知的内容修订与是否重推分别处理，`resendOnRevision` 控制更正后的自动重推。
 
 ## 按单补出收货确认
 
