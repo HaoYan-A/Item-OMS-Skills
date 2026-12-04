@@ -149,6 +149,7 @@
 | `serial_on_shipping` | smallint | 发货采集序列号：仓库拣货发货时是否逐件扫序列号。NULL 未设置 / 0 否 / 1 是；出库单行「是否扫序列号」默认取此值 |
 | `description` | character varying | SKU 描述，纯文本，可空；从仓库导入时取仓库商品描述，推送到仓库时原样写入，为空不推 |
 | `has_serial_number` | smallint | 是否为序列号商品：0 否 / 1 是 / NULL 未显式指定，按收发货采集标志沿用历史推导 |
+| `allow_component_substitution` | boolean | 是否允许组套里的组件按组件自己的替代规则补：TRUE 允许（组件缺货时用替代商品补，一套里可混发，凑成整套才分）/ FALSE 不允许（整套只用原商品）。只对组套（variant_class = BUNDLE）有意义，其他变体恒为 FALSE；分仓时现读，不冻结在订单上 |
 
 ## master_variant_location
 
