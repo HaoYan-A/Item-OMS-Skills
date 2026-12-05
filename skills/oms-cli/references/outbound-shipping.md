@@ -1,6 +1,6 @@
 # 出库单的运单、面单与附件
 
-所有命令都从出库单数字 ID 开始。示例中的 ID、文件路径、运单号和连接编码须替换为真实值。ID 保留字符串精度。先用 `outbound-orders list` 找单，再读 `get <id> --fields status,holdType,labelMethod,exceptionCode,supportedActions,shippingOrders,attachments` 核对当前事实。
+所有命令都从出库单数字 ID 开始。示例中的 ID、文件路径、运单号和连接编码须替换为真实值。ID 保留字符串精度。先用 `outbound-orders list` 找单，再读 `get <id> --fields status,holdType,labelMethod,exceptionCode,supportedActions,shippingOrders,attachments` 核对当前事实。若处理非出库关联的独立运单（`MANUAL`）、推进运单状态、刷新/恢复物流轨迹或按 `shippingOrderId` 直接询价/买单/作废面单，请阅读[独立运单、物流追踪与换仓单](shipping-orders.md)。
 
 附件增删和重推要求当前单据的 `MANAGE_DOCUMENTS` 动作可用。购买、重试获取面单、移除附件须明确确认：非交互场景带 `--yes`；`label quote --refresh` 也须确认，因为重新询价可能放弃此前待核实的自动购买。`--dry-run` 校验本地输入并显示请求计划，不查询单据、不上传、不询价、不购买。实际资格在执行时重新检查，以服务端最终结果为准。
 

@@ -147,7 +147,7 @@ oms outbound-orders reassign "$OB_ID" --to-location "$TARGET_LOCATION_ID" --skip
 
 合并为 2–20 张同仓、同类型、同运输方式、相同地址的 PENDING 单，服务端全部合格才建主单。继承策略 OLDEST、NEWEST 或 CLEAN，备注附件可单独指定；看 `rejected`，建主单后另看下发结果。`release-merge-hold` 适用于仍在等待池的单；`dissolve` 适用于未下发的合并主单，返回来源单与逐单回读结果。解散可能已经恢复来源，随后才在重派来源单时失败；CLI 会保留原错误，并在 `error.data` 返回解散前来源 ID、主单与每张来源的回读、可观察到的 `restoredOrderIds`、`partialSuccess` 和 `unresolvedOrderIds`。`partialSuccess:null` 表示回读证据仍不足。错误中的 `doNotRepeatDissolve:true` 必须遵守：按已观察状态处理来源派发问题，不要重试已取消的主单。
 
-换仓返回 `created/rejected`，一张失败不回滚其他单；`followUp` 给换仓记录路径，原仓撤单和目标仓下发可异步继续。原因还支持 LEAD_TIME、SHIPPING_COST、LOCATION_DISABLED、OTHER。失败策略默认 MANUAL，单张才可 `--skip-stock-check`。原仓断连前先核实未发货；指定批次需核实目标仓存在相同批次。目标仓必须从 `locations fulfillment-eligible` 选择。
+换仓返回 `created/rejected`，一张失败不回滚其他单；`followUp` 给换仓记录路径，原仓撤单和目标仓下发可异步继续。原因还支持 LEAD_TIME、SHIPPING_COST、LOCATION_DISABLED、OTHER。失败策略默认 MANUAL，单张才可 `--skip-stock-check`。原仓断连前先核实未发货；指定批次需核实目标仓存在相同批次。目标仓必须从 `locations fulfillment-eligible` 选择。换仓发起后的进度追踪、失败重试、改派新仓与作废请使用 `oms outbound-reassignments list/get/retry/redirect/void`（详见[独立运单、物流追踪与换仓单](shipping-orders.md)第 5 节）。
 
 ## 第 6 节 发货凭证、短装与托盘
 

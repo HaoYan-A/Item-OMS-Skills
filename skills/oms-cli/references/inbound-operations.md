@@ -65,4 +65,4 @@ oms inbound-orders backfill-confirmation 2070000000000000101 --yes
 | `SOURCE_NOT_ALLOWED` | 当前来源不在设置范围内 |
 | `NOT_FINISHED` | 入库尚未达到 `RECEIVED/CLOSED_SHORT` |
 
-只有 GENERATED 表示本次新建了通知，不能据此声称下游已收到。通知详情、投递、下游处理和重推进入通知模块。若回执标为 UNKNOWN，先查该入库单及其通知列表，保留 `noticeNo` 等已返回证据后再决定是否重试。
+只有 GENERATED 表示本次新建了通知，不能据此声称下游已收到。通知详情、投递、下游处理和重推请使用 `oms notices`（如 `oms notices by-inbound-order <inboundOrderId>`，详见[装运与收货通知单](notices.md)）。若回执标为 UNKNOWN，先查该入库单及其通知列表，保留 `noticeNo` 等已返回证据后再决定是否重试。

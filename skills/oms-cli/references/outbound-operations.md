@@ -60,7 +60,7 @@ oms outbound-orders confirmation-setting --data '{"enabled":true,"sendTiming":"O
 
 从未保存过设置时，读取为关闭、`sendTiming:null`、来源不限、更正后重发。页面第一次打开会预选 `ORDER_COMPLETE`，保存后便有一条设置记录；CLI 按实际请求保存并返回服务端结果。关闭与删除记录不同，没有删除或“恢复从未配置”的命令；需要核对保存效果时再读一次设置。
 
-设置适用于没有零售商或跟随商户默认的出库单，零售商独立配置不受影响。返回的 `enabledAt` 是自动发送的生效点；开着时改时机、来源或要发的类型会重算它。历史发运需要在通知模块显式重新判定；保存设置不会自动补发历史通知。`resendOnRevision` 决定已出确认内容更正后的自动重推行为。
+设置适用于没有零售商或跟随商户默认的出库单，零售商独立配置不受影响。返回的 `enabledAt` 是自动发送的生效点；开着时改时机、来源或要发的类型会重算它。历史发运需要在通知模块显式重新判定（使用 `oms notices re-evaluate-outbound <outboundOrderId>`，详见[装运与收货通知单](notices.md)）；保存设置不会自动补发历史通知。`resendOnRevision` 决定已出确认内容更正后的自动重推行为。
 
 ## 仓库回传记录处置
 
