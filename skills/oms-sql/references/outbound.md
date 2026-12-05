@@ -199,6 +199,7 @@
 | `dispatch_retry_count` | integer | 本轮已自动重新下发次数：每次自动重发领取时加 1，决定下一次间隔，达到上限后停止自动重发；人工重新下发、改行、下发成功时清零。间隔与上限见 OutboundDispatchRetryPolicy |
 | `cancel_after_acked_at` | timestamp without time zone | 确认过了取消截止仍发货的时刻（UTC）：已过取消截止时间、人工填原因确认继续发货的时刻，原因记在出库单时间线；非空时下发前不再按取消截止时间拦；为空表示没有确认过 |
 | `cancel_after_alerted_at` | timestamp without time zone | 过取消截止告警时刻（UTC）：已下发到仓库、仓库还没发完货就过了取消截止时间时发出告警的时刻，每张单只告警一次；为空表示没有告警过 |
+| `external_order_type` | character varying | 仓库订单类型原文：仓库插件随快照上报什么存什么，只做展示与留档，不参与判断；例：Item WMS 的 RG / DS / ITO / TT，UNIS 的 Regular Order。仓库直建单的出库类型 type 由插件按它换算；仓库没回报过的单为空 |
 
 ## outbound_order_line
 
