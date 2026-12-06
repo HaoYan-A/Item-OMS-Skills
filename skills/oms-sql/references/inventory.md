@@ -142,16 +142,16 @@
 
 ## inventory_demand_reservation
 
-库存需求预留台账：承诺即占用，每条履约单行一条，按 open_qty = reserved − drawn − consumed 累计下沉与核销
+库存需求预留台账：承诺即占用，每条履约单行在每个实际商品上一条，按 open_qty = reserved − drawn − consumed 累计下沉与核销
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
 | `id` | bigint |  |
-| `source_fulfillment_order_line_id` | bigint | 履约行需求预留的唯一来源与对冲匹配主键 |
+| `source_fulfillment_order_line_id` | bigint | 履约行需求预留的来源，与 master_variant_id 一起作对冲匹配键（软删唯一） |
 | `source_fulfillment_order_id` | bigint | 关联履约单 id，订单 / 履约单取消时按此批量释放 |
 | `source_sales_order_id` | bigint | 关联销售单 id，溯源 |
 | `sales_channel_installation_code` | character varying | 来源销售渠道插件 installation 编码，溯源 |
-| `master_variant_id` | bigint | 预留维度 master_variant.id（全渠道共享一份物理库存，预留也按 masterVariant 全局一份） |
+| `master_variant_id` | bigint | 预留维度 master_variant.id：这条履约行实际用哪个商品履约（行上商品或替代商品）。全渠道共享一份物理库存，余额按商品汇总 |
 | `reserved_qty` | numeric | 预留量（库存基准单位 base） |
 | `drawn_qty` | numeric | 已下沉到执行分配（oms_allocated）的累计量（base） |
 | `consumed_qty` | numeric | 已直发核销（未下沉直接发货）的累计量（base） |

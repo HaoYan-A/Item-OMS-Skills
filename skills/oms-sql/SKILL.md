@@ -312,7 +312,7 @@ ORDER BY poi.line_no, pab.batch_no
 | `inventory_ledger_entry` | 库存分录（append-only 不可变）。只 INSERT，永不 UPDATE 或 DELETE。余额永远 = Σ 分录，可全量重建 可对账。 | 库存 |
 | `inventory_daily_snapshot` | 每日库存快照明细：每个（仓库，仓库商品）在快照日 24 点（美国洛杉矶时区）的各桶余额与当日需求类出库量。各桶与出库量都为 0 的组合不落行，缺行即全 0；整日重算时整日替换 | 库存 |
 | `inventory_daily_summary` | 每日库存快照按商户汇总：每个商户每个快照日一行，供趋势、环比、周转天数与断货天数读取；有这一行即表示该日快照已算完 | 库存 |
-| `inventory_demand_reservation` | 库存需求预留台账：承诺即占用，每条履约单行一条，按 open_qty = reserved − drawn − consumed 累计下沉与核销 | 库存 |
+| `inventory_demand_reservation` | 库存需求预留台账：承诺即占用，每条履约单行在每个实际商品上一条，按 open_qty = reserved − drawn − consumed 累计下沉与核销 | 库存 |
 | `inventory_document` | 库存变更单据头。一行 = 一次库存变更意图的载体，过账后生成不可变分录。 | 库存 |
 | `wms_order_reserved_balance` | WMS 占用桶按单分布镜像。一行 = 某 (仓, 商品) 下某三方单号当前占用量，过账时与本轮快照分布逐单对比出分录 delta 后收敛到本轮值。只存单号非空行；无单号残差由过账推导不落库。可由带 external_order_no 的分录重建。 | 库存 |
 | `plugin_inventory` | 插件同步的明细库存聚合根（1 行 = 1 条 WMS inventory line） | 库存 |
