@@ -64,26 +64,6 @@
 | `display_order` | integer | 规则组显示顺序：升序，值越小越先匹配（组间整单互斥首命中按此遍历） |
 | `group_when` | jsonb | 规则组级 When 条件：JSONB 数组 [{field,op,values}]，整单匹配（AND）；空数组或 NULL 表示全命中兜底组 |
 
-## substitution_rule
-
-缺货替代规则：原商品在某个仓缺货时按倍率改发替代商品，一行是一组「原商品 → 替代商品 + 替代商品单位」
-
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| `id` | bigint |  |
-| `master_variant_id` | bigint | 原商品（顾客下单的商品），master_variant.id |
-| `substitute_variant_id` | bigint | 替代商品，master_variant.id；不能等于原商品 |
-| `master_uom_code` | character varying | 原商品单位，原商品的 OMS 单位编码 master_variant_uom.oms_uom_code；同一原商品下各行相同，例 EA |
-| `substitute_uom_code` | character varying | 替代商品单位，替代商品的 OMS 单位编码 master_variant_uom.oms_uom_code，例 CS |
-| `ratio` | integer | 替代倍率：1 个 master_uom_code 的原商品 = ratio 个 substitute_uom_code 的替代商品，正整数，按配置原样使用、不折算基准单位，例 12 |
-| `priority` | integer | 同一原商品下替代商品的先后，升序，值越小越先用 |
-| `enabled` | smallint | 是否启用：1 启用 / 0 停用 |
-| `retailer_scope` | character varying | 零售商订单的适用范围：ALL 全部零售商 / SELECTED 只限 retailer_ids 里的零售商 / NONE 不适用零售商订单。没有零售商的订单不看本列，启用即适用 |
-| `retailer_ids` | jsonb | 适用的零售商 retailer.id 数组，仅 retailer_scope = SELECTED 时有值，例 [1930000000000101, 1930000000000102]；其余取值为空 |
-| `create_time` | timestamp without time zone |  |
-| `update_time` | timestamp without time zone |  |
-| `deleted` | smallint |  |
-
 ## substitution_log
 
 缺货替代日志：自动分仓给原商品不够发的行检查替代规则，一次分仓里的一行记一条

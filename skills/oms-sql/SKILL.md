@@ -278,7 +278,6 @@ ORDER BY poi.line_no, pab.batch_no
 | `dispatch_decision_record` | 分仓决策记录：每次分仓一条，回答「为什么这么分」，落账后回填真实结果 | 分仓 |
 | `dispatch_decision_snapshot` | 分仓决策全量快照：与 dispatch_decision_record 1:1，承载回放所需的策略 / 输入 / 候选评估大 JSONB | 分仓 |
 | `dispatch_policy` | 分仓策略：一套有序 StrategyStep 链（策略瀑布），按作用域绑定 | 分仓 |
-| `substitution_rule` | 缺货替代规则：原商品在某个仓缺货时按倍率改发替代商品，一行是一组「原商品 → 替代商品 + 替代商品单位」 | 分仓 |
 | `substitution_log` | 缺货替代日志：自动分仓给原商品不够发的行检查替代规则，一次分仓里的一行记一条 | 分仓 |
 | `outbound_order` | 出库单主表，承载实际下发给仓库执行的单据，由履约单分仓后生成 | 出库 |
 | `outbound_order_line` | 出库单行项表，商品快照 + 四级数量追踪 | 出库 |
@@ -362,6 +361,7 @@ ORDER BY poi.line_no, pab.batch_no
 | `warehouse_item_mapping` | 仓库货号映射结果：每个仓库连接下每个在售仓库货号是否配上了我方商品，供映射计数与抽屉列表直接读取 | 商品主数据 |
 | `catalog_warehouse_push_setting` | 商品推送到仓库的连接级开关：一条仓库连接一行，没有行等同关 | 商品主数据 |
 | `catalog_warehouse_push_record` | 商品推送到仓库的推送记录：一个 SKU 在一条仓库连接上一行，记当前推送状态与最近一次结果 | 商品主数据 |
+| `substitution_rule` | 缺货替代规则：原商品在某个仓缺货时按倍率改发替代商品，一行是一组「原商品 → 替代商品 + 替代商品单位」 | 商品主数据 |
 | `customer` | 客户主档 | 客户 / 仓库 / 供应商 / 零售商 / 货主 |
 | `customer_address` | 客户地址簿，单客户可挂多张地址 | 客户 / 仓库 / 供应商 / 零售商 / 货主 |
 | `customer_contact` | 客户联系人，单客户可挂多人 | 客户 / 仓库 / 供应商 / 零售商 / 货主 |
