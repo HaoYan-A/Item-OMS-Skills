@@ -90,7 +90,7 @@
 | `bom_version` | integer | 拆解时 bundle_bom.bom_version 的快照。        NULL = 不是 BOM 拆解行；        非 NULL = 创建出库单时固化的 BOM 版本号，BOM 后续改版不影响本行。 |
 | `warehouse_sku` | character varying | 出库时按 (master_variant_id, location_id) 解析得到的仓库视角 SKU 快照。      NULL 表示未命中映射，Gateway 下发时回退到 line.sku 字面值。      落库后不随 master_variant_location 后续变更而漂移（历史快照语义）。 |
 | `line_status` | character varying | 行级状态：ACTIVE 活跃（默认）/ CANCELLED 已取消（由 CANCEL_LINE 变更请求设置，不再参与履约） |
-| `uom_code` | character varying | 销售单位编码（Code，权威；SO 行 ordered_uom_code 快照，兜底 EA） |
+| `uom_code` | character varying | 履约单位编码。普通行：销售单行下单单位（ordered_uom_code）的快照；下单单位为空（按基础单位下的单）时记商品的基础单位编码，建行时没查到基础单位才记 EA，早先建的这类行一律是 EA。组套组件行：组套配方里给组件配的单位，早先没记配方单位的记组件的基础单位 |
 | `required_qty` | integer | 总共要履约的数量（FO 创建时落库，不变）。防超量铁律 fulfilled_qty <= committed_qty <= required_qty 的上限 |
 | `committed_qty` | integer | 已挂在未取消出库单里的数量（建/取消 OO 时累加/回退）。防超量校验：Σ(请求 qty) + committed_qty <= required_qty |
 | `fulfilled_qty` | integer | 实际已发货数量（建/取消 Fulfillment 时累加/回退）。SO/FO/OO 状态推进依据此值 |
