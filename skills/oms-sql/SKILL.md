@@ -408,6 +408,8 @@ ORDER BY poi.line_no, pab.batch_no
 | `shipping_order_stop` | 运单站点表 | 物流 |
 | `shipping_order_tracking_event` | 运单轨迹事件表 | 物流 |
 | `shipping_order_attachment` | 运单签收附件：插件上传的签收照片、签名与回单，文件存在受控文件存储、按商户隔离 | 物流 |
+| `shipping_order_equipment` | 运单运输设备表：一行一件运输设备（集装箱、拖车、航空集装器）。设备上的进港、装船、出港等事件记在里程碑表，按设备号关联。来源整票同步时整组替换 | 物流 |
+| `shipping_order_milestone` | 运单里程碑表：国际运输的关键节点，一行一个里程碑，带计划、预计、实际三个时间；带设备号的是设备级里程碑。来源整票同步时整组替换 | 物流 |
 | `shipping_account` | 物流发货账户：插件连接同步出来的承运商账户，商户用它决定运费记在哪个账号上 | 物流 |
 | `shipping_account_service` | 发货账户与运输服务的可用关系：记录某账户能不能用某项服务，以及商户要不要用 | 物流 |
 | `shipping_service` | 物流运输服务目录：一条连接内共享的外部运输服务定义及其到 OMS 运输档位的归一映射 | 物流 |

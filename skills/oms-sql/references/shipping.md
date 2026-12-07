@@ -13,8 +13,8 @@ OMS 统一运单主表
 | `id` | bigint |  |
 | `order_no` | character varying | OMS 内部统一运单号 |
 | `parent_order_no` | character varying | 父运单号，用于主子运单、Master BOL、多段运输 |
-| `business_type` | character varying | 运单业务用途：OUTBOUND 销售出库 / RETURN 退货 / TRANSFER 转仓调拨 / EXCHANGE 换货 / REPLACEMENT 替换发货 / RESHIP 补发 / INBOUND 入库运输 / MANUAL 手工创建 |
-| `status` | character varying | 运单主状态：DRAFT 草稿 / CREATED 已创建 / RATED 已询价 / BOOKING 订舱处理中 / BOOKED 已订舱 / TENDERED 已抛单 / ACCEPTED 已接单 / REJECTED 已拒单 / SHIPPED 已发运 / PICKUP_SCHEDULED 已预约提货 / PICKED_UP 已提货 / IN_TRANSIT 在途 / OUT_FOR_DELIVERY 派送中 / DELIVERED 已送达 / CLOSED 已关闭 / CANCELING 取消中 / CANCELLED 已取消 / VOID 已作废 / ON_HOLD 挂起 / EXCEPTION 异常中 / OSD_REPORTED 已报 OSD / FORCE_CLOSED 强制关闭 |
+| `business_type` | character varying | 运单业务用途：OUTBOUND 销售出库 / RETURN 退货 / TRANSFER 转仓调拨 / EXCHANGE 换货 / REPLACEMENT 替换发货 / RESHIP 补发 / INBOUND 入库运输 / MANUAL 手工创建 / IMPORT 进口（货代插件同步进来，只读） |
+| `status` | character varying | 运单主状态：DRAFT 草稿 / CREATED 已创建 / RATED 已询价 / BOOKING 订舱处理中 / BOOKED 已订舱 / TENDERED 已抛单 / ACCEPTED 已接单 / REJECTED 已拒单 / SHIPPED 已发运 / PICKUP_SCHEDULED 已预约提货 / PICKED_UP 已提货 / IN_TRANSIT 在途 / ARRIVED 已到港（到达目的港或机场，尚未送达） / OUT_FOR_DELIVERY 派送中 / DELIVERED 已送达 / CLOSED 已关闭 / CANCELING 取消中 / CANCELLED 已取消 / VOID 已作废 / ON_HOLD 挂起 / EXCEPTION 异常中 / OSD_REPORTED 已报 OSD / FORCE_CLOSED 强制关闭 |
 | `booking_status` | character varying | 订舱子状态：空 未询价 / QUOTED 已有报价 / BOOKED 已有面单（购买或手动上传，来源见 label_source） / VOIDED 面单已作废（作废后可重新询价或上传） |
 | `tender_status` | character varying | 承运商抛单子流程状态：TENDERED 已抛单 / ACCEPTED 已接受 / REJECTED 已拒绝 |
 | `exception_status` | character varying | 异常摘要状态：NONE 无异常 / OPEN 有未关闭异常 / RESOLVED 已全部解决 |
@@ -87,6 +87,22 @@ OMS 统一运单主表
 | `tracking_blocker` | character varying | 插件查不了轨迹的原因，只在跟踪状态为 TRACKING 时有值：空 没有受阻 / AUTH_FAILED 授权失效 / QUOTA_EXCEEDED 额度不足 / UNSUPPORTED 服务方不支持 / PROVIDER_ERROR 服务方故障 |
 | `tracking_observed_at` | timestamp without time zone | 当前跟踪概况是插件在什么时刻查到的（UTC）；乱序上报时比这个时刻旧的概况不覆盖 |
 | `owner_installation_code` | character varying | 归属插件：负责跟踪这张运单轨迹的插件安装实例编码（plugin_installation.installation_code，逻辑外键），按面单来源写入：仓库开的面单为上报发货的仓库插件实例 / OMS 经物流连接买的为该物流连接实例 / 渠道面单为渠道插件实例 / 插件登记的为登记插件（OMS 买的、渠道的面单除外） / 手动上传的面单为空，不自动跟踪。面单作废不清空；插件重装、旧实例被新实例认领时改挂到新实例。存量为空的仓库回报运单，读取时按发货仓库所属插件兜底。例：inst_itemwms_a1b2 |
+| `transport_mode` | character varying | 主运输方式：OCEAN 海运 / AIR 空运 / ROAD 陆运 / RAIL 铁路 / COURIER 快递 / MULTIMODAL 多式联运；未知为空。例：OCEAN |
+| `load_type` | character varying | 装载方式：FCL 整箱 / LCL 拼箱 / FTL 整车 / LTL 零担 / LOOSE 散货 / BULK 散装 / OTHER 其他；未知为空。例：FCL |
+| `incoterm` | character varying | 贸易术语，ICC Incoterms 2020 代码：EXW / FCA / FOB / CIF / DAP / DDP 等。例：FOB |
+| `goods_description` | character varying | 货物描述，来源原文。例：MAILBOX |
+| `vessel_name` | character varying | 干线船名；每段运输的船名见运输段。空运为空。例：WAN HAI A10 |
+| `voyage_no` | character varying | 干线航次；空运放航班号。例：E013 |
+| `vessel_imo` | character varying | 干线船舶 IMO 编号。例：9555125 |
+| `package_type` | character varying | 件数（package_qty）的包装类型：CARTON 纸箱 / BOX 盒 / CASE 木箱 / CRATE 板条箱 / PALLET 托盘 / BAG 袋 / DRUM 桶 / ROLL 卷 / BUNDLE 捆 / PIECE 件 / PACKAGE 包 / ENVELOPE 信封 / OTHER 其他；未知为空。例：CARTON |
+| `chargeable_weight` | numeric | 计费重，运费按它计：空运、快递、陆运取实重和体积重中较大的；海运是计费吨（立方米和公吨取大）。单位见 chargeable_weight_uom。例：2754.833 |
+| `chargeable_weight_uom` | character varying | 计费重的单位：KG / LB 为重量，W/M 为海运计费吨。例：KG |
+| `latest_milestone_code` | character varying | 最新已发生的里程碑：有实际时间的里程碑里实际时间最晚的那一个的标准代码，取值同 shipping_order_milestone.milestone_code。例：DEPARTED |
+| `latest_milestone_at` | timestamp without time zone | 最新已发生的里程碑的实际时间，UTC |
+| `last_location_name` | character varying | 货物最后已知位置的名称，来源原文：最近一个事件发生的地点，不是船的实时位置。例：Busan |
+| `last_location_at` | timestamp without time zone | 货物到达最后已知位置的时间，UTC |
+| `last_location_latitude` | numeric | 最后已知位置的纬度。例：35.133333 |
+| `last_location_longitude` | numeric | 最后已知位置的经度。例：129.050000 |
 
 ## shipping_order_line
 
@@ -103,7 +119,7 @@ OMS 统一运单主表
 | `order_line_no` | character varying | 来源订单行号 |
 | `reference_no` | character varying | 外部参考行号或平台行号 |
 | `po_line_no` | character varying | PO 行号 |
-| `item_sku` | character varying | 商品 SKU |
+| `item_sku` | character varying | 商品 SKU。进口运单的货物明细取来源的商品编码，来源只有品名时为空。例：196752285731 |
 | `item_name` | character varying | 商品名称 |
 | `item_barcode` | character varying | 商品条码 |
 | `uom_code` | character varying | 物流单行计量单位编码（Code，权威） |
@@ -120,6 +136,7 @@ OMS 统一运单主表
 | `create_time` | timestamp without time zone |  |
 | `update_time` | timestamp without time zone |  |
 | `deleted` | smallint |  |
+| `equipment_no` | character varying | 货品装在哪件运输设备里，取规范化设备号，与 shipping_order_equipment.normalized_equipment_no 对应；不知道为空。例：WHSU8555505 |
 
 ## shipping_order_address_snapshot
 
@@ -129,7 +146,7 @@ OMS 统一运单主表
 |---|---|---|
 | `id` | bigint |  |
 | `order_no` | character varying | OMS 内部统一运单号 |
-| `address_type` | character varying | 地址类型：SHIP_FROM 发货 / SHIP_TO 收货 / BILL_TO 账单 / RETURN 退货，这四种是单头地址，每种一条；PICKUP 提货 / DELIVERY 派送是站点地址，一站一条，由 shipping_order_stop.address_snapshot_id 引用 |
+| `address_type` | character varying | 地址类型：SHIP_FROM 发货 / SHIP_TO 收货 / BILL_TO 账单 / RETURN 退货，这四种是单头地址，每种一条；站点地址一站一条、类型同站点类型（PICKUP 提货 / DELIVERY 派送，以及 PLACE_OF_RECEIPT 收货地等国际运输站点），由 shipping_order_stop.address_snapshot_id 引用；SHIPPER 发货人 / CONSIGNEE 收货人 / NOTIFY_PARTY 通知方 / CARRIER 承运人 / FORWARDER 货代 / ORIGIN_AGENT 起运港代理 / DESTINATION_AGENT 目的港代理 / CUSTOMS_BROKER 报关行是国际运输的参与方，同一角色可以有多个（如拼柜运单有多个发货人） |
 | `address_id` | bigint | 地址主数据 ID，可为空 |
 | `company_name` | character varying | 公司名称 |
 | `contact_name` | character varying | 联系人姓名 |
@@ -149,6 +166,7 @@ OMS 统一运单主表
 | `update_time` | timestamp without time zone |  |
 | `deleted` | smallint |  |
 | `residential` | boolean | 是否住宅地址：true 住宅 / false 商业 / NULL 未声明。从出库单建运单时取出库单的 ship_to_home， 手工建单或改地址时由商户在收货地址上选。询价与买面单时随地址交给承运商插件， NULL 由插件按该承运商连接配置的默认值处理。只对收货地址有意义，其余地址类型恒为 NULL。例：true |
+| `party_code` | character varying | 参与方在来源系统里的组织编码（如货代系统的组织代码、承运人 SCAC）。例：ADOORNMDW |
 
 ## shipping_order_leg
 
@@ -160,7 +178,7 @@ OMS 统一运单主表
 | `order_no` | character varying | OMS 内部统一运单号 |
 | `leg_no` | character varying | 运输分段编号，同一运单下唯一 |
 | `sequence` | integer | 分段顺序，从小到大执行 |
-| `leg_type` | character varying | 运输分段类型：FIRST_MILE 首段 / MIDDLE_MILE 中段 / LAST_MILE 末端 / LINEHAUL 干线 / DRAYAGE 短驳 |
+| `leg_type` | character varying | 运输分段类型：FIRST_MILE 首段 / MIDDLE_MILE 中段 / LAST_MILE 末端 / LINEHAUL 干线 / DRAYAGE 短驳 / PRE_CARRIAGE 前程 / MAIN_CARRIAGE 主运输 / ON_CARRIAGE 后程（后三种是国际运输的分段） |
 | `from_stop_no` | character varying | 起始站点编号 |
 | `to_stop_no` | character varying | 目的站点编号 |
 | `leg_status` | character varying | 分段状态：CREATED 已创建 / PLANNED 已规划 / TENDERED 已抛单 / ACCEPTED 已接单 / IN_TRANSIT 在途 / ARRIVED 已到达 / COMPLETED 已完成 / CANCELLED 已取消 |
@@ -183,6 +201,12 @@ OMS 统一运单主表
 | `deleted` | smallint |  |
 | `oms_carrier_id` | bigint | 该运输分段的实际承运商 carrier.id（逻辑外键，可空）。多段运输里提货 / 干线 / 派送常分属不同承运商，本列是本段承运的那一家，不是单头主承运商的副本，也不参与单头取值 |
 | `oms_delivery_service_id` | bigint | 该运输分段的 OMS 配送服务档位 delivery_service.id（逻辑外键，可空），口径与单头同列一致，按分段各自取值 |
+| `transport_mode` | character varying | 本段运输方式，取值同 shipping_order.transport_mode。例：OCEAN |
+| `vessel_name` | character varying | 本段船名；空运为空。例：WAN HAI A10 |
+| `voyage_no` | character varying | 本段航次；空运放航班号。例：E013 |
+| `vessel_imo` | character varying | 本段船舶 IMO 编号。例：9555125 |
+| `estimated_departure_at` | timestamp without time zone | 预计出发时间（最新预测，区别于原计划），UTC |
+| `estimated_arrival_at` | timestamp without time zone | 预计到达时间（最新预测，区别于原计划），UTC |
 
 ## shipping_order_package
 
@@ -292,7 +316,7 @@ OMS 统一运单主表
 |---|---|---|
 | `id` | bigint |  |
 | `order_no` | character varying | OMS 内部统一运单号 |
-| `ref_type` | character varying | 关联单据类型：OUTBOUND 出库单（ref_no 为 OMS 出库单号） / WMS_SHIPMENT 仓库发货票（ref_no 为仓库发货票号） / CHANNEL_ORDER 渠道订单（ref_no 为渠道订单 ID，与渠道订单导入时的 externalOrderId 同值；读取时按它现查销售单，不回填） |
+| `ref_type` | character varying | 关联单据类型：OUTBOUND 出库单（ref_no 为 OMS 出库单号） / WMS_SHIPMENT 仓库发货票（ref_no 为仓库发货票号） / CHANNEL_ORDER 渠道订单（ref_no 为渠道订单 ID，与渠道订单导入时的 externalOrderId 同值；读取时按它现查销售单，不回填）；以下是外部单证号，relation_type 为 REFERENCE：BOOKING_NO 订舱号 / FORWARDER_REF 货代业务号 / CUSTOMER_REF 客户参考号 / PO_NO 采购单号 / INVOICE_NO 发票号 / CUSTOMS_ENTRY_NO 报关单号 |
 | `ref_no` | character varying | 关联单据号 |
 | `ref_line_no` | character varying | 关联单据行号，可为空 |
 | `relation_type` | character varying | 关联关系类型：SOURCE 来源 / FULFILLMENT 履约 / DISPATCH 分配 / RETURN 退货 / TRANSFER 转仓 / REFERENCE 参考 |
@@ -328,7 +352,7 @@ OMS 统一运单主表
 | `id` | bigint |  |
 | `order_no` | character varying | OMS 内部统一运单号 |
 | `stop_no` | character varying | 站点编号，同一运单下唯一 |
-| `stop_type` | character varying | 站点类型：PICKUP 提货 / DELIVERY 派送 / TRANSFER 中转 / TERMINAL 站点 / CROSS_DOCK 交叉转运 / RETURN 退回 |
+| `stop_type` | character varying | 站点类型：PICKUP 提货 / DELIVERY 派送 / TRANSFER 中转 / TERMINAL 站点 / CROSS_DOCK 交叉转运 / RETURN 退回 / PLACE_OF_RECEIPT 收货地 / PORT_OF_LOADING 装货港 / TRANSSHIPMENT_PORT 中转港 / PORT_OF_DISCHARGE 卸货港 / PLACE_OF_DELIVERY 交货地（后五种是国际运输的站点，港口含机场） |
 | `sequence` | integer | 站点顺序，从小到大执行；仓库回报建的整车运单仓库不给派送顺序，按批次首次到达的先后编号，不代表派送顺序 |
 | `stop_status` | character varying | 站点状态：PLANNED 已规划 / SCHEDULED 已预约 / ARRIVED 已到达 / LOADING 装货中 / UNLOADING 卸货中 / DEPARTED 已离开 / SKIPPED 已跳过 / CANCELLED 已取消 |
 | `address_snapshot_id` | bigint | 站点地址快照 ID（shipping_order_address_snapshot.id，地址类型 PICKUP / DELIVERY） |
@@ -346,6 +370,12 @@ OMS 统一运单主表
 | `create_time` | timestamp without time zone |  |
 | `update_time` | timestamp without time zone |  |
 | `deleted` | smallint |  |
+| `location_code` | character varying | 地点代码，UN/LOCODE。例：USSAV |
+| `location_name` | character varying | 地点名称，来源原文。例：Savannah |
+| `estimated_arrival_at` | timestamp without time zone | 预计到达时间（最新预测，区别于原计划），UTC |
+| `estimated_departure_at` | timestamp without time zone | 预计离开时间（最新预测，区别于原计划），UTC |
+| `latitude` | numeric | 站点纬度。例：32.080610 |
+| `longitude` | numeric | 站点经度。例：-81.090100 |
 
 ## shipping_order_tracking_event
 
@@ -396,6 +426,51 @@ OMS 统一运单主表
 | `installation_code` | character varying | 上传这份附件的插件安装实例编码（plugin_installation.installation_code，逻辑外键） |
 | `external_id` | character varying | 插件侧的附件标识，同一插件实例内唯一，用于去重 |
 | `captured_at` | timestamp without time zone | 签收照片拍摄或签名采集的时刻（UTC）；插件没给为空 |
+| `create_time` | timestamp without time zone |  |
+| `update_time` | timestamp without time zone |  |
+| `deleted` | smallint |  |
+
+## shipping_order_equipment
+
+运单运输设备表：一行一件运输设备（集装箱、拖车、航空集装器）。设备上的进港、装船、出港等事件记在里程碑表，按设备号关联。来源整票同步时整组替换
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `id` | bigint | 主键，雪花 ID |
+| `order_no` | character varying | OMS 内部统一运单号 |
+| `sequence` | integer | 设备在这票运单里的顺序，从 1 开始 |
+| `equipment_type` | character varying | 设备类型：CONTAINER 集装箱 / TRAILER 拖车 / ULD 航空集装器 / OTHER 其他。例：CONTAINER |
+| `equipment_no` | character varying | 设备号，来源原值：集装箱为柜号，拖车为车牌或拖车号，ULD 为集装器编号。例：WHSU8555505 |
+| `normalized_equipment_no` | character varying | 规范化设备号：去掉空格和符号、转大写，按设备号查找时用它。例：WHSU8555505 |
+| `iso_size_type` | character varying | 集装箱尺寸类型，ISO 6346 代码（22G1 = 20 英尺普柜、42G1 = 40 英尺普柜、45G1 = 40 英尺高柜、45R1 = 40 英尺高冷柜等）；非集装箱或认不出为空。例：45G1 |
+| `source_type_code` | character varying | 来源系统的设备类型原始代码，只存不用，用于核对翻译。例：40HC |
+| `seals` | jsonb | 铅封列表，JSON 数组，每项 {number 铅封号, source 施封方：CARRIER 承运人 / SHIPPER 发货人 / CUSTOMS 海关 / OTHER}。例：[{"number":"WHLW847513","source":"CARRIER"}] |
+| `cargo_gross_weight_kg` | numeric | 设备内货物毛重，千克 |
+| `tare_weight_kg` | numeric | 设备皮重，千克 |
+| `cargo_volume_cbm` | numeric | 设备内货物体积，立方米 |
+| `package_count` | integer | 设备内货物件数 |
+| `create_time` | timestamp without time zone |  |
+| `update_time` | timestamp without time zone |  |
+| `deleted` | smallint |  |
+
+## shipping_order_milestone
+
+运单里程碑表：国际运输的关键节点，一行一个里程碑，带计划、预计、实际三个时间；带设备号的是设备级里程碑。来源整票同步时整组替换
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `id` | bigint | 主键，雪花 ID |
+| `order_no` | character varying | OMS 内部统一运单号 |
+| `sequence` | integer | 里程碑顺序，按来源给的顺序 |
+| `milestone_code` | character varying | 里程碑标准代码：BOOKING_CONFIRMED 订舱确认 / EXPORT_DOCS_RECEIVED 出口单证齐 / IMPORT_DOCS_RECEIVED 进口单证齐 / CARGO_RECEIVED 货物收妥 / GATE_IN 进港 / LOADED 装船（装机） / DEPARTED 离港 / TRANSSHIPMENT_ARRIVED 中转到港 / TRANSSHIPMENT_DEPARTED 中转离港 / ARRIVED 到港 / DISCHARGED 卸船 / CUSTOMS_RELEASED 清关放行 / AVAILABLE_FOR_PICKUP 可提货 / GATE_OUT 出港 / DELIVERED 送达 / EMPTY_RETURNED 还空箱 / OTHER 其他（看 name）。例：DEPARTED |
+| `source_code` | character varying | 来源系统的里程碑原始代码，只存不用，用于核对翻译。例：DEP |
+| `name` | character varying | 来源系统给的里程碑名称原文。例：Departure from First Load Port |
+| `equipment_no` | character varying | 设备级里程碑对应的设备号，与运输设备表的 equipment_no 一致；整票级为空 |
+| `location_code` | character varying | 发生地点，UN/LOCODE。例：VNCMT |
+| `location_name` | character varying | 发生地点名称，来源原文 |
+| `planned_at` | timestamp without time zone | 计划时间（原计划），UTC |
+| `estimated_at` | timestamp without time zone | 预计时间（最新预测），UTC |
+| `actual_at` | timestamp without time zone | 实际时间，UTC；为空表示还没发生 |
 | `create_time` | timestamp without time zone |  |
 | `update_time` | timestamp without time zone |  |
 | `deleted` | smallint |  |
