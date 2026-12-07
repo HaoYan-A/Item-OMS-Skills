@@ -268,6 +268,8 @@ ORDER BY poi.line_no, pab.batch_no
 | `sales_channel_fulfillment_rule` | 销售渠道履约准入规则启用配置：一行 = 一个 channel 启用的一条规则(含参数) | 销售订单 |
 | `fulfillment_order` | 履约单主表：销售订单经履约评估或人工确认后生成的履约决策单，不是出库单 outbound_order；一张销售订单可有多张（按收货地址或交付批次拆分、取消后重建等） | 履约 |
 | `fulfillment_order_line` | 履约单行：履约单 fulfillment_order 的商品行，sales_order_line_id 对应销售订单行 sales_order_item（组合品拆解时一行销售订单行可对应多行） | 履约 |
+| `fulfillment_order_line_promise` | 履约行承诺明细：确认订单时决定一条履约行由哪些商品、各多少来履约，一行是一份承担。库存需求预留按「履约行 × 实际商品」跟随有效明细；没有明细的履约行按整行由行上商品承担解释 | 履约 |
+| `fulfillment_promise_log` | 履约承诺日志：每次承诺每条履约行一行，记触发方式、结果和输入快照（规则判断、各仓不合格原因、各商品全局余额）；决定本身看履约行承诺明细 | 履约 |
 | `fulfillment` | 履约记录主表（业务事实层）：一次 APP 回写发货事件对应一条 | 履约 |
 | `fulfillment_line` | 履约明细表：一次履约可跨多条 FO line 与多条 OO line | 履约 |
 | `fulfillment_shipment_revision` | 发货履约修订快照与历次渠道镜像标识 | 履约 |
