@@ -614,7 +614,7 @@
 | `to_status` | character varying | 事件后订单状态 |
 | `rule_type` | character varying | 命中的内置规则类型（CHANNEL_FRAUD 渠道风控结论 / CHANNEL_RISK_LEVEL 渠道风险等级 / INCOMPLETE_ADDRESS 地址不完整 / UNSETTLED_PAYMENT 支付未落定 / LARGE_AMOUNT 大额订单 / RISK_TAG 风险标签 / SHIP_COUNTRY 收货国管控），与规则无关的事件（人工驳回等）为空 |
 | `reason` | character varying | 事件原因（规则命中原因 / 驳回原因 / 自动通过说明），英文字面量 |
-| `operator` | character varying | 操作者：人工为用户 ID，渠道触发为 plugin:<pluginCode>:<installationCode> |
+| `operator` | character varying | 操作者：人工为用户 ID，渠道触发为 plugin:<installationCode>（较早写入的为 plugin:<pluginCode>:<installationCode>） |
 | `create_time` | timestamp without time zone |  |
 | `update_time` | timestamp without time zone |  |
 | `deleted` | smallint |  |

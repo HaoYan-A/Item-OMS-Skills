@@ -15,7 +15,7 @@
 | `aggregate_id` | bigint | 聚合根 ID，如销售订单 ID（来自 DomainEvent.aggregateId） |
 | `action` | character varying | 动作码（各领域 opaque 串，如 SO 的 eventType：CREATED/CONFIRMED/CONTENT_UPDATED…），读侧走 i18n；历史无 eventType 行为 null |
 | `actor_type` | character varying | 操作者类型：SYSTEM / USER / PLUGIN（投影时按 actor 约定归一化） |
-| `actor` | character varying | 操作者标识（来自 DomainEvent.triggeredBy，如 plugin:<code>:<install> / 用户 id / system），展示名由读侧解析 |
+| `actor` | character varying | 操作者标识（来自 DomainEvent.triggeredBy，如 plugin:<安装编码> / 用户 id / system；较早写入的插件为 plugin:<插件编码>:<安装编码>），展示名由读侧解析 |
 | `summary` | text | 一句话摘要 / 原因（如 SO 的 reason） |
 | `detail` | jsonb | 事件领域字段 JSON（header 级 + 事件自带的小 diff，如 fromStatus/toStatus/changedFields），整快照不入此列 |
 | `occurred_at` | timestamp without time zone | 变更发生时刻（来自 DomainEvent.occurredAt） |
