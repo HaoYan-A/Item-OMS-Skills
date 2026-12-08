@@ -92,6 +92,7 @@
 | `shipping_discount_amount` | numeric | 运费优惠：作用于运费的折扣金额，币种为订单 currency。是 discount_amount 的一部分，shipping_amount 仍是折前运费。为空表示渠道未区分运费优惠 |
 | `discount_lines` | jsonb | 折扣名称明细 [{scope,title,code,amount}]，scope 取值 PRODUCT 商品折扣 / ORDER 订单优惠 / SHIPPING 运费优惠，amount 为订单 currency 口径。纯上游事实，只作展示，不参与金额计算。为空表示渠道未给出 |
 | `channel_cancel_requested_at` | timestamp without time zone | 要求同步取消渠道、渠道订单还没确认取消的起始时刻（UTC）：与本地取消同事务写入，重试失败不刷新；NULL 表示没有待处理的渠道取消。订单已取消时问题列表据此提示「渠道订单未取消」；渠道确认取消、渠道推回取消、恢复订单或标记已在渠道后台处理后清空 |
+| `promise_original_only` | boolean | 是否只用原商品：TRUE 这张单不用替代商品，它的所有履约单（含之后加量、分批新建的）确认、重新承诺、补欠量时都只按原商品承诺，记有供应或欠货；设成 TRUE 之前已上出库单的替代份照原承诺执行完，出库单取消或换仓退回来的替代单位也照发替代品；设成 TRUE 时选了只对以后生效的，已承诺、还没上出库单的替代份也照发 / FALSE 按替代规则承诺（默认）。运营在销售单详情的开关或新建、编辑销售单时设置 |
 
 ## sales_order_item
 
