@@ -270,7 +270,7 @@ ORDER BY poi.line_no, pab.batch_no
 | `sales_channel_fulfillment_rule` | 销售渠道履约准入规则启用配置：一行 = 一个 channel 启用的一条规则(含参数) | 销售订单 |
 | `fulfillment_order` | 履约单主表：销售订单经履约评估或人工确认后生成的履约决策单，不是出库单 outbound_order；一张销售订单可有多张（按收货地址或交付批次拆分、取消后重建等） | 履约 |
 | `fulfillment_order_line` | 履约单行：履约单 fulfillment_order 的商品行，sales_order_line_id 对应销售订单行 sales_order_item（组合品拆解时一行销售订单行可对应多行） | 履约 |
-| `fulfillment_order_line_promise` | 履约行承诺明细：确认订单时决定一条履约行由哪些商品、各多少来履约，一行是一份承担。库存需求预留按「履约行 × 实际商品」跟随有效明细；没有明细的履约行按整行由行上商品承担解释 | 履约 |
+| `fulfillment_order_line_promise` | 履约行承诺明细：确认订单时决定一条履约行由哪些商品、各多少来履约，一行是一份承担。库存需求预留按「履约行 × 实际商品」取这些明细的 base_qty 之和，有效和已关的都算（已关的份留着已执行的部分）；没有明细的履约行按整行由行上商品承担解释 | 履约 |
 | `fulfillment_promise_log` | 履约承诺日志：每次承诺每条履约行一行，记触发方式、结果和输入快照（规则判断、各仓不合格原因、各商品全局余额）；决定本身看履约行承诺明细 | 履约 |
 | `fulfillment` | 履约记录主表（业务事实层）：一次 APP 回写发货事件对应一条 | 履约 |
 | `fulfillment_line` | 履约明细表：一次履约可跨多条 FO line 与多条 OO line | 履约 |
@@ -282,7 +282,6 @@ ORDER BY poi.line_no, pab.batch_no
 | `dispatch_decision_record` | 分仓决策记录：每次分仓一条，回答「为什么这么分」，落账后回填真实结果 | 分仓 |
 | `dispatch_decision_snapshot` | 分仓决策全量快照：与 dispatch_decision_record 1:1，承载回放所需的策略 / 输入 / 候选评估大 JSONB | 分仓 |
 | `dispatch_policy` | 分仓策略：一套有序 StrategyStep 链（策略瀑布），按作用域绑定 | 分仓 |
-| `substitution_log` | 缺货替代日志：自动分仓给原商品不够发的行检查替代规则，一次分仓里的一行记一条 | 分仓 |
 | `outbound_order` | 出库单主表，承载实际下发给仓库执行的单据，由履约单分仓后生成 | 出库 |
 | `outbound_order_line` | 出库单行项表，商品快照 + 四级数量追踪 | 出库 |
 | `outbound_order_claim` | 原生单未拣占用认领清单。一行 = 某 (仓, 商品) 下某开放 WMS_DIRECT 单的当前认领；contribution 为上次计入 wms_direct_unpicked 桶的派生贡献量，整量 set 语义收敛，桶列 = Σ 活行 contribution。可由带 external_order_no 的 WMS_DIRECT_UNPICKED 分录重建。 | 出库 |

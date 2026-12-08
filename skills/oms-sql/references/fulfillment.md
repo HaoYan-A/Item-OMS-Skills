@@ -104,7 +104,7 @@
 
 ## fulfillment_order_line_promise
 
-履约行承诺明细：确认订单时决定一条履约行由哪些商品、各多少来履约，一行是一份承担。库存需求预留按「履约行 × 实际商品」跟随有效明细；没有明细的履约行按整行由行上商品承担解释
+履约行承诺明细：确认订单时决定一条履约行由哪些商品、各多少来履约，一行是一份承担。库存需求预留按「履约行 × 实际商品」取这些明细的 base_qty 之和，有效和已关的都算（已关的份留着已执行的部分）；没有明细的履约行按整行由行上商品承担解释
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
@@ -113,7 +113,7 @@
 | `fulfillment_order_line_id` | bigint | 所属履约行 fulfillment_order_line.id |
 | `revision` | integer | 修订号：首次承诺为 1，每次重新承诺加 1，例 2 |
 | `kind` | character varying | 种类：PLAIN 行上商品、未核供应（不查库存直接由行上商品承担） / SUPPLIED 行上商品、有供应 / SHORT 行上商品、欠货 / SUBSTITUTE 替代商品 |
-| `status` | character varying | 状态：OPEN 有效 / CLOSED 已关（重新承诺或取消时关掉没执行的部分，已执行的部分留在本行结清） |
+| `status` | character varying | 状态：OPEN 有效 / CLOSED 已关（重新承诺、短装关闭、取消时关掉没执行的部分，已执行的部分留在本份结清；之后出库单取消等退回的整单位重新打开这份，或另起一份有效的）。需求预留按两种状态合计，不能只算 OPEN |
 | `master_variant_id` | bigint | 实际履约的商品 master_variant.id：行上商品或替代商品，例 5002 |
 | `sku` | character varying | 实际履约商品的 SKU 快照，例 HALF-PACK-01 |
 | `covered_qty` | integer | 本份承担的行上商品数量，按履约行的下单单位计，整数，例 3 |
@@ -125,7 +125,6 @@
 | `rule_priority` | integer | 承诺时规则先后的快照，升序，只有 SUBSTITUTE 有值 |
 | `rule_ratio` | integer | 承诺时倍率的快照：1 个行上商品下单单位 = 几个替代商品单位，正整数，只有 SUBSTITUTE 有值，例 2 |
 | `rule_unit_base_qty` | numeric | 承诺时 1 个替代商品单位折多少实际商品基准量的快照，只有 SUBSTITUTE 有值，例 12 |
-| `dispatched_qty` | integer | 已派出（建了出库单）的实际商品数量，按 uom_code 计；出库单取消、短装关闭时退回。替代商品折回行上商品的量按 rule_ratio 向下取整推出、不另存，例 倍率 2、已派 5 即折回 2 |
 | `create_time` | timestamp without time zone |  |
 | `update_time` | timestamp without time zone |  |
 | `deleted` | smallint |  |
@@ -141,9 +140,9 @@
 | `id` | bigint |  |
 | `fulfillment_order_id` | bigint | 所属履约单 fulfillment_order.id |
 | `fulfillment_order_line_id` | bigint | 所属履约行 fulfillment_order_line.id |
-| `trigger_type` | character varying | 触发方式：FIRST_PROMISE 首次承诺 / REPROMISE 重新承诺 |
-| `revision` | integer | 本次之后这条履约行的承诺修订号；结果相同时是原修订号，失败时为空，例 2 |
-| `result` | character varying | 结果：PROMISED 已写入新的承诺 / UNCHANGED 和原承诺相同、没加修订 / FAILED 失败、保留原承诺（首次承诺失败时履约单挂预留失败旗） |
+| `trigger_type` | character varying | 触发方式：FIRST_PROMISE 首次承诺 / REPROMISE 重新承诺 / RELEASE_SWAP 放行时把替代份里能用原商品补上的部分换回原商品 |
+| `revision` | integer | 本次之后这条履约行的承诺修订号；失败时为空，例 2 |
+| `result` | character varying | 结果：PROMISED 已写入新的承诺 / FAILED 失败、保留原承诺（首次承诺失败时履约单挂预留失败旗）。重新承诺算出的结果和原承诺相同时不写日志 |
 | `trace` | jsonb | 输入与结果快照（JSON）：本行要承诺的量和单位、是否走快路径、结果（有供应、欠货、各份替代商品）、本行在各仓不合格的替代规则与原因、涉及商品的全局余额，失败时带原因 |
 | `create_time` | timestamp without time zone |  |
 | `update_time` | timestamp without time zone |  |

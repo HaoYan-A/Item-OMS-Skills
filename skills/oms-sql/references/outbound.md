@@ -287,10 +287,11 @@
 | `substituted_from_variant_id` | bigint | 原商品 master_variant.id：本行是用替代商品补这个原商品时有值，例 5001；普通行为空 |
 | `substituted_from_sku` | character varying | 原商品 SKU 快照，例 FULL-PACK-01；普通行为空 |
 | `substitution_ratio` | integer | 建单时的倍率快照：1 个原商品订单单位 = 几个替代商品单位，例 2；普通行为空 |
-| `demand_variant_id` | bigint | 本行下沉到哪个商品的需求预留（master_variant.id），例 5001。来自履约单的行建行时写入：普通行取本行商品，替代行取原商品；手工行、仓库直建行为空 |
-| `demand_frozen_base_qty` | numeric | 冻结换算的基准量：demand_frozen_qty 个本行仓库单位折合多少下沉商品基准量，建行时取行基准量，例 24（2 箱，每箱 12 件）。仓库改了本行单位时按改前的总量重新冻结；不随仓库回写的行基准量变化 |
+| `demand_variant_id` | bigint | 本行下沉到哪个商品的需求预留（master_variant.id），例 5001。来自履约单的行建行时写入：普通行、按承诺明细建的替代行取本行商品，没有明细编号的旧替代行取原商品；手工行、仓库直建行为空 |
+| `demand_frozen_base_qty` | numeric | 冻结换算的基准量：demand_frozen_qty 个本行仓库单位折合多少下沉商品基准量，例 24（2 箱，每箱 12 件）。建行时取行基准量；按承诺明细建的替代行取替代商品的基准量（这种行的行基准量按原商品记）。仓库改了本行单位时按改前的总量重新冻结；不随仓库回写的行基准量变化 |
 | `demand_frozen_qty` | integer | 冻结换算的仓库数量，与 demand_frozen_base_qty 配对，建行时取行数量，例 2 |
 | `demand_drawn_base_qty` | numeric | 本行已成功下沉、还没冲回的需求预留量（下沉商品基准量，累计净额），例 24。出库侧按「应下沉 − 已下沉」下沉或冲回，与库存分录同一事务写入；应下沉量不落库，单没结束算整行，单结束或行删除只算已发部分 |
+| `fulfillment_order_line_promise_id` | bigint | 按哪一份履约行承诺明细（fulfillment_order_line_promise.id）建的行，例 8001。只有按明细发替代商品的行有，已执行量精确落到这一份；原商品行、旧版本建的行、手工行、仓库直建行为空 |
 
 ## outbound_order_claim
 
