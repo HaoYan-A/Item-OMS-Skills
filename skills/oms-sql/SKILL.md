@@ -93,6 +93,7 @@ oms_cli({ "args": ["sql", "SELECT status, COUNT(*) AS cnt FROM sales_order WHERE
 - 小包运单：`shipping_order.primary_source_type = 'OUTBOUND'` 且 `primary_source_no = outbound_order.order_no`；零担 / 整车：`shipping_order.load_id → outbound_load.id`（一车一张）
 - 运单包含的发货批次：`shipping_order_shipment.outbound_shipment_id → outbound_shipment.id`、`.outbound_order_id → outbound_order.id`；反查运单时按 `outbound_order_no` 或 `outbound_order_id` 过滤（有索引，`outbound_shipment_id` 没有）
 - 跟踪号：运单主跟踪号 `shipping_order.tracking_no`、包裹 `shipping_order_package.tracking_no`；仓库回报的 `outbound_shipment.tracking_number`；零担常用 `pro_no`
+- 进口运单是 `shipping_order.business_type = 'IMPORT'` 的运单（货代同步进来）；报关单的子表 `customs_declaration_line`、`customs_declaration_shipment`、`customs_declaration_attachment` 都用 `declaration_id → customs_declaration.id`；报关单挂的进口运单：`customs_declaration_shipment.external_shipment_id = shipping_order.registrant_shipment_id` 且 `shipping_order.business_type = 'IMPORT'`
 
 **履约记录、通知单**
 
@@ -235,6 +236,7 @@ ORDER BY poi.line_no, pab.batch_no
 | 映射 | `references/mapping.md` |
 | 采购 | `references/purchase.md` |
 | 物流 | `references/shipping.md` |
+| 报关 | `references/customs.md` |
 | CMS 社交发布 | `references/cms.md` |
 | 任务中心 | `references/task.md` |
 | 变更流水 | `references/activity.md` |
@@ -413,6 +415,10 @@ ORDER BY poi.line_no, pab.batch_no
 | `shipping_account` | 物流发货账户：插件连接同步出来的承运商账户，商户用它决定运费记在哪个账号上 | 物流 |
 | `shipping_account_service` | 发货账户与运输服务的可用关系：记录某账户能不能用某项服务，以及商户要不要用 | 物流 |
 | `shipping_service` | 物流运输服务目录：一条连接内共享的外部运输服务定义及其到 OMS 运输档位的归一映射 | 物流 |
+| `customs_declaration` | 报关单表：货代插件同步进来的进口报关单（美国海关 entry），一张报关单一行。数据照来源原样保存、OMS 里只读，每次同步整张覆盖；按商户 + 插件 + 来源报关单标识认单，插件卸载重装后推来的还是原来那张 | 报关 |
+| `customs_declaration_line` | 报关单明细表：一个 HTS 编码一行，照来源原样。一个申报行（7501 行）常有两三个 HTS 编码（主税号加 99 章附加税号），货值只记在主税号那行。金额币种见表头 currency。同步时整组替换 | 报关 |
+| `customs_declaration_shipment` | 报关单关联的运单：一行一票来源运单。只记来源运单标识，对应的进口运单在查看时按「商户 + 插件 + 来源运单标识」现查，运单晚于报关单同步也能对上。同步时整组替换 | 报关 |
+| `customs_declaration_attachment` | 报关单附件：商业发票、HTS 清单、电放、到货通知、往来邮件等。插件把文件从来源下载后拷进 OMS 文件存储，这里记文件 id。同步时整组替换 | 报关 |
 | `cms_social_account` | 社交账号投影 | CMS 社交发布 |
 | `cms_content` | 内容主档 | CMS 社交发布 |
 | `cms_content_revision` | 不可变内容版本 | CMS 社交发布 |

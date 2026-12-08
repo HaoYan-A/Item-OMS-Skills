@@ -316,7 +316,7 @@ OMS 统一运单主表
 |---|---|---|
 | `id` | bigint |  |
 | `order_no` | character varying | OMS 内部统一运单号 |
-| `ref_type` | character varying | 关联单据类型：OUTBOUND 出库单（ref_no 为 OMS 出库单号） / WMS_SHIPMENT 仓库发货票（ref_no 为仓库发货票号） / CHANNEL_ORDER 渠道订单（ref_no 为渠道订单 ID，与渠道订单导入时的 externalOrderId 同值；读取时按它现查销售单，不回填）；以下是外部单证号，relation_type 为 REFERENCE：BOOKING_NO 订舱号 / FORWARDER_REF 货代业务号 / CUSTOMER_REF 客户参考号 / PO_NO 采购单号 / INVOICE_NO 发票号 / CUSTOMS_ENTRY_NO 报关单号 |
+| `ref_type` | character varying | 关联单据类型：OUTBOUND 出库单（ref_no 为 OMS 出库单号） / WMS_SHIPMENT 仓库发货票（ref_no 为仓库发货票号） / CHANNEL_ORDER 渠道订单（ref_no 为渠道订单 ID，与渠道订单导入时的 externalOrderId 同值；读取时按它现查销售单，不回填）；以下是外部单证号，relation_type 为 REFERENCE：BOOKING_NO 订舱号 / FORWARDER_REF 货代业务号 / CUSTOMER_REF 客户参考号 / PO_NO 采购单号 / INVOICE_NO 发票号 / CUSTOMS_ENTRY_NO 报关单号 / IN_BOND_NO 保税转运号（美国海关 IT 号） / AMS_NO AMS 舱单号 / CARRIER_REF 承运人参考号（如铁路参考号） |
 | `ref_no` | character varying | 关联单据号 |
 | `ref_line_no` | character varying | 关联单据行号，可为空 |
 | `relation_type` | character varying | 关联关系类型：SOURCE 来源 / FULFILLMENT 履约 / DISPATCH 分配 / RETURN 退货 / TRANSFER 转仓 / REFERENCE 参考 |
