@@ -19,11 +19,11 @@
 | `phone` | character varying | 主电话 |
 | `company_name` | character varying | 公司名称 |
 | `tax_id` | character varying | 税号 |
-| `country` | character varying | 客户主地址：国家；完整地址簿见 customer_address |
-| `province` | character varying | 客户主地址：省州 |
-| `city` | character varying | 客户主地址：城市 |
-| `street` | character varying | 客户主地址：街道与详细地址 |
-| `postal_code` | character varying | 客户主地址：邮编 |
+| `country` | character varying | 主地址摘要：国家码，取自地址簿 customer_address 的主地址（默认收货地址，没有就取最早建的一条），地址簿变化后由系统回写，没有地址时为空 |
+| `province` | character varying | 主地址摘要：省/州，取自主地址，回写规则同 country |
+| `city` | character varying | 主地址摘要：城市，取自主地址，回写规则同 country |
+| `street` | character varying | 主地址摘要：街道，取自主地址的地址行 1，回写规则同 country |
+| `postal_code` | character varying | 主地址摘要：邮编，取自主地址，回写规则同 country |
 | `note` | text | 备注 |
 | `create_time` | timestamp without time zone |  |
 | `update_time` | timestamp without time zone |  |
