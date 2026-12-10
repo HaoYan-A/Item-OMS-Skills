@@ -105,9 +105,9 @@ oms connections channels rule-set <channelId> --rule FINANCIAL_STATUS --data '{"
 oms connections channels rule-set <channelId> --rule FINANCIAL_STATUS --data '{"enabled":true,"params":{"allowedStatuses":["paid"]}}' --yes
 oms connections channels rule-delete <channelId> --rule COUNTRY --yes
 
-# 订单变更决定方式（MANUAL | AUTOMATIC）与地址变更自动取消出库单
+# 订单变更决定方式（MANUAL | AUTOMATIC）
 oms connections channels order-settings-get <channelId>
-oms connections channels order-settings-set <channelId> --data '{"orderChangeDecisionMode":"MANUAL","addressChangeAutoCancelOb":false}' --yes
+oms connections channels order-settings-set <channelId> --data '{"orderChangeDecisionMode":"MANUAL"}' --yes
 
 # 改完规则后重算本渠道被搁置（CONFIRMED + HELD）订单，每批最多 200 单
 oms connections channels recalc-held <channelId> --preview
