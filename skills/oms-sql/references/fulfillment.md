@@ -140,7 +140,7 @@
 | `id` | bigint |  |
 | `fulfillment_order_id` | bigint | 所属履约单 fulfillment_order.id |
 | `fulfillment_order_line_id` | bigint | 所属履约行 fulfillment_order_line.id |
-| `trigger_type` | character varying | 触发方式：FIRST_PROMISE 首次承诺 / REPROMISE 重新承诺 / RELEASE_SWAP 放行时把替代份里能用原商品补上的部分换回原商品 |
+| `trigger_type` | character varying | 触发方式：FIRST_PROMISE 首次承诺 / REPROMISE 重新承诺 / RELEASE_SWAP 放行时把替代份里能用原商品补上的部分换回原商品 / WHOLE_ORDER_RESCUE 整单同仓改用替代品 |
 | `revision` | integer | 本次之后这条履约行的承诺修订号；失败时为空，例 2 |
 | `result` | character varying | 结果：PROMISED 已写入新的承诺 / FAILED 失败、保留原承诺（首次承诺失败时履约单挂预留失败旗）。重新承诺算出的结果和原承诺相同时不写日志 |
 | `trace` | jsonb | 输入与结果快照（JSON）：本行要承诺的量和单位、是否走快路径、结果（有供应、欠货、各份替代商品）、本行在各仓不合格的替代规则与原因、涉及商品的全局余额，失败时带原因 |

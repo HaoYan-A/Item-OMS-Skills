@@ -41,7 +41,7 @@
 | `id` | bigint |  |
 | `decision_record_id` | bigint | 关联 dispatch_decision_record id（1:1） |
 | `policy_snapshot` | jsonb | 实际跑的策略全文快照（JSONB）：含合成的 SKU-PIN / SO 指定仓步，脱离 policy_id 也能复盘 |
-| `input_snapshot` | jsonb | 输入快照（JSONB）：收货地址全字段 + channel/customer/carrier/orderTag/preferredLocationId + 需求行 |
+| `input_snapshot` | jsonb | 输入快照（JSONB）：收货地址全字段 + channel/customer/carrier/orderTag/preferredLocationId + 需求行 + candidateUniverse + wholeOrderRescue（整单救援后那一轮记目标仓与承诺修订号） |
 | `candidate_eval` | jsonb | 候选评估快照（JSONB）：每候选仓 id+code+name + 原始因子值 + 各因子归一/加权/总分/rank + 被剔原因 |
 | `create_time` | timestamp without time zone |  |
 | `update_time` | timestamp without time zone |  |

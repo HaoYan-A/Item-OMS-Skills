@@ -365,6 +365,7 @@ ORDER BY poi.line_no, pab.batch_no
 | `catalog_warehouse_push_setting` | 商品推送到仓库的连接级开关：一条仓库连接一行，没有行等同关 | 商品主数据 |
 | `catalog_warehouse_push_record` | 商品推送到仓库的推送记录：一个 SKU 在一条仓库连接上一行，记当前推送状态与最近一次结果 | 商品主数据 |
 | `substitution_rule` | 缺货替代规则：原商品在某个仓缺货时按倍率改发替代商品，一行是一组「原商品 → 替代商品 + 替代商品单位」 | 商品主数据 |
+| `substitution_setting` | 商户级替代规则设置：每个商户至多一行，无记录等同全部开关关闭 | 商品主数据 |
 | `customer` | 客户主档 | 客户 / 仓库 / 供应商 / 零售商 / 货主 |
 | `customer_address` | 客户地址簿，单客户可挂多张地址 | 客户 / 仓库 / 供应商 / 零售商 / 货主 |
 | `customer_contact` | 客户联系人，单客户可挂多人 | 客户 / 仓库 / 供应商 / 零售商 / 货主 |

@@ -854,3 +854,15 @@ SKU 的 B2B 托盘装载规则；无活跃记录表示未配置托盘规则
 | `create_time` | timestamp without time zone |  |
 | `update_time` | timestamp without time zone |  |
 | `deleted` | smallint |  |
+
+## substitution_setting
+
+商户级替代规则设置：每个商户至多一行，无记录等同全部开关关闭
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `id` | bigint |  |
+| `prefer_original_item` | boolean | 原商品优先（宁可拆单也先发原商品）：false 关闭，默认整单优先，整单同仓凑不齐时优先改用替代品在单仓凑整单 / true 开启，保留原商品拆单，仅整单将挂起时才改用替代品凑整单 |
+| `create_time` | timestamp without time zone |  |
+| `update_time` | timestamp without time zone |  |
+| `deleted` | smallint |  |
