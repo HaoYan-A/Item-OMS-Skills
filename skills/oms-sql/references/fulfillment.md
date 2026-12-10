@@ -253,7 +253,7 @@
 | `effect_key` | character varying | 稳定外部效果幂等键，重试保持不变 |
 | `target_digest` | character varying | 执行目标摘要 |
 | `execution_released_at` | timestamp without time zone | 销售最新目标落实后解除派仓守卫的 UTC 时刻 |
-| `resolution_type` | character varying | 改单处理项的收口方式，只用于销售订单变更产生的处理项：RELEASED_AS_IS 照原样放行（仓库按原内容继续发货）/ SETTLED_BY_SHIPMENT 按仓库实发落实 / RELEASED_BY_REJECTION 客户请求改为拒绝后放行 / RESOLVED_BY_CURRENT_DEMAND 最新需求与仓库执行一致，旧撤单不再需要 / RESOLVED_OFFLINE 变更已线下处理，还没发给仓库的撤单不再发出；为空表示未收口，或按撤单成功收口 |
+| `resolution_type` | character varying | 收口方式。销售订单变更产生的处理项：RELEASED_AS_IS 照原样放行（仓库按原内容继续发货）/ SETTLED_BY_SHIPMENT 按仓库实发落实 / RELEASED_BY_REJECTION 客户请求改为拒绝后放行 / RESOLVED_BY_CURRENT_DEMAND 最新需求与仓库执行一致，旧撤单不再需要 / RESOLVED_OFFLINE 变更已线下处理，还没发给仓库的撤单不再发出。整单取消的取消意图：仓库发完或短装关闭后由系统按实发收尾时记 SETTLED_BY_SHIPMENT，运营选「照常发货」不记；为空表示未收口，或按撤单成功收口，或运营选了照常发货（后者有 resolved_at） |
 | `release_target` | jsonb | 照原样放行时这批货按变更目标本该发的数量：键为销售订单行 ID，值为销售单位数量，例 {"2001": 1}；仓库实发超过它时提醒多发货。为空表示不做多发货检测 |
 
 ## fulfillment_eligibility_trace

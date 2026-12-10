@@ -518,7 +518,7 @@
 | `source_installation_code` | character varying | 提出客户请求的安装实例编码；由认证上下文确定，非插件来源可空 |
 | `input_type` | character varying | 输入类型：SNAPSHOT 完整需求快照 / EXPLICIT 直接业务操作 |
 | `handling_type` | character varying | 处理权限：REQUEST 请求决定 / FORCED 来源已生效 |
-| `execution_status` | character varying | 落实状态：WAITING_DECISION 等待决定 / PROCESSING 处理中 / APPLIED 已落实 / RELEASED 已放行，仓库照原样发货（差异留档，不算待处理）/ DIFFERENCE 存在差异 / FAILED 处理失败 / RESOLVED_OFFLINE 已线下处理（差异留档，不算待处理）/ NOT_APPLICABLE 无需落实 / UNKNOWN 历史数据未知 |
+| `execution_status` | character varying | 落实状态：WAITING_DECISION 等待决定 / PROCESSING 处理中 / APPLIED 已落实 / RELEASED 已放行，仓库照原样发货（运营决定，差异留档，不算待处理）/ SETTLED_BY_SHIPMENT 整单取消撤不回的货已发出、剩余已停发，由系统按实发收尾（没有人决定照常发货，差异留档，不算待处理）/ DIFFERENCE 存在差异 / FAILED 处理失败 / RESOLVED_OFFLINE 已线下处理（差异留档，不算待处理）/ NOT_APPLICABLE 无需落实 / UNKNOWN 历史数据未知 |
 | `source_app_id` | character varying | 认证来源应用标识 |
 | `source_revision` | bigint | 来源单调版本，独立于 OMS 需求版本 |
 | `source_updated_at` | timestamp without time zone | 来源事实更新时间，UTC |
