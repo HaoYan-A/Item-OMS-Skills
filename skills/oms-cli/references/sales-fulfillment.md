@@ -13,6 +13,8 @@
 | 修改渠道发货跟踪 | `sales-orders input-schema shipment.update-tracking` | 新跟踪号、保留的承运商和渠道回传状态 |
 | 接受客户改单 | `sales-orders input-schema change.accept` | 实际裁决、执行状态、差异和仓库执行项 |
 
+商品缺货时，用 `sales-orders fulfillment-promises <id>` 核对原商品、替代品和欠货各承担多少。试算、只用原商品和重新承诺见[缺货替代与履约承诺](rules-substitution.md)。下文的人工承诺管理批次、数量和日期。
+
 ## 第 1 节 履约承诺与准入
 
 承诺日期使用 UTC 时间或带时区偏移的 ISO 时间。人工承诺先读上下文，复制返回的版本、行 ID 和剩余数量。`commitment create` 能一次创建多个批次，并会填入当前版本与新 UUID。需要恢复结果未知的相同请求时，保留输出中的 `requestKey` 与每个 `batchKey`。
