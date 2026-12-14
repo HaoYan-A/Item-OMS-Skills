@@ -162,7 +162,7 @@
 | `status` | character varying | SUCCESS（成功）/ CANCELLED（撤回） |
 | `carrier_code` | character varying | 承运商代码，如 UPS / FEDEX |
 | `carrier_name` | character varying | 承运商名称 |
-| `tracking_number` | character varying | 运单号 |
+| `tracking_number` | character varying | 主运单号，与 tracking_numbers 第一个号码相同，供只认一个号的读取方使用 |
 | `tracking_url` | character varying | 物流追踪 URL |
 | `external_fulfillment_id` | character varying | APP 侧发货单外部 ID（用作幂等 key） |
 | `shipped_at` | timestamp without time zone | 发货时间 |
@@ -184,6 +184,7 @@
 | `merged_channel_fulfillments` | jsonb | 按运单号并入本台账的渠道发货（渠道上人工补建、不是 OMS 推送的）：渠道发货 ID → 并入时的内容修订号，例 {"5512345678": 0}；没有并入过为空 |
 | `channel_reported_quantities` | jsonb | 最近一次报给渠道的发货数量（渠道口径）：渠道订单行标识到数量的映射，缺渠道订单行标识的行用「sku:」加货号作键，例 {"gid://shopify/LineItem/1001": 2}；空对象表示报的是零（组套未凑满一套等）；空值表示没有记录（历史数据，或渠道上已有这批货未推送） |
 | `channel_reported_revision` | integer | channel_reported_quantities 对应的内容修订号；小于 content_revision 表示当前修订还没报给渠道；空值同 channel_reported_quantities |
+| `tracking_numbers` | jsonb | 这票发货的全部运单号，JSON 字符串数组，第一个就是 tracking_number；空数组表示没有运单号；为空表示还没写过这一列的历史记录，按 tracking_number 读 |
 
 ## fulfillment_line
 
