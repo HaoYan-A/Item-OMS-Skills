@@ -29,7 +29,7 @@
 ## 第 3 节 专属规则、回写与能力边界
 
 - **履约规则（`fulfillmentRules`）**：未声明任何插件动态规则（`rule-list` 仅列 OMS 8 条内置规则）。因订单不导入 OMS 销售单，履约准入规则与 `recalc-held` 当前不作用于 Walmart 实时订单。
-- **发货回写与通知买家**：`providedCapabilities=[]`、`supportsNotifyCustomer` 为空（视作 `false`）。不支持 OMS 履约单自动回传运单到 Walmart，也不支持按单控制通知买家（`writeback-set` 无需也不应开启 `notifyCustomer`）。
+- **发货回写与通知买家**：`providedCapabilities=[]`，登记渠道时不声明 `supportsNotifyCustomer`（视作 `false`）。不支持 OMS 履约单自动回传运单到 Walmart，也不支持按单控制通知买家（`writeback-set` 无需也不应开启 `notifyCustomer`）。
 - **手动导单（`oms sales-orders import`）**：未提供订单搜索/导入能力，**不支持**按单号导入 Walmart 订单或测试单至 OMS。
 - **插件内实时订单写操作边界（仅 `us` 站 + `SellerFulfilled`）**：
   - `WFSFulfilled` 与 `3PLFulfilled` 订单仅只读查看（尝试写操作报 `ORDER_NOT_SELLER_FULFILLED`）。

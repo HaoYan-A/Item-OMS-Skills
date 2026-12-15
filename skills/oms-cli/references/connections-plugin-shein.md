@@ -31,7 +31,7 @@
 - **专属履约规则（`fulfillmentRules`）**：**无**。`oms connections channels rule-list <channelId>` 仅包含 OMS 8 条内置规则，无插件动态规则。
 - **发货回写与买家通知**：
   - 插件未声明任何回写能力（`providedCapabilities=[]`、建渠道上报 `supportedCapabilities=[]`），**不支持**将 OMS 发货状态或运单号自动回传到 SHEIN。
-  - manifest 未声明 `supportsNotifyCustomer`（OMS 侧默认 `false`），`writeback-get` 返回 `notifyCustomerSupported=false`，不可开启发货通知买家。
+  - 登记渠道时未声明 `supportsNotifyCustomer`（OMS 侧视作 `false`），`writeback-get` 返回 `notifyCustomerSupported=false`，不可开启发货通知买家。
   - 注意：`FULFILLMENT_WRITEBACK` 清单项仅读取渠道开关本身，即便 `enabled=true` 也不会真正向 SHEIN 写回运单。
 - **按单号手动导单**：因插件未声明 `importFilterSchema` 及订单搜索/导入能力，**不支持**通过 `oms sales-orders import` 按单号从 SHEIN 拉单导入 OMS。
 - **定位边界**：当前 `shein` 插件是**只读查询与门户连接器**（在 OMS 内一站式查 SHEIN 订单、SPU/SKC/SKU 商品与店铺额度，并自动落渠道档案），尚不承担自动拉单、库存回推与运单回写。

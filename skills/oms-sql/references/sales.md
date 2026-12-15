@@ -673,10 +673,11 @@
 | `inactive_reason` | character varying | 渠道不可用原因码。与 inactive_source 是两个独立的轴：本列记「上游为什么不可用」（事实）， inactive_source 记「谁把 status 改成非 ACTIVE 的」（归属）——商户自己停用或维护中的渠道遇到 上游失效时只补记本列、不改归属。取值：AUTH_EXPIRED 令牌被撤销或过期 / SHOP_UNAVAILABLE 店铺已停用或欠费 / CREDENTIALS_INVALID 应用密钥失效 / ACCESS_DENIED 受保护数据未获批 / UNKNOWN 未归类的确定性失败。 由插件把自家上游错误映射到本枚举，OMS 不认识任何渠道的私有错误码。例：AUTH_EXPIRED |
 | `inactive_detail` | character varying | 上游错误原文摘要，供商户区分同一原因码下的不同处置方式（如令牌被撤销 vs 店铺欠费）。 内容由插件负责、OMS 不做脱敏：OMS 无法对自由文本判断哪些是客户数据，契约上要求插件只传协议级文案、不传响应体，OMS 侧只做 512 字长度校验。例：Shopify HTTP 402 |
 | `order_change_decision_mode` | character varying | 订单变更请求决定模式：MANUAL / AUTOMATIC，与自动履约独立 |
-| `notify_customer_on_shipment` | boolean | 仓库发货后通知买家：TRUE 发货首次同步到渠道时要求渠道通知买家 / FALSE 不通知（默认）。更正运单、发货同步重新开启后补推的积压发货一律不通知；仅插件声明支持（plugin.supports_notify_customer）时可开启 |
+| `notify_customer_on_shipment` | boolean | 仓库发货后通知买家：TRUE 发货首次同步到渠道时要求渠道通知买家 / FALSE 不通知（默认）。更正运单、发货同步重新开启后补推的积压发货一律不通知；仅 supports_notify_customer 为 TRUE 的渠道可开启 |
 | `external_target_key` | character varying | 插件安装内授权目标的不透明键，由插件生成；空表示单渠道模式，非空按安装和目标键隔离 |
 | `buyer_data_retain_days` | integer | 买家个人信息保留天数：订单完结（sales_order.completed_at）满该天数后清除买家与收货人信息，并且不为该渠道的订单建客户档案；NULL 表示开关关闭，不清除、照常建档。取值 0 到 3650 |
 | `buyer_data_retention_set_at` | timestamp without time zone | 商户在 OMS 设置买家个人信息保留开关的时刻（UTC）；NULL 表示商户没设置过，保留天数跟随渠道应用登记渠道时声明的默认值 |
+| `supports_notify_customer` | boolean | 渠道能否按单控制发货后是否通知买家：TRUE 渠道接口有逐单通知参数，插件按发货载荷 notifyCustomer 执行，可开启 notify_customer_on_shipment / FALSE 不能（通知由渠道自己决定）。由渠道应用登记渠道时声明，未声明视作 FALSE |
 
 ## sales_channel_business_info
 
