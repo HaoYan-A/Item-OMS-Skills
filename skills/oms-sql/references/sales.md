@@ -93,6 +93,8 @@
 | `discount_lines` | jsonb | 折扣名称明细 [{scope,title,code,amount}]，scope 取值 PRODUCT 商品折扣 / ORDER 订单优惠 / SHIPPING 运费优惠，amount 为订单 currency 口径。纯上游事实，只作展示，不参与金额计算。为空表示渠道未给出 |
 | `channel_cancel_requested_at` | timestamp without time zone | 要求同步取消渠道、渠道订单还没确认取消的起始时刻（UTC）：与本地取消同事务写入，重试失败不刷新；NULL 表示没有待处理的渠道取消。订单已取消时问题列表据此提示「渠道订单未取消」；渠道确认取消、渠道推回取消、恢复订单或标记已在渠道后台处理后清空 |
 | `promise_original_only` | boolean | 是否只用原商品：TRUE 这张单不用替代商品，它的所有履约单（含之后加量、分批新建的）确认、重新承诺、补欠量时都只按原商品承诺，记有供应或欠货；设成 TRUE 之前已上出库单的替代份照原承诺执行完，出库单取消或换仓退回来的替代单位也照发替代品；设成 TRUE 时选了只对以后生效的，已承诺、还没上出库单的替代份也照发 / FALSE 按替代规则承诺（默认）。运营在销售单详情的开关或新建、编辑销售单时设置 |
+| `completed_at` | timestamp without time zone | OMS 判定订单完结（进入 CLOSED 已完成或 CANCELLED 已取消）的时刻（UTC）；离开完结状态时清空，再次完结时重写。渠道传来的完成、取消时间不写本列 |
+| `buyer_data_purged_at` | timestamp without time zone | 按渠道要求清除买家个人信息的时刻（UTC）；NULL 未清除。清除后渠道重导不再写入买家、地址与礼品留言 |
 
 ## sales_order_item
 
@@ -673,6 +675,8 @@
 | `order_change_decision_mode` | character varying | 订单变更请求决定模式：MANUAL / AUTOMATIC，与自动履约独立 |
 | `notify_customer_on_shipment` | boolean | 仓库发货后通知买家：TRUE 发货首次同步到渠道时要求渠道通知买家 / FALSE 不通知（默认）。更正运单、发货同步重新开启后补推的积压发货一律不通知；仅插件声明支持（plugin.supports_notify_customer）时可开启 |
 | `external_target_key` | character varying | 插件安装内授权目标的不透明键，由插件生成；空表示单渠道模式，非空按安装和目标键隔离 |
+| `buyer_data_retain_days` | integer | 买家个人信息保留天数：订单完结（sales_order.completed_at）满该天数后清除买家与收货人信息，并且不为该渠道的订单建客户档案；NULL 表示开关关闭，不清除、照常建档。取值 0 到 3650 |
+| `buyer_data_retention_set_at` | timestamp without time zone | 商户在 OMS 设置买家个人信息保留开关的时刻（UTC）；NULL 表示商户没设置过，保留天数跟随渠道应用登记渠道时声明的默认值 |
 
 ## sales_channel_business_info
 

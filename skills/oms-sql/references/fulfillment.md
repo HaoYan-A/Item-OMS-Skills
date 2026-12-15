@@ -64,6 +64,7 @@
 | `over_fulfillment_ack_at` | timestamp without time zone | 最近一次核对多发货提醒的时间（UTC）；为空表示没核对过 |
 | `over_fulfillment_ack_by` | character varying | 最近一次核对多发货提醒的操作人（运营账号）；为空表示没核对过 |
 | `over_fulfillment_ack_note` | character varying | 核对多发货提醒时填写的备注，可空，例：多发的 1 件已和买家确认补收货款 |
+| `buyer_data_purged_at` | timestamp without time zone | 随销售订单按渠道要求清除买家与收货人信息的时刻（UTC）；NULL 未清除 |
 
 ## fulfillment_order_line
 

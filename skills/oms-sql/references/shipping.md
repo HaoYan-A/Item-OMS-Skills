@@ -167,6 +167,7 @@ OMS 统一运单主表
 | `deleted` | smallint |  |
 | `residential` | boolean | 是否住宅地址：true 住宅 / false 商业 / NULL 未声明。从出库单建运单时取出库单的 ship_to_home， 手工建单或改地址时由商户在收货地址上选。询价与买面单时随地址交给承运商插件， NULL 由插件按该承运商连接配置的默认值处理。只对收货地址有意义，其余地址类型恒为 NULL。例：true |
 | `party_code` | character varying | 参与方在来源系统里的组织编码（如货代系统的组织代码、承运人 SCAC）。例：ADOORNMDW |
+| `buyer_data_purged_at` | timestamp without time zone | 随销售订单按渠道要求清除联系人与街道信息的时刻（UTC）；NULL 未清除。多张订单共用的收货地址要等全部订单都清除后才清 |
 
 ## shipping_order_leg
 
