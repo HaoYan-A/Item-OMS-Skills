@@ -59,7 +59,7 @@
 | `base_total_amount` | numeric | 按交易汇率折算的本位币总金额 |
 | `tax_included` | boolean | 采购行单价是否含税 |
 | `paid_amount` | numeric | 已核销付款金额，币种沿用采购单 |
-| `payment_term_id` | bigint | 付款条款主键 |
+| `payment_term_id` | bigint | 账期，payment_term 主键 |
 | `prepay_percent` | numeric | 预付比例，范围 0 到 100 |
 | `approval_submitted_at` | timestamp without time zone | 首次提交审批时间，UTC |
 | `approved_at` | timestamp without time zone | 批准时间，UTC |
@@ -358,24 +358,6 @@
 | `location_id` | bigint | 适用仓库；空为商户通用报价 |
 | `price_type` | character varying | 价格类型：REGULAR 常规 / PROMO 促销 / QUOTE 询价 |
 | `source` | character varying | 来源：MANUAL 手工 / RFQ 询价 / PURCHASE_WRITEBACK 采购回写 / IMPORT 导入 |
-| `create_time` | timestamp without time zone |  |
-| `update_time` | timestamp without time zone |  |
-| `deleted` | smallint |  |
-
-## supplier_payment_term
-
-结构化采购付款条款
-
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| `id` | bigint | 雪花主键 |
-| `code` | character varying | 条款编码 |
-| `name` | character varying | 条款名称 |
-| `base_date` | character varying | 起算日期：INVOICE 发票 / RECEIPT 收货 / ORDER 下达 |
-| `due_rule` | character varying | 到期规则：DAYS 加天数 / MONTH_END 月末加天数 / NEXT_MONTH_DAY 次月指定日 |
-| `due_days` | integer | 到期增加天数 |
-| `due_day_of_month` | integer | 次月到期日，超过该月天数取月末 |
-| `prepay_percent` | numeric | 预付比例百分比 |
 | `create_time` | timestamp without time zone |  |
 | `update_time` | timestamp without time zone |  |
 | `deleted` | smallint |  |

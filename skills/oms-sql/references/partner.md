@@ -40,6 +40,7 @@
 | `external_source` | character varying | 首次来源系统标识，例：shopify / netsuite |
 | `external_account_id` | character varying | 首次来源账号或店铺，例：demo.myshopify.com |
 | `external_id` | character varying | 首次来源系统中的客户 ID，例：Shopify 客户 ID 纯数字 8454916931627 |
+| `payment_term_id` | bigint | 默认账期，payment_term 主键；为空表示没设 |
 
 ## customer_address
 
@@ -197,9 +198,27 @@
 | `create_time` | timestamp without time zone |  |
 | `update_time` | timestamp without time zone |  |
 | `deleted` | smallint |  |
-| `payment_term_id` | bigint | 结构化付款条款主键，空时保留原付款条款文本 |
+| `payment_term_id` | bigint | 默认账期，payment_term 主键；为空时保留原付款条件文本 |
 | `print_template_code` | character varying | 默认采购打印模板编码 |
 | `procurement_version` | integer | 结构化采购资料的并发版本 |
+
+## payment_term
+
+账期字典，商户内客户与供应商共用；采购单下达时快照进单据
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `id` | bigint | 雪花主键 |
+| `code` | character varying | 账期编码，商户内唯一，例：NET30 |
+| `name` | character varying | 账期名称，例：Net 30 |
+| `base_date` | character varying | 起算日期：INVOICE 开票 / RECEIPT 收货 / ORDER 下达；只对采购生效，销售一律从开票日期起算 |
+| `due_rule` | character varying | 到期规则：DAYS 加天数 / MONTH_END 月末加天数 / NEXT_MONTH_DAY 次月指定日 / NONE 不自动计算（如分期付款） |
+| `due_days` | integer | 到期增加天数 |
+| `due_day_of_month` | integer | 次月到期日，超过该月天数取月末 |
+| `prepay_percent` | numeric | 预付比例百分比 |
+| `create_time` | timestamp without time zone |  |
+| `update_time` | timestamp without time zone |  |
+| `deleted` | smallint |  |
 
 ## retailer
 

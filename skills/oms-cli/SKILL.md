@@ -60,7 +60,8 @@ oms --profile <profile> whoami
 | 采购选品与取价、下单、审批、改单、分批到货、验收和计价 | [采购管理](references/purchasing.md) |
 | 建立商品供货关系、维护供应商阶梯报价 | [商品供货关系](references/product-suppliers.md) |
 | 仓间调拨、审批、出入库执行、重试和短收关闭 | [调拨管理](references/transfers.md) |
-| 选供应商、维护采购默认值、付款条件、联系人和地址 | [供应商](references/party-suppliers.md) |
+| 选供应商、维护采购默认值、联系人和地址 | [供应商](references/party-suppliers.md) |
+| 账期字典（客户与供应商共用的默认账期）增删改 | [账期](references/payment-terms.md) |
 | 选零售商、启用内置零售商、设置贸易约定、对照仓库和 SKU、指定零售商的出货货主 | [零售商](references/party-retailers.md) |
 | 选承运商、合并自动建档、查发货账户、设置运输服务 | [承运商](references/party-carriers.md) |
 | 查货主和自动创建的货主、增改删，或手工指定某仓对应的 title | [货主](references/party-owners.md) |

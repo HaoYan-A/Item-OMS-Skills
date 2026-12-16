@@ -14,7 +14,8 @@
 | dispatch | decisions, decision <id> | 分仓决策 |
 | inventory | list, get, bucket, lines, ledger, low-stock 等 | [库存查询、数量来源与商品阈值](inventory.md) |
 | customers | list, get, create, update, delete 等 | 客户联系人、地址、地区及导入见[客户](party-customers.md) |
-| suppliers | list, get, create, update, delete, procurement, contact, address, payment-term | 采购默认值、联系人与付款条件见[供应商](party-suppliers.md) |
+| suppliers | list, get, create, update, delete, procurement, contact, address | 采购默认值、联系人与地址见[供应商](party-suppliers.md) |
+| payment-terms | list, create, update, delete | 客户与供应商共用的账期字典见[账期](payment-terms.md) |
 | retailers | list, get, builtin, sku-mappings, warehouse-mappings, owner-rules 等 | 商户零售商 ID、贸易设置、映射和货主规则见[零售商](party-retailers.md) |
 | carriers | list, get, accounts, services 等 | 承运商、发货账户和服务设置见[承运商](party-carriers.md) |
 | locations | list, get <id>, fulfillment-eligible, create, update, routing-set, refresh, delete | 仓库/地点档案与分仓路由属性见[仓库与地点管理](locations.md) |
