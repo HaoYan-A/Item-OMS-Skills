@@ -201,6 +201,7 @@
 | `cancel_after_alerted_at` | timestamp without time zone | 过取消截止告警时刻（UTC）：已下发到仓库、仓库还没发完货就过了取消截止时间时发出告警的时刻，每张单只告警一次；为空表示没有告警过 |
 | `external_order_type` | character varying | 仓库订单类型原文：仓库插件随快照上报什么存什么，只做展示与留档，不参与判断；例：Item WMS 的 RG / DS / ITO / TT，UNIS 的 Regular Order。仓库直建单的出库类型 type 由插件按它换算；仓库没回报过的单为空 |
 | `buyer_data_purged_at` | timestamp without time zone | 随来源销售订单按渠道要求清除收货人、账单与购买方信息的时刻（UTC）；NULL 未清除。合并出库单要等全部来源订单都清除后才清 |
+| `archived_at` | timestamp without time zone | 运营隐藏出库单的时间（UTC）；为空表示在业务界面显示，归档后仍保留仓库回写与履约记录 |
 
 ## outbound_order_line
 

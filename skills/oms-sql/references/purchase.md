@@ -72,6 +72,7 @@
 | `completed_at` | timestamp without time zone | 收货业务结束时间，UTC |
 | `amended_from_order_id` | bigint | 取消重下的原采购单主键 |
 | `payment_terms_snapshot` | jsonb | 采购选择时的付款条款快照，包含起算点、到期规则、天数及预付比例；历史缺失为空 |
+| `archived_at` | timestamp without time zone | 从业务页面移除的 UTC 时间，保留收货和财务回查 |
 
 ## purchase_order_item
 

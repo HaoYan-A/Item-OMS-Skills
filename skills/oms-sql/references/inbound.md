@@ -71,6 +71,7 @@
 | `carrier_code` | character varying | OMS 承运商编码快照，预派承运商时以承运商主数据为准覆盖；与 oms_carrier_id 成对，不承载自由文本 |
 | `external_carrier_name` | character varying | 承运商在仓库侧的外部名称，与 external_carrier_code 成对（取映射表展示标签），映射未配标签或快照来源不带名称时为空 |
 | `custom_fields` | jsonb | 仓库回报的单头动态字段，原键名原值，例 {"dynTxtPropertyValue05":"001"}；以仓库为准，每份收货快照整体替换，为空表示没有 |
+| `archived_at` | timestamp without time zone | 运维移出单据页面的 UTC 时刻，保留仓库匹配及收货历史 |
 
 ## inbound_order_line
 

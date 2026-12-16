@@ -95,6 +95,7 @@
 | `promise_original_only` | boolean | 是否只用原商品：TRUE 这张单不用替代商品，它的所有履约单（含之后加量、分批新建的）确认、重新承诺、补欠量时都只按原商品承诺，记有供应或欠货；设成 TRUE 之前已上出库单的替代份照原承诺执行完，出库单取消或换仓退回来的替代单位也照发替代品；设成 TRUE 时选了只对以后生效的，已承诺、还没上出库单的替代份也照发 / FALSE 按替代规则承诺（默认）。运营在销售单详情的开关或新建、编辑销售单时设置 |
 | `completed_at` | timestamp without time zone | OMS 判定订单完结（进入 CLOSED 已完成或 CANCELLED 已取消）的时刻（UTC）；离开完结状态时清空，再次完结时重写。渠道传来的完成、取消时间不写本列 |
 | `buyer_data_purged_at` | timestamp without time zone | 按渠道要求清除买家个人信息的时刻（UTC）；NULL 未清除。清除后渠道重导不再写入买家、地址与礼品留言 |
+| `archived_at` | timestamp without time zone | 运维归档时间（UTC）；为空表示未归档，归档保留订单与外部来源关系 |
 
 ## sales_order_item
 
