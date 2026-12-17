@@ -29,7 +29,7 @@ oms rules substitution set-setting --data '{"preferOriginalItem":true}' --previe
 ```
 
 - 新建要求该原商品没有规则。更新文件只含完整的 `substitutes` 数组，顺序决定优先级，未列出的条目会删除。每条都写明 `enabled`，省略会启用。
-- 同组使用相同原商品单位。每个替代变体与单位的组合只能出现一次。例中 1 个原商品需要 2 个替代品。零售商范围选 `ALL`、`NONE` 或 `SELECTED`，仅最后一种需要非空 `retailerIds`。
+- 同组使用相同原商品单位。每个替代变体与单位的组合只能出现一次。例中 1 个原商品需要 2 个替代品。零售商范围选 `ALL` 或 `SELECTED`：`ALL` 用于全部订单（含不属于任何零售商的订单），`SELECTED` 只用于 `retailerIds` 里零售商的订单，需要非空 `retailerIds`。
 - 停用或删除一条用 `substitutes[].id`，示例为 51。删除整组用原商品 ID。商户 `preferOriginalItem=true` 允许为优先发原商品而拆单，false 优先整单发货。
 - 核对预览差异，经用户确认后把 `--preview` 换成 `--yes`，再回读。仅做本地输入检查可用 `--dry-run`。
 
@@ -41,7 +41,7 @@ oms sales-orders get 11 --fields id,status,promiseOriginalOnly
 oms sales-orders fulfillment-promises 11
 ```
 
-试算一次提交全部拟购行，最多 200 行，按唯一 `key` 对回。改单传 `salesOrderId`，保留行带 `salesOrderItemId`。试算不占库存。`RETAILER_REQUIRED` 时先选零售商，`UNKNOWN` 时数量不可信。`applicable=false` 时请查可售量，不能把返回的零当成库存数量。创建订单可传 `promiseOriginalOnly`，试算和切换策略用 `originalOnly`。
+试算一次提交全部拟购行，最多 200 行，按唯一 `key` 对回。新建可传 `retailerId`，不传时按 `salesChannelId` 渠道的默认零售商，都不传按不属于任何零售商算。改单传 `salesOrderId`，保留行带 `salesOrderItemId`。试算不占库存。`RETAILER_REQUIRED` 表示所传零售商停用或不存在，`UNKNOWN` 时数量不可信。`applicable=false` 时请查可售量，不能把返回的零当成库存数量。创建订单可传 `promiseOriginalOnly`，试算和切换策略用 `originalOnly`。
 
 看履约单的 `repromisable` 和行的 `movableQty`、`revision`。只合计 `status=OPEN` 的份额。分清未核供应 PLAIN、原品有货 SUPPLIED、替代 SUBSTITUTE 和欠货 SHORT。替代品的 `coveredQty` 按原品单位，`qty` 和 `executedQty` 按替代品单位。
 

@@ -849,7 +849,7 @@ SKU 的 B2B 托盘装载规则；无活跃记录表示未配置托盘规则
 | `ratio` | integer | 替代倍率：1 个 master_uom_code 的原商品 = ratio 个 substitute_uom_code 的替代商品，正整数，按配置原样使用、不折算基准单位，例 12 |
 | `priority` | integer | 同一原商品下替代商品的先后，升序，值越小越先用 |
 | `enabled` | smallint | 是否启用：1 启用 / 0 停用 |
-| `retailer_scope` | character varying | 零售商订单的适用范围：ALL 全部零售商 / SELECTED 只限 retailer_ids 里的零售商 / NONE 不适用零售商订单。没有零售商的订单不看本列，启用即适用 |
+| `retailer_scope` | character varying | 零售商适用范围：ALL 全部订单（含不属于任何零售商的订单）/ SELECTED 只限 retailer_ids 里零售商的订单，不属于任何零售商的订单不适用 |
 | `retailer_ids` | jsonb | 适用的零售商 retailer.id 数组，仅 retailer_scope = SELECTED 时有值，例 [1930000000000101, 1930000000000102]；其余取值为空 |
 | `create_time` | timestamp without time zone |  |
 | `update_time` | timestamp without time zone |  |

@@ -2,7 +2,7 @@
 
 先用 `sales-orders list` 定位订单，再用 `sales-orders get <id>` 读取当前状态和版本。销售订单的详情包含订单行、地址、指令、审核和履约摘要。运单、出库执行和导入 envelope 属于关联模块。
 
-手工建单必须填启用中的 `retailerId`。先运行 `oms sales-orders options retailers`，按名称或编码选零售商。`oms sales-orders options channels` 给手工渠道，`oms sales-orders options items --keyword APP-USB-C` 给订单单位、币种、价格和可售量。首次预览被阻断时先修正字段，再保存准备文件。
+手工建单的 `retailerId` 选填，填了须是启用中的零售商，先运行 `oms sales-orders options retailers` 按名称或编码选。不填时用 `salesChannelId` 渠道的默认零售商；渠道也不填，订单不属于任何零售商，运输方式、运费条款、装箱清单用系统默认。`oms sales-orders options channels` 给手工渠道，`oms sales-orders options items --keyword APP-USB-C` 给订单单位、币种、价格和可售量。首次预览被阻断时先修正字段，再保存准备文件。
 
 行数量 `qty` 接受数字或十进制字符串，但范围固定为 Java Integer 的 `1..2147483647`。金额可用字符串保留十进制精度。原始 create 的平铺收货地址字段、订单 `extraAttributes` 和行 `extraAttributes` 会原样进入请求，不需要改写成另一种输入形状。
 
