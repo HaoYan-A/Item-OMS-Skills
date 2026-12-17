@@ -98,6 +98,7 @@
 | `archived_at` | timestamp without time zone | 运维归档时间（UTC）；为空表示未归档，归档保留订单与外部来源关系 |
 | `payment_term_id` | bigint | 账期，payment_term 主键；为空表示没设 |
 | `payment_terms_snapshot` | jsonb | 选定时的账期快照：编码、名称、到期规则、天数或几号、预付比例；销售一律从开票日期起算 |
+| `invoice_status` | character varying | 开票进度：NONE 未开票 / PARTIAL 部分开票 / FULL 已开完 / OVER 多开了（已开数量超过有效需求）；只算待结算与已结算的发票 |
 
 ## sales_order_item
 
@@ -153,6 +154,7 @@
 | `demand_capped_by` | character varying | 最近一次取消剩余数量的操作人（运营账号）；为空表示没取消过 |
 | `bundle_snapshot` | jsonb | 认货时冻结的组套快照。空表示普通商品或尚未认货。包含 bundleVariantId 组套变体、bomVersion 清单版本、setsPerSalesUnit 每个销售单位的套数、components 组件列表（variantId、sku、name、baseQtyPerSet 每套基准量、baseUomCode 基准单位码、uomCode 组套配方里配的单位、quantityPerSet 按配方单位每套几个；早先冻结的快照没有后两项，按基准单位）。unresolvedReason 非空表示不可拆，组件列表为空 |
 | `source_fulfillment_snapshot` | jsonb | 本次渠道已发总数对应的发货 ID 到销售行数量，0 表示已撤销，空对象表示仅有汇总，NULL 表示未采集 |
+| `invoiced_quantity` | integer | 已开票数量：待结算与已结算发票里关联本行的数量之和，由发票侧回写 |
 
 ## sales_order_address
 
@@ -307,7 +309,7 @@
 | `direction` | character varying | 资金方向：PAYMENT 收款 / REFUND 退款 |
 | `amount` | numeric | 金额（正数），方向由 direction 表达 |
 | `currency` | character varying | 币种，落库强制等于订单币种（单币种模型） |
-| `payment_method` | character varying | 支付方式：CASH 现金 / BANK_TRANSFER 银行转账 / CARD 银行卡 / THIRD_PARTY 第三方支付 / OTHER 其他；可空 |
+| `payment_method` | character varying | 支付方式：CASH 现金 / BANK_TRANSFER 银行转账 / CARD 银行卡 / CHECK 支票 / THIRD_PARTY 第三方支付 / OTHER 其他；可空 |
 | `external_txn_no` | character varying | 外部交易号/参考号，对账用；可空 |
 | `occurred_at` | timestamp without time zone | 资金发生时间（业务时间，UTC） |
 | `remark` | character varying | 备注/原因；可空 |
@@ -316,6 +318,7 @@
 | `update_time` | timestamp without time zone |  |
 | `deleted` | smallint |  |
 | `sales_order_refund_id` | bigint | 所属退款单 id，仅 direction=REFUND 的流水可能有值；为空表示该笔退款流水没有对应的退款单据（人工录入，或渠道只给了资金流水没给退款单） |
+| `invoice_id` | bigint | 来源发票，invoice 主键：非空表示发票结算时补记的收款，只能在发票上撤销结算来作废 |
 
 ## sales_order_refund
 

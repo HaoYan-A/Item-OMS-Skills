@@ -225,6 +225,7 @@ ORDER BY poi.line_no, pab.batch_no
 | 业务域 | 参考文件 |
 |---|---|
 | 销售订单 | `references/sales.md` |
+| 销售发票 | `references/invoice.md` |
 | 履约 | `references/fulfillment.md` |
 | 分仓 | `references/dispatch.md` |
 | 出库 | `references/outbound.md` |
@@ -268,6 +269,9 @@ ORDER BY poi.line_no, pab.batch_no
 | `sales_channel` | 销售渠道：sales 类插件的能力归属实体，一对一绑定 plugin_installation | 销售订单 |
 | `sales_channel_business_info` | 销售渠道工商地址副表：与 sales_channel 1:1 拆分的店铺注册地址/联系方式/经纬度，由同步店铺信息流程回填 | 销售订单 |
 | `sales_channel_fulfillment_rule` | 销售渠道履约准入规则启用配置：一行 = 一个 channel 启用的一条规则(含参数) | 销售订单 |
+| `invoice` | 销售发票：按销售订单开具，一张订单可开多张；地址、账期、金额开票时冻结成快照 | 销售发票 |
+| `invoice_line` | 销售发票行：可关联订单行，也可以是不关联订单行的自由行（如额外费用） | 销售发票 |
+| `invoice_event` | 销售发票操作记录：开票、结算、撤销结算、作废、取消、发邮件，只增不改 | 销售发票 |
 | `fulfillment_order` | 履约单主表：销售订单经履约评估或人工确认后生成的履约决策单，不是出库单 outbound_order；一张销售订单可有多张（按收货地址或交付批次拆分、取消后重建等） | 履约 |
 | `fulfillment_order_line` | 履约单行：履约单 fulfillment_order 的商品行，sales_order_line_id 对应销售订单行 sales_order_item（组合品拆解时一行销售订单行可对应多行） | 履约 |
 | `fulfillment_order_line_promise` | 履约行承诺明细：确认订单时决定一条履约行由哪些商品、各多少来履约，一行是一份承担。库存需求预留按「履约行 × 实际商品」取这些明细的 base_qty 之和，有效和已关的都算（已关的份留着已执行的部分）；没有明细的履约行按整行由行上商品承担解释 | 履约 |
