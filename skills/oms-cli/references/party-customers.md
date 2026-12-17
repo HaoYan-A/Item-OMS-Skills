@@ -24,15 +24,18 @@ oms customers region-cities --country US --region CA --size 20
 oms customers input-schema
 oms customers input-schema create
 oms customers input-schema update --summary
-oms customers create --data '{"name":"ACME","type":"company","email":"buyer@example.com"}' --preview
-oms customers create --data '{"name":"ACME","type":"company","email":"buyer@example.com"}' --yes
-oms customers update <customer-id> --data '{"phone":"+1-555-0100","note":""}' --preview
-oms customers update <customer-id> --data '{"phone":"+1-555-0100","note":""}' --yes
+oms customers input-schema payment-term
+oms customers create --data '{"name":"ACME","type":"company","email":"buyer@example.com","paymentTermId":"2070000000000000001","salesRep":"Alice Chen"}' --preview
+oms customers create --data '{"name":"ACME","type":"company","email":"buyer@example.com","paymentTermId":"2070000000000000001","salesRep":"Alice Chen"}' --yes
+oms customers update <customer-id> --data '{"phone":"+1-555-0100","salesRep":"Bob Lee","note":""}' --preview
+oms customers update <customer-id> --data '{"phone":"+1-555-0100","salesRep":"Bob Lee","note":""}' --yes
+oms customers payment-term <customer-id> --data '{"paymentTermId":"2070000000000000001"}' --preview
+oms customers payment-term <customer-id> --data '{"paymentTermId":null}' --yes
 oms customers delete <customer-id> --preview
 oms customers delete <customer-id> --yes
 ```
 
-`create` 默认 `type=individual`、`status=active`。`update` 先读取档案，只修改输入中明确给出的字段，保留其余可写字段。可选文字字段用 `""` 清空；不接受 `null`，因为该接口不会按 `null` 清空数据库。`code`、外部来源身份、创建时间等只读字段不能回填到写入体；不要把完整查询结果当作输入。删除客户同时删除其联系人和地址，预览会展示这些关联数据。
+`create` 默认 `type=individual`、`status=active`，可一并传入默认账期 `paymentTermId`（取自 `oms payment-terms list`，见[账期](payment-terms.md)）和默认销售代表 `salesRep`（最长 128 字符，手工建销售单不传时按它补上）。`update` 先读取档案，只修改输入中明确给出的字段，保留其余可写字段；`salesRep` 等可选文字字段用 `""` 清空，不接受 `null`，因为该接口不会按 `null` 清空数据库。`update` 不接受也不修改 `paymentTermId`；建档后设置或清空默认账期统一使用 `customers payment-term <customer-id>`，传 `{"paymentTermId":"<term-id>"}` 设置，显式传 `{"paymentTermId":null}` 清空。`code`、外部来源身份、创建时间等只读字段不能回填到写入体；不要把完整查询结果当作输入。删除客户同时删除其联系人和地址，预览会展示这些关联数据。
 
 保存后会回读真实记录；回读失败时输出 `accepted:true`、原始结果和 `readbackError`，表示写入请求已返回，但新状态尚未核实。`accepted:false` 不能解释为完成。接口没有乐观锁版本参数，预览只代表读取时的状态。
 
@@ -50,7 +53,7 @@ oms customers contact-delete <customer-id> --contact <contact-id> --preview
 oms customers contact-delete <customer-id> --contact <contact-id> --yes
 ```
 
-联系人字段包括 `name/title/department/email/phone/mobile/role/isPrimary/status/note`。创建默认 `role=OTHER`、`status=ACTIVE`、`isPrimary=false`，role/status 和 Web 表单一样为文字字段。`contact-primary` 会取消其他联系人的主联系人标记。也可在 create/update 中传 `isPrimary:true`；要取消当前标记，使用 `contact-update --data '{"isPrimary":false}'`。更新保留省略字段。
+联系人字段包括 `name/title/department/email/phone/mobile/role/isPrimary/status/note`。创建默认 `role=OTHER`、`status=ACTIVE`、`isPrimary=false`，role/status 和 Web 表单一样为文字字段；`role` 为 `FINANCE` 或 `BILLING` 的联系人用于发票默认收件人邮箱。`contact-primary` 会取消其他联系人的主联系人标记。也可在 create/update 中传 `isPrimary:true`；要取消当前标记，使用 `contact-update --data '{"isPrimary":false}'`。更新保留省略字段。
 
 ```bash
 oms customers input-schema address-create

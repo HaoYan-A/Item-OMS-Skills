@@ -43,6 +43,8 @@
 | `update_time` | timestamp without time zone |  |
 | `deleted` | smallint |  |
 | `template_id` | bigint | 开票时选的发票模板，invoice_template 主键；为空表示开票时商户还没有模板，PDF 按商户当前默认模板出 |
+| `sales_rep` | character varying | 销售代表名称（开票时快照，可按票修改，为空表示未填） |
+| `remarks` | text | 发票备注，开票时默认带入销售订单备注且可改，印于发票详情与 PDF |
 
 ## invoice_line
 
@@ -59,7 +61,7 @@
 | `variant_name` | character varying | 规格名称（开票时快照） |
 | `uom_code` | character varying | 单位编码（取订单行下单单位） |
 | `quantity` | integer | 本次开票数量 |
-| `unit_price` | numeric | 单价（订单单价含税时同样含税，见 invoice.taxes_included） |
+| `unit_price` | numeric | 单价，最多保留 4 位小数（订单单价含税时同样含税，见 invoice.taxes_included） |
 | `discount_amount` | numeric | 行折扣，订单行的折扣按本次开票数量占比带入 |
 | `tax_amount` | numeric | 行税额，订单行的税按本次开票数量占比带入 |
 | `amount` | numeric | 行金额 = 数量 × 单价 − 行折扣（不含行税额） |

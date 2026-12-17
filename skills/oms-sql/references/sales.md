@@ -99,6 +99,7 @@
 | `payment_term_id` | bigint | 账期，payment_term 主键；为空表示没设 |
 | `payment_terms_snapshot` | jsonb | 选定时的账期快照：编码、名称、到期规则、天数或几号、预付比例；销售一律从开票日期起算 |
 | `invoice_status` | character varying | 开票进度：NONE 未开票 / PARTIAL 部分开票 / FULL 已开完 / OVER 多开了（已开数量超过有效需求）；只算待结算与已结算的发票 |
+| `sales_rep` | character varying | 销售代表名称快照，建单时默认取自客户档案且可改，开票时带出 |
 
 ## sales_order_item
 
@@ -116,7 +117,7 @@
 | `image_url` | character varying | 商品图片 URL |
 | `external_item_id` | character varying | 外部渠道的 line item ID，用于幂等去重 |
 | `qty` | integer | 购买数量，必须为正整数 |
-| `unit_price` | numeric | 单价（原价） |
+| `unit_price` | numeric | 销售单价（保留最多 4 位小数，行小计与订单金额仍按 2 位小数舍入） |
 | `discount_amount` | numeric | 行折扣：只含作用于本商品的折扣（商品折扣），整单优惠记在订单 order_discount_amount。订单 order_discount_amount 为空时渠道未区分，本列原样是渠道给的行折扣 |
 | `tax_amount` | numeric | 行税额 |
 | `subtotal_amount` | numeric | 行小计：qty 乘 unit_price 后减折扣、加税费，单位与订单币种一致 |

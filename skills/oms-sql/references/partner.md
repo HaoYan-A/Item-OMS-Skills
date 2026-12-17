@@ -41,6 +41,7 @@
 | `external_account_id` | character varying | 首次来源账号或店铺，例：demo.myshopify.com |
 | `external_id` | character varying | 首次来源系统中的客户 ID，例：Shopify 客户 ID 纯数字 8454916931627 |
 | `payment_term_id` | bigint | 默认账期，payment_term 主键；为空表示没设 |
+| `sales_rep` | character varying | 默认销售代表名称，手动建销售订单时自动带出；为空表示未指定 |
 
 ## customer_address
 

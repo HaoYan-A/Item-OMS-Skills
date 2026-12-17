@@ -23,4 +23,4 @@ oms payment-terms update "$TERM_ID" --data '{"name":"Net 45 days"}' --if-version
 oms payment-terms delete "$TERM_ID" --if-version 1 --yes
 ```
 
-供应商的默认账期用 `suppliers procurement update` 设置，见[供应商](party-suppliers.md)。客户的默认账期只在页面上维护。
+供应商的默认账期用 `suppliers procurement update` 设置，见[供应商](party-suppliers.md)；客户的默认账期可在建档时传 `paymentTermId`，或用 `customers payment-term <customer-id>` 设置与清空，见[客户](party-customers.md)。
