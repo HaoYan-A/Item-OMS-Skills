@@ -96,6 +96,8 @@
 | `completed_at` | timestamp without time zone | OMS 判定订单完结（进入 CLOSED 已完成或 CANCELLED 已取消）的时刻（UTC）；离开完结状态时清空，再次完结时重写。渠道传来的完成、取消时间不写本列 |
 | `buyer_data_purged_at` | timestamp without time zone | 按渠道要求清除买家个人信息的时刻（UTC）；NULL 未清除。清除后渠道重导不再写入买家、地址与礼品留言 |
 | `archived_at` | timestamp without time zone | 运维归档时间（UTC）；为空表示未归档，归档保留订单与外部来源关系 |
+| `payment_term_id` | bigint | 账期，payment_term 主键；为空表示没设 |
+| `payment_terms_snapshot` | jsonb | 选定时的账期快照：编码、名称、到期规则、天数或几号、预付比例；销售一律从开票日期起算 |
 
 ## sales_order_item
 
