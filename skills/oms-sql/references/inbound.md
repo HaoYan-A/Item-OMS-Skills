@@ -21,7 +21,7 @@
 | `external_oms_master_id` | character varying | 仓库记录的上游系统主单号（omsMasterId），旧系统放采购单号 |
 | `external_source` | character varying | 仓库单据来源渠道原话，如 MANUAL 人工 / EDI 电子报文 / OMS 与 POM 上游系统 / WEB / UPLOAD 等，开放词表原样镜像 |
 | `external_customer_id` | character varying | 仓库货主组织号，形如 ORG-262，接收时与安装实例绑定校验 |
-| `source_doc_type` | character varying | 来源类型：MANUAL 手工 / WMS_DIRECT 仓库直建 / TRANSFER_ORDER 调拨 / PURCHASE_ORDER 采购单预留 / PURCHASE_ARRIVAL_BATCH 采购到货批次 |
+| `source_doc_type` | character varying | 来源类型：MANUAL 手工 / WMS_DIRECT 仓库直建 / TRANSFER_ORDER 调拨 / PURCHASE_ORDER 采购单预留 / PURCHASE_ARRIVAL_BATCH 采购到货批次 / AFTER_SALES_ORDER 售后单退货 |
 | `source_doc_no` | character varying | 来源单据号 |
 | `source_doc_id` | bigint | 来源单据 id |
 | `po_no` | character varying | 采购订单号，纯引用不建外键；OMS 下发的单以 OMS 为准、仓库快照不覆盖，仓库直建的单跟随仓库（仓库可把多个单号用逗号拼在一起） |

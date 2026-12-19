@@ -155,7 +155,7 @@
 | `fulfillable_enabled` | boolean | 可履约开关：true 参与寻仓候选、允许创建出库单 / false 移出履约候选；纯 OMS 本地配置，不代表插件侧仓库状态 |
 | `sellable_enabled` | boolean | 可售开关：true 该仓库存计入对外渠道净可售汇总 / false 从汇总排除；纯 OMS 本地配置 |
 | `receivable_enabled` | boolean | 可收货开关：true 可作为采购单/收货单目的仓 / false 不可选为收货目的仓；纯 OMS 本地配置 |
-| `returnable_enabled` | boolean | 可收退货开关：true 可作为退货收货仓（当前仅落配置，退货链路未消费）/ false 不可；纯 OMS 本地配置 |
+| `returnable_enabled` | boolean | 可收退货开关：true 可作为退货收货仓，售后单的退货仓库只能选开着的 / false 不可；纯 OMS 本地配置 |
 | `priority` | integer | 寻仓优先级：数值越小越优先，默认 100；候选透出按此升序，排序算法在插件侧；纯 OMS 本地配置 |
 | `shipping_zones` | jsonb | 服务范围（JSONB 数组）：元素 {"country":"US","provinces":["US-CA","US-NV"]}，country 为 ISO alpha-2 大写、provinces 为 ISO 3166-2 code（空数组=整国）；整体空数组=不限；纯 OMS 本地配置 |
 | `time_zone` | character varying | 仓库时区（IANA 名，例 Asia/Shanghai），解释 cutoff_time 的墙钟基准；可在 OMS 手配，插件同步上报合法时区时覆盖，未上报或上报非法值时保留原值；NULL 表示未配置，按 UTC 解释 |

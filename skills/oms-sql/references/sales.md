@@ -643,6 +643,93 @@
 | `update_time` | timestamp without time zone |  |
 | `deleted` | smallint |  |
 
+## after_sales_order
+
+售后单：挂手工 / B2B 销售订单，从已发货商品里选；仅退款、退货退款、仅退货三种，审批通过后退货类生成退货入库单，退款类等红冲单
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `id` | bigint |  |
+| `after_sales_no` | character varying | 售后单号 RMA-yyyyMMdd-NNNNN，按商户按 UTC 日期取序，同一商户下唯一，取消的不复用 |
+| `sales_order_id` | bigint | 关联的销售订单，sales_order 主键 |
+| `sales_order_no` | character varying | 销售订单号（建单时快照） |
+| `customer_id` | bigint | 客户，customer 主键：订单挂了客户就是它；订单没挂客户时退款类必须选，仅退货可以为空 |
+| `customer_name` | character varying | 客户名称（取客户档案名称的快照）；没有客户时是订单买家名 |
+| `type` | character varying | 售后类型：REFUND_ONLY 仅退款 / RETURN_AND_REFUND 退货退款 / RETURN_ONLY 仅退货 |
+| `status` | character varying | 状态：DRAFT 草稿（含驳回回来的）/ PENDING_APPROVAL 待审批 / PROCESSING 处理中（审批通过、等下游单据）/ COMPLETED 已完成 / CANCELLED 已取消；处理中与已完成之间按退货入库单、红冲单的事实自动切换 |
+| `reason` | character varying | 售后原因（用户填写的原文） |
+| `note` | character varying | 备注 |
+| `currency` | character varying | 币种，取订单币种 |
+| `taxes_included` | boolean | 订单单价是否含税（建单时快照）：TRUE 含税，退款金额不另加税 / FALSE 不含税，退款金额含行税分摊 |
+| `refund_amount` | numeric | 退款合计：各行退款金额之和；仅退货为 0 |
+| `return_location_id` | bigint | 退货仓库，location 主键；退货类必填，仅退款为空 |
+| `return_location_name` | character varying | 退货仓库名称（快照） |
+| `return_attempt` | integer | 退货入库单第几次生成：审批通过时置 1，当前那张被仓库取消后重新生成时加 1；没生成过为 0 |
+| `return_reference_no` | character varying | 当前退货入库单的批次凭证号 = 售后单号-次数，审批通过时写定，建入库单按它幂等 |
+| `inbound_order_id` | bigint | 当前退货入库单，inbound_order 主键；建单成功或按凭证号认领后写入 |
+| `inbound_order_no` | character varying | 当前退货入库单号 |
+| `inbound_status` | character varying | 当前退货入库单的主状态（同 inbound_order.status：PENDING / IN_TRANSIT / RECEIVING / RECEIVED / CLOSED_SHORT / CANCELLED），收货事件刷新 |
+| `return_error` | text | 建退货入库单失败的原因（存消息键引用，按读取者语言翻译）；建成或认领成功后清空 |
+| `submitted_at` | timestamp without time zone | 最近一次提交审批的时刻（UTC） |
+| `submitted_by` | character varying | 最近一次提交审批的人 |
+| `approved_at` | timestamp without time zone | 审批通过的时刻（UTC） |
+| `approved_by` | character varying | 审批通过的人 |
+| `last_reject_reason` | character varying | 最近一次驳回的原因，重新提交后清空；不为空的草稿在列表上标已驳回 |
+| `completed_at` | timestamp without time zone | 完成时刻（UTC）；从已完成回到处理中时清空 |
+| `cancelled_at` | timestamp without time zone | 取消时刻（UTC） |
+| `cancel_reason` | character varying | 取消原因（用户填写的原文） |
+| `create_time` | timestamp without time zone |  |
+| `update_time` | timestamp without time zone |  |
+| `deleted` | smallint |  |
+
+## after_sales_order_line
+
+售后明细：一行对应一个销售订单行，记售后数量（销售单位）和退款金额
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `id` | bigint |  |
+| `after_sales_order_id` | bigint | 所属售后单，after_sales_order 主键 |
+| `line_no` | integer | 行号，从 1 起 |
+| `sales_order_item_id` | bigint | 销售订单行，sales_order_item 主键；同一张售后单里不重复 |
+| `master_variant_id` | bigint | 订单行的商品，master_variant 主键（快照），订单行没认上商品时为空 |
+| `sku` | character varying | SKU（订单行快照） |
+| `product_name` | character varying | 品名（订单行快照） |
+| `variant_name` | character varying | 规格名称（订单行快照） |
+| `uom_code` | character varying | 下单单位（订单行快照）；订单行下单单位为空时是商品基准单位 |
+| `quantity` | integer | 售后数量（销售单位），大于 0：退货类占可退货数量，仅退款只说明退的是哪些货 |
+| `unit_price` | numeric | 订单行单价（快照，展示用） |
+| `ordered_quantity` | integer | 保存时订单行的下单数量（快照）；提交、审批时和订单当前值比，变了说明订单改过，要重新保存 |
+| `line_amount` | numeric | 保存时订单行的整行金额精确值（快照，未舍入）= 下单数量 × 单价 − 行折扣 − 订单优惠分摊 + 行税额（单价含税不加税）；提交、审批时和订单当前值比，变了说明订单改过价，要重新保存 |
+| `refund_amount` | numeric | 这一行的退款金额：退货退款按数量算，仅退款可以改，不超过可退金额；仅退货为 0 |
+| `create_time` | timestamp without time zone |  |
+| `update_time` | timestamp without time zone |  |
+| `deleted` | smallint |  |
+
+## after_sales_return_item
+
+退回商品：退货类售后明细下面告诉仓库预收什么，一条对应退货入库单的一行；组套按冻结配方带组件、发过替代品的列出替代品，由人按实际退回确认
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `id` | bigint |  |
+| `after_sales_order_id` | bigint | 所属售后单，after_sales_order 主键 |
+| `after_sales_line_id` | bigint | 所属售后明细，after_sales_order_line 主键；同一明细里同一商品同一单位只有一条 |
+| `item_role` | character varying | 角色：ORIGINAL 订单行商品 / COMPONENT 组套组件 / SUBSTITUTE 替代品 |
+| `substituted_for_sku` | character varying | 替代品替代的原商品或组件 SKU（展示用）；不是替代品为空 |
+| `master_variant_id` | bigint | 退回的商品，master_variant 主键 |
+| `sku` | character varying | SKU（快照） |
+| `product_name` | character varying | 品名（快照） |
+| `variant_name` | character varying | 规格名称（快照） |
+| `uom_code` | character varying | OMS 单位：普通行是下单单位（为空按基准单位），组件是配方单位，替代品按发货仓单位映射反查 |
+| `quantity` | integer | 退回数量（OMS 单位），大于 0；退货入库单按这个数量原样下发，不换算 |
+| `warehouse_sku` | character varying | 退货仓库里的仓库货号，审批时解析 |
+| `external_item_id` | character varying | 退货仓库里的仓库商品档案 ID（location_item.external_item_id），审批时解析 |
+| `warehouse_uom_code` | character varying | 退货仓库的仓库单位：OMS 单位在这个货号上映射到的仓库单位，审批时解析 |
+| `create_time` | timestamp without time zone |  |
+| `update_time` | timestamp without time zone |  |
+| `deleted` | smallint |  |
+
 ## sales_channel
 
 销售渠道：sales 类插件的能力归属实体，一对一绑定 plugin_installation

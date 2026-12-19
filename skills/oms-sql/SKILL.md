@@ -266,6 +266,9 @@ ORDER BY poi.line_no, pab.batch_no
 | `sales_order_source_demand_state` | 各认证来源最近观察的已生效需求基线，独立于 OMS 当前需求 | 销售订单 |
 | `sales_order_review_record` | 订单审核流水：审核类事件（拦截/通过/驳回/拉回/结论刷新/命中提醒）的跨订单检索记录，与审核事件发布同事务写入 | 销售订单 |
 | `sales_order_review_setting` | 审单配置：商户级单行，缺行按默认值（审核关闭、规则全禁用）处理，首次修改配置时懒建行 | 销售订单 |
+| `after_sales_order` | 售后单：挂手工 / B2B 销售订单，从已发货商品里选；仅退款、退货退款、仅退货三种，审批通过后退货类生成退货入库单，退款类等红冲单 | 销售订单 |
+| `after_sales_order_line` | 售后明细：一行对应一个销售订单行，记售后数量（销售单位）和退款金额 | 销售订单 |
+| `after_sales_return_item` | 退回商品：退货类售后明细下面告诉仓库预收什么，一条对应退货入库单的一行；组套按冻结配方带组件、发过替代品的列出替代品，由人按实际退回确认 | 销售订单 |
 | `sales_channel` | 销售渠道：sales 类插件的能力归属实体，一对一绑定 plugin_installation | 销售订单 |
 | `sales_channel_business_info` | 销售渠道工商地址副表：与 sales_channel 1:1 拆分的店铺注册地址/联系方式/经纬度，由同步店铺信息流程回填 | 销售订单 |
 | `sales_channel_fulfillment_rule` | 销售渠道履约准入规则启用配置：一行 = 一个 channel 启用的一条规则(含参数) | 销售订单 |

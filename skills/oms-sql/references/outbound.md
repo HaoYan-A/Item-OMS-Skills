@@ -721,7 +721,7 @@
 |---|---|---|
 | `id` | bigint |  |
 | `enabled` | boolean | 是否出这种通知：TRUE 出 / FALSE 不出。收货确认是入库单收完或短收关单后出一张；发货确认按发送时机出 |
-| `order_sources` | jsonb | 允许新出通知的单据来源（JSONB 字符串数组），取值按通知类型：收货确认是入库单来源 API 接口导入 / MANUAL 页面手工建或 Excel 导入 / WAREHOUSE 仓库直建 / TRANSFER 调拨 / PURCHASE 采购；发货确认是出库原单来源 MANUAL 手工创建 / API 接口创建 / EDI 电子数据交换 / SALES 销售履约 / WAREHOUSE 仓库直建 / TRANSFER 调拨 / PURCHASE_RETURN 采购退货；NULL 或空数组表示不限制，例：["API"] |
+| `order_sources` | jsonb | 允许新出通知的单据来源（JSONB 字符串数组），取值按通知类型：收货确认是入库单来源 API 接口导入 / MANUAL 页面手工建或 Excel 导入 / WAREHOUSE 仓库直建 / TRANSFER 调拨 / PURCHASE 采购 / AFTER_SALES 售后退货；发货确认是出库原单来源 MANUAL 手工创建 / API 接口创建 / EDI 电子数据交换 / SALES 销售履约 / WAREHOUSE 仓库直建 / TRANSFER 调拨 / PURCHASE_RETURN 采购退货；NULL 或空数组表示不限制，例：["API"] |
 | `resend_on_revision` | boolean | 内容更正后是否重发：TRUE 已出的单出了新版本就自动再推一次 / FALSE 新版本只留存，需要时人工重发 |
 | `enabled_at` | timestamp without time zone | 设置的生效起点（UTC）：开关由关变开、或开着时改了发送时机、来源或要发的类型时记为当时，其余保存不变；自动出单与对账只认这之后才收完（收货确认）或发货（发货确认）的单，从没打开过为空 |
 | `create_time` | timestamp without time zone |  |
