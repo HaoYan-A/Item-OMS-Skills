@@ -46,8 +46,8 @@
 | `update_time` | timestamp without time zone |  |
 | `deleted` | smallint |  |
 | `receipt_status` | character varying | 收货进度：NOT_RECEIVED / PARTIALLY_RECEIVED / FULLY_RECEIVED |
-| `invoice_status` | character varying | 开票进度：NOT_INVOICED / PARTIALLY_INVOICED / FULLY_INVOICED |
-| `payment_status` | character varying | 付款进度：UNPAID / PARTIALLY_PAID / PAID |
+| `invoice_status` | character varying | 开票进度：NOT_INVOICED 未开票 / PARTIALLY_INVOICED 部分开票 / FULLY_INVOICED 已开齐；按有效账单数量逐行判断，每一行已开 ≥ 下单 − 已关闭才算开齐 |
+| `payment_status` | character varying | 付款进度：UNPAID 未付款 / PARTIALLY_PAID 部分付款 / PAID 已付款；开票已开齐且有效账单未付合计为 0 才是已付款，否则已付大于 0 为部分付款 |
 | `vendor_comm_status` | character varying | 供应商沟通：NOT_SENT 未发送 / SENT 已发送 / CONFIRMED 已确认 / NEEDS_RESEND 修改后待重发 |
 | `version_no` | integer | 已生效采购内容的业务版本，首次下达为 1 |
 | `amendment_status` | character varying | 修改审批：NONE / PENDING_APPROVAL |
@@ -58,7 +58,7 @@
 | `base_subtotal` | numeric | 按交易汇率折算的本位币货值 |
 | `base_total_amount` | numeric | 按交易汇率折算的本位币总金额 |
 | `tax_included` | boolean | 采购行单价是否含税 |
-| `paid_amount` | numeric | 已核销付款金额，币种沿用采购单 |
+| `paid_amount` | numeric | 已付金额，币种沿用采购单：核销到本采购单账单的有效核销金额 + 关联本采购单、同币种、未作废的付款单的未核销余额 |
 | `payment_term_id` | bigint | 账期，payment_term 主键 |
 | `prepay_percent` | numeric | 预付比例，范围 0 到 100 |
 | `approval_submitted_at` | timestamp without time zone | 首次提交审批时间，UTC |
@@ -73,6 +73,7 @@
 | `amended_from_order_id` | bigint | 取消重下的原采购单主键 |
 | `payment_terms_snapshot` | jsonb | 采购选择时的付款条款快照，包含起算点、到期规则、天数及预付比例；历史缺失为空 |
 | `archived_at` | timestamp without time zone | 从业务页面移除的 UTC 时间，保留收货和财务回查 |
+| `bill_balance_amount` | numeric | 有效账单（待付款、部分付款、已付款）的未付金额合计，由应付账单回写，币种沿用采购单；付款进度判「已付款」要求开票已开齐且这里为 0 |
 
 ## purchase_order_item
 
