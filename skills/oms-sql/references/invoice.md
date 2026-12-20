@@ -1,4 +1,4 @@
-# 销售发票、应付账单与收付款表结构参考
+# 销售发票、应付账单、收付款与红冲单表结构参考
 
 > 由 scripts/gen-ai-sql-skill.sh 从 information_schema 生成，勿手改。
 
@@ -41,7 +41,7 @@
 | `template_id` | bigint | 开票时选的发票模板，invoice_template 主键；为空表示开票时商户还没有模板，PDF 按商户当前默认模板出 |
 | `sales_rep` | character varying | 销售代表名称（开票时快照，可按票修改，为空表示未填） |
 | `remarks` | text | 发票备注，开票时默认带入销售订单备注且可改，印于发票详情与 PDF |
-| `paid_amount` | numeric | 已收金额：有效核销（invoice_application.status = ACTIVE）金额之和，不超过合计；未收金额 = 合计 − 已收金额 |
+| `paid_amount` | numeric | 已收金额（已核销金额）：有效核销（invoice_application.status = ACTIVE，含收款单与红冲单两种来源）金额之和，不超过合计；未收金额 = 合计 − 已收金额 |
 
 ## invoice_line
 
@@ -68,33 +68,33 @@
 
 ## invoice_event
 
-销售发票操作记录：开票、核销收款、撤销核销、作废、取消、发邮件，只增不改
+销售发票操作记录：开票、核销收款或红冲抵扣、撤销核销、作废、取消、发邮件，只增不改
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
 | `id` | bigint |  |
 | `invoice_id` | bigint | 所属发票，invoice 主键 |
-| `event_type` | character varying | 事件：CREATED 开票 / PAYMENT_APPLIED 核销收款 / PAYMENT_UNAPPLIED 撤销核销 / VOIDED 作废 / CANCELLED 随订单取消 / EMAIL_SENT 邮件已发送 / EMAIL_FAILED 邮件发送失败；历史记录里还有已停用的 SETTLED 结算 / SETTLEMENT_REVOKED 撤销结算 |
-| `detail` | jsonb | 事件详情：收款单号与核销金额、作废原因、邮件收件人与抄送、失败原因等，按事件不同取不同的键 |
+| `event_type` | character varying | 事件：CREATED 开票 / PAYMENT_APPLIED 核销（收款单或红冲单，来源见详情）/ PAYMENT_UNAPPLIED 撤销核销 / VOIDED 作废 / CANCELLED 随订单取消 / EMAIL_SENT 邮件已发送 / EMAIL_FAILED 邮件发送失败；历史记录里还有已停用的 SETTLED 结算 / SETTLEMENT_REVOKED 撤销结算 |
+| `detail` | jsonb | 事件详情：核销来源类型与单号、核销金额、作废原因、邮件收件人与抄送、失败原因等，按事件不同取不同的键 |
 | `create_time` | timestamp without time zone |  |
 | `update_time` | timestamp without time zone |  |
 | `deleted` | smallint |  |
 
 ## invoice_application
 
-发票核销：把收款单的钱核销到发票上，一行一笔；撤销不删行，改为 REVOKED 留痕；核销人、核销时刻取创建人、创建时间
+发票核销：把收款单的钱或红冲单的额度核销到发票上，一行一笔；撤销不删行，改为 REVOKED 留痕；核销人、核销时刻取创建人、创建时间
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
 | `id` | bigint |  |
 | `invoice_id` | bigint | 被核销的发票，invoice 主键 |
-| `source_type` | character varying | 来源单据类型：CUSTOMER_PAYMENT 收款单 |
-| `source_id` | bigint | 来源单据主键：source_type = CUSTOMER_PAYMENT 时为 customer_payment 主键 |
+| `source_type` | character varying | 来源单据类型：CUSTOMER_PAYMENT 收款单 / CREDIT_NOTE 红冲单 |
+| `source_id` | bigint | 来源单据主键：CUSTOMER_PAYMENT 时为 customer_payment 主键，CREDIT_NOTE 时为 credit_note 主键 |
 | `amount` | numeric | 核销金额，大于 0 |
 | `status` | character varying | 状态：ACTIVE 有效 / REVOKED 已撤销；同一来源对同一发票可以有多行（撤销后再核销） |
 | `revoked_at` | timestamp without time zone | 撤销时刻（UTC） |
 | `revoked_by` | character varying | 撤销人 |
-| `payment_transaction_id` | bigint | 核销时写到订单上的收款流水，sales_order_payment_transaction 主键；渠道订单不写，为空 |
+| `payment_transaction_id` | bigint | 核销时写到订单上的收款流水（收款单核销与红冲抵扣都写），sales_order_payment_transaction 主键；渠道订单不写，为空 |
 | `create_time` | timestamp without time zone |  |
 | `update_time` | timestamp without time zone |  |
 | `deleted` | smallint |  |
@@ -246,15 +246,92 @@
 
 ## payment_event
 
-收款单、付款单操作记录：录入、核销、撤销核销、作废、改备注附件，只增不改
+收款单、付款单、红冲单操作记录：录入或生成、核销、撤销核销、退款、作废退款、作废、改备注附件，只增不改
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
 | `id` | bigint |  |
-| `doc_type` | character varying | 单据类型：CUSTOMER_PAYMENT 收款单 / SUPPLIER_PAYMENT 付款单 |
-| `doc_id` | bigint | 单据主键：customer_payment 或 supplier_payment 的主键 |
-| `event_type` | character varying | 事件：CREATED 录入 / APPLIED 核销 / UNAPPLIED 撤销核销 / VOIDED 作废 / UPDATED 改备注或附件 |
+| `doc_type` | character varying | 单据类型：CUSTOMER_PAYMENT 收款单 / SUPPLIER_PAYMENT 付款单 / CREDIT_NOTE 红冲单 |
+| `doc_id` | bigint | 单据主键：customer_payment、supplier_payment 或 credit_note 的主键 |
+| `event_type` | character varying | 事件：CREATED 录入（红冲单为生成）/ APPLIED 核销 / UNAPPLIED 撤销核销 / REFUNDED 退款（红冲单）/ REFUND_VOIDED 作废退款（红冲单）/ VOIDED 作废 / UPDATED 改备注或附件 |
 | `detail` | jsonb | 事件详情：核销到的发票号或账单号与金额、作废原因、改了哪些字段等，按事件不同取不同的键 |
+| `create_time` | timestamp without time zone |  |
+| `update_time` | timestamp without time zone |  |
+| `deleted` | smallint |  |
+
+## credit_note
+
+红冲单：售后单（仅退款、退货退款）审批通过后生成，冲减客户欠款；额度可核销到同客户同币种的发票，也可退款给客户，没用完的挂在客户名下
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `id` | bigint |  |
+| `credit_note_no` | character varying | 红冲单号 CM-yyyyMMdd-NNNNN，按商户按生成日期（UTC）取序，同一商户下唯一，作废的不复用 |
+| `after_sales_order_id` | bigint | 来源售后单，after_sales_order 主键；同一售后单同一时刻最多一张没作废的红冲单 |
+| `after_sales_no` | character varying | 来源售后单号（快照） |
+| `sales_order_id` | bigint | 售后单所属销售订单，sales_order 主键；核销时这张订单的发票排最前 |
+| `sales_order_no` | character varying | 销售订单号（快照） |
+| `customer_id` | bigint | 客户，customer 主键，取售后单的客户 |
+| `customer_name` | character varying | 客户名称（快照） |
+| `currency` | character varying | 币种（大写），取售后单币种；只能核销到同币种的发票 |
+| `credit_date` | date | 开单日期：生成当天（UTC 日历日，不带时区），与单号里的日期一致 |
+| `taxes_included` | boolean | 订单单价是否含税（快照）：TRUE 含税，税额只作「其中含税」展示 / FALSE 不含税，小计 + 税额 = 合计 |
+| `subtotal_amount` | numeric | 小计：不含税单价的订单为合计 − 税额；含税单价的订单等于合计 |
+| `tax_amount` | numeric | 税额：各明细行税额之和，按订单行税额占整行金额的比例拆出 |
+| `total_amount` | numeric | 红冲合计，等于来源售后单的退款合计，大于 0 |
+| `applied_amount` | numeric | 已核销金额：有效核销（invoice_application.source_type = CREDIT_NOTE 且 status = ACTIVE）金额之和 |
+| `refunded_amount` | numeric | 已退款金额：有效退款（credit_note_refund.status = ACTIVE）金额之和；已核销 + 已退款不超过合计 |
+| `status` | character varying | 状态：UNAPPLIED 待核销 / PARTIALLY_APPLIED 部分核销 / APPLIED 已核销 / VOIDED 已作废；前三种按已核销 + 已退款自动算，只有待核销的能作废 |
+| `reason` | character varying | 售后原因（取售后单，用户填写的原文），只在详情显示 |
+| `bill_to_address` | jsonb | 账单地址快照（字段同发票），生成时取订单；订单按渠道要求清除买家信息时一并清除 |
+| `ship_to_address` | jsonb | 收货地址快照，字段同账单地址 |
+| `voided_at` | timestamp without time zone | 作废时刻（UTC） |
+| `voided_by` | character varying | 作废人 |
+| `void_reason` | character varying | 作废原因 |
+| `create_time` | timestamp without time zone |  |
+| `update_time` | timestamp without time zone |  |
+| `deleted` | smallint |  |
+
+## credit_note_line
+
+红冲单明细：来源售后单的退款行，一行对应一条订单行
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `id` | bigint |  |
+| `credit_note_id` | bigint | 所属红冲单，credit_note 主键 |
+| `line_no` | integer | 行号，从 1 起 |
+| `after_sales_order_line_id` | bigint | 来源售后单行，after_sales_order_line 主键 |
+| `sales_order_item_id` | bigint | 订单行，sales_order_item 主键；同一订单行多张红冲单的税额按它累计 |
+| `sku` | character varying | SKU（快照） |
+| `product_name` | character varying | 品名（快照） |
+| `variant_name` | character varying | 规格名称（快照） |
+| `uom_code` | character varying | 下单单位（快照） |
+| `quantity` | integer | 售后数量（销售单位），大于 0；PDF 印成负数 |
+| `unit_price` | numeric | 订单行单价（快照）；仅退款改过金额时数量 × 单价不等于行金额 |
+| `amount` | numeric | 行红冲金额，等于售后单行退款金额（不含税单价的订单含拆出的税额） |
+| `tax_amount` | numeric | 行税额：订单行税额 ×（这一订单行累计红冲金额 ÷ 订单行整行金额）减去其他有效红冲单已拆的税额，限制在 0 到行红冲金额之间 |
+| `create_time` | timestamp without time zone |  |
+| `update_time` | timestamp without time zone |  |
+| `deleted` | smallint |  |
+
+## credit_note_refund
+
+红冲单退款：把红冲额度退给客户的一笔钱；作废不删行，改为 VOIDED 留痕；只记在红冲单上，不写订单收款台账
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `id` | bigint |  |
+| `credit_note_id` | bigint | 所属红冲单，credit_note 主键 |
+| `amount` | numeric | 退款金额，大于 0，不超过登记时红冲单的剩余额度 |
+| `refund_date` | date | 退款日期（日历日，不带时区） |
+| `refund_method` | character varying | 退款方式：CASH 现金 / BANK_TRANSFER 银行转账 / CARD 刷卡 / CHECK 支票 / THIRD_PARTY 第三方支付 / OTHER 其他；可空 |
+| `reference_no` | character varying | 参考号：银行流水号、支票号等，可空 |
+| `remark` | character varying | 备注 |
+| `status` | character varying | 状态：ACTIVE 有效 / VOIDED 已作废（额度回到红冲单） |
+| `voided_at` | timestamp without time zone | 作废时刻（UTC） |
+| `voided_by` | character varying | 作废人 |
+| `void_reason` | character varying | 作废原因 |
 | `create_time` | timestamp without time zone |  |
 | `update_time` | timestamp without time zone |  |
 | `deleted` | smallint |  |

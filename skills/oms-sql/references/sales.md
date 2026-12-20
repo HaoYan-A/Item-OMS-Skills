@@ -319,7 +319,7 @@
 | `update_time` | timestamp without time zone |  |
 | `deleted` | smallint |  |
 | `sales_order_refund_id` | bigint | 所属退款单 id，仅 direction=REFUND 的流水可能有值；为空表示该笔退款流水没有对应的退款单据（人工录入，或渠道只给了资金流水没给退款单） |
-| `invoice_id` | bigint | 来源发票，invoice 主键：非空表示收款单核销到这张发票时写的收款，只能撤销那笔核销来作废 |
+| `invoice_id` | bigint | 来源发票，invoice 主键：非空表示收款单核销或红冲单抵扣到这张发票时写的收款，只能撤销那笔核销来作废 |
 
 ## sales_order_refund
 
@@ -656,7 +656,7 @@
 | `customer_id` | bigint | 客户，customer 主键：订单挂了客户就是它；订单没挂客户时退款类必须选，仅退货可以为空 |
 | `customer_name` | character varying | 客户名称（取客户档案名称的快照）；没有客户时是订单买家名 |
 | `type` | character varying | 售后类型：REFUND_ONLY 仅退款 / RETURN_AND_REFUND 退货退款 / RETURN_ONLY 仅退货 |
-| `status` | character varying | 状态：DRAFT 草稿（含驳回回来的）/ PENDING_APPROVAL 待审批 / PROCESSING 处理中（审批通过、等下游单据）/ COMPLETED 已完成 / CANCELLED 已取消；处理中与已完成之间按退货入库单、红冲单的事实自动切换 |
+| `status` | character varying | 状态：DRAFT 草稿（含驳回回来的）/ PENDING_APPROVAL 待审批 / PROCESSING 处理中（审批通过、等下游单据）/ COMPLETED 已完成 / CANCELLED 已取消；处理中与已完成之间按事实自动切换：退货类看当前退货入库单收完或短收关单，退款类看有没有有效红冲单，退货退款两者都要 |
 | `reason` | character varying | 售后原因（用户填写的原文） |
 | `note` | character varying | 备注 |
 | `currency` | character varying | 币种，取订单币种 |
@@ -681,6 +681,8 @@
 | `create_time` | timestamp without time zone |  |
 | `update_time` | timestamp without time zone |  |
 | `deleted` | smallint |  |
+| `credit_note_id` | bigint | 当前有效的红冲单，credit_note 主键：退款类审批通过后生成时写入，红冲单作废时清空；有值时售后单不能取消 |
+| `credit_note_no` | character varying | 当前有效的红冲单号（快照），随 credit_note_id 一起写入、清空 |
 
 ## after_sales_order_line
 
@@ -705,6 +707,7 @@
 | `create_time` | timestamp without time zone |  |
 | `update_time` | timestamp without time zone |  |
 | `deleted` | smallint |  |
+| `tax_amount` | numeric | 保存时订单行的整行税额（快照），与整行金额 line_amount 一起保存；红冲单按「税额 ÷ 整行金额」的比例拆税 |
 
 ## after_sales_return_item
 
