@@ -123,7 +123,7 @@ oms_cli({ "args": ["sql", "SELECT status, COUNT(*) AS cnt FROM sales_order WHERE
 
 **变更记录与其他**
 
-- `changelog.aggregate_id` 按 `aggregate_type` 指向：`SalesOrder` → `sales_order`、`FulfillmentOrder` → `fulfillment_order`、`OutboundOrder` → `outbound_order`、`InboundOrder` → `inbound_order`、`TransferOrder` → `transfer_order`、`PurchaseOrder` → `purchase_order` 等
+- `changelog.aggregate_id` 按 `aggregate_type` 指向：`SalesOrder` → `sales_order`、`FulfillmentOrder` → `fulfillment_order`、`OutboundOrder` → `outbound_order`、`InboundOrder` → `inbound_order`、`TransferOrder` → `transfer_order`、`PurchaseOrder` → `purchase_order`、`AfterSalesOrder` → `after_sales_order`、`Invoice` → `invoice`、`Bill` → `bill`、`CustomerPayment` → `customer_payment`、`SupplierPayment` → `supplier_payment`、`CreditNote` → `credit_note` 等
 - 插件安装实例有两种存法，不能互相等值关联：数字 id（`sales_channel`、`outbound_order`、`outbound_shipment`、`fulfillment` 上的 `*installation_id`）和编码文本（`location.provider_app_installation_id`、`location_item.source_app_installation_id`）
 - 承运商、配送服务的字典表不可查，`oms_carrier_id`、`oms_delivery_service_id` 查不出名称，改用 `carrier_name`、`delivery_service` 等文本列
 
@@ -274,15 +274,12 @@ ORDER BY poi.line_no, pab.batch_no
 | `sales_channel_fulfillment_rule` | 销售渠道履约准入规则启用配置：一行 = 一个 channel 启用的一条规则(含参数) | 销售订单 |
 | `invoice` | 销售发票：按销售订单开具，一张订单可开多张；地址、账期、金额开票时冻结成快照 | 销售发票、应付账单、收付款与红冲单 |
 | `invoice_line` | 销售发票行：可关联订单行，也可以是不关联订单行的自由行（如额外费用） | 销售发票、应付账单、收付款与红冲单 |
-| `invoice_event` | 销售发票操作记录：开票、核销收款或红冲抵扣、撤销核销、作废、取消、发邮件，只增不改 | 销售发票、应付账单、收付款与红冲单 |
 | `invoice_application` | 发票核销：把收款单的钱或红冲单的额度核销到发票上，一行一笔；撤销不删行，改为 REVOKED 留痕；核销人、核销时刻取创建人、创建时间 | 销售发票、应付账单、收付款与红冲单 |
 | `bill` | 应付账单：从采购单生成，记欠供应商多少钱、哪天到期、付了多少；一张采购单可以出多张，付款单核销到账单 | 销售发票、应付账单、收付款与红冲单 |
 | `bill_line` | 应付账单明细：关联采购行的行计入采购单开票数量，额外行（杂费等）不计入 | 销售发票、应付账单、收付款与红冲单 |
-| `bill_event` | 应付账单操作记录：开出、核销付款、撤销核销、作废、改到期日或备注附件，只增不改；操作人取创建人，时间取创建时间 | 销售发票、应付账单、收付款与红冲单 |
 | `bill_application` | 账单核销：把付款单的钱核销到账单上，一行一笔；撤销不删行，改为 REVOKED 留痕；核销人、核销时刻取创建人、创建时间 | 销售发票、应付账单、收付款与红冲单 |
 | `customer_payment` | 收款单：客户付来的一笔钱，可以核销到该客户同币种的一张或多张发票；没核销完的就是预收 | 销售发票、应付账单、收付款与红冲单 |
 | `supplier_payment` | 付款单：付给供应商的一笔钱；还没核销到账单的就是预付，挂在供应商名下 | 销售发票、应付账单、收付款与红冲单 |
-| `payment_event` | 收款单、付款单、红冲单操作记录：录入或生成、核销、撤销核销、退款、作废退款、作废、改备注附件，只增不改 | 销售发票、应付账单、收付款与红冲单 |
 | `credit_note` | 红冲单：售后单（仅退款、退货退款）审批通过后生成，冲减客户欠款；额度可核销到同客户同币种的发票，也可退款给客户，没用完的挂在客户名下 | 销售发票、应付账单、收付款与红冲单 |
 | `credit_note_line` | 红冲单明细：来源售后单的退款行，一行对应一条订单行 | 销售发票、应付账单、收付款与红冲单 |
 | `credit_note_refund` | 红冲单退款：把红冲额度退给客户的一笔钱；作废不删行，改为 VOIDED 留痕；只记在红冲单上，不写订单收款台账 | 销售发票、应付账单、收付款与红冲单 |

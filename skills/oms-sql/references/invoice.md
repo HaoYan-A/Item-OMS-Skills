@@ -66,20 +66,6 @@
 | `update_time` | timestamp without time zone |  |
 | `deleted` | smallint |  |
 
-## invoice_event
-
-销售发票操作记录：开票、核销收款或红冲抵扣、撤销核销、作废、取消、发邮件，只增不改
-
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| `id` | bigint |  |
-| `invoice_id` | bigint | 所属发票，invoice 主键 |
-| `event_type` | character varying | 事件：CREATED 开票 / PAYMENT_APPLIED 核销（收款单或红冲单，来源见详情）/ PAYMENT_UNAPPLIED 撤销核销 / VOIDED 作废 / CANCELLED 随订单取消 / EMAIL_SENT 邮件已发送 / EMAIL_FAILED 邮件发送失败；历史记录里还有已停用的 SETTLED 结算 / SETTLEMENT_REVOKED 撤销结算 |
-| `detail` | jsonb | 事件详情：核销来源类型与单号、核销金额、作废原因、邮件收件人与抄送、失败原因等，按事件不同取不同的键 |
-| `create_time` | timestamp without time zone |  |
-| `update_time` | timestamp without time zone |  |
-| `deleted` | smallint |  |
-
 ## invoice_application
 
 发票核销：把收款单的钱或红冲单的额度核销到发票上，一行一笔；撤销不删行，改为 REVOKED 留痕；核销人、核销时刻取创建人、创建时间
@@ -158,20 +144,6 @@
 | `update_time` | timestamp without time zone |  |
 | `deleted` | smallint |  |
 
-## bill_event
-
-应付账单操作记录：开出、核销付款、撤销核销、作废、改到期日或备注附件，只增不改；操作人取创建人，时间取创建时间
-
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| `id` | bigint |  |
-| `bill_id` | bigint | 所属账单，bill 主键 |
-| `event_type` | character varying | 事件：CREATED 开出 / PAYMENT_APPLIED 核销付款 / PAYMENT_UNAPPLIED 撤销核销 / VOIDED 作废 / UPDATED 改到期日、供应商账单号、备注或附件 |
-| `detail` | jsonb | 事件详情：付款单号与金额、作废原因、改了哪些字段的旧值和新值等，按事件不同取不同的键 |
-| `create_time` | timestamp without time zone |  |
-| `update_time` | timestamp without time zone |  |
-| `deleted` | smallint |  |
-
 ## bill_application
 
 账单核销：把付款单的钱核销到账单上，一行一笔；撤销不删行，改为 REVOKED 留痕；核销人、核销时刻取创建人、创建时间
@@ -240,21 +212,6 @@
 | `attachments` | jsonb | 附件（水单等）：[{fileId, fileName}]，fileId 为 oms_file 主键，录入后可改 |
 | `voided_at` | timestamp without time zone | 作废时刻（UTC） |
 | `void_reason` | character varying | 作废原因 |
-| `create_time` | timestamp without time zone |  |
-| `update_time` | timestamp without time zone |  |
-| `deleted` | smallint |  |
-
-## payment_event
-
-收款单、付款单、红冲单操作记录：录入或生成、核销、撤销核销、退款、作废退款、作废、改备注附件，只增不改
-
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| `id` | bigint |  |
-| `doc_type` | character varying | 单据类型：CUSTOMER_PAYMENT 收款单 / SUPPLIER_PAYMENT 付款单 / CREDIT_NOTE 红冲单 |
-| `doc_id` | bigint | 单据主键：customer_payment、supplier_payment 或 credit_note 的主键 |
-| `event_type` | character varying | 事件：CREATED 录入（红冲单为生成）/ APPLIED 核销 / UNAPPLIED 撤销核销 / REFUNDED 退款（红冲单）/ REFUND_VOIDED 作废退款（红冲单）/ VOIDED 作废 / UPDATED 改备注或附件 |
-| `detail` | jsonb | 事件详情：核销到的发票号或账单号与金额、作废原因、改了哪些字段等，按事件不同取不同的键 |
 | `create_time` | timestamp without time zone |  |
 | `update_time` | timestamp without time zone |  |
 | `deleted` | smallint |  |
