@@ -117,6 +117,7 @@
 | `create_time` | timestamp without time zone |  |
 | `update_time` | timestamp without time zone |  |
 | `deleted` | smallint |  |
+| `template_id` | bigint | 开账单时选的账单模板，invoice_template 主键；为空表示开账单时商户还没有账单模板，PDF 按当前默认账单模板出 |
 
 ## bill_line
 
@@ -248,6 +249,7 @@
 | `create_time` | timestamp without time zone |  |
 | `update_time` | timestamp without time zone |  |
 | `deleted` | smallint |  |
+| `template_id` | bigint | 生成时的默认红冲单模板，invoice_template 主键；为空表示生成时商户还没有红冲单模板，PDF 按当前默认红冲单模板出 |
 
 ## credit_note_line
 
