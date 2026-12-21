@@ -15,10 +15,11 @@
 ## 第 1 节 销售发票查询、草稿、PDF 与单张开票
 
 ```bash
-# 分页列表、状态汇总与按销售单查询
+# 分页列表（支持关键词、状态、逾期截止日与销售单）、状态与逾期汇总、按销售单查询
 oms invoices list --keyword 'SO-202612,Acme' --status UNPAID --status PARTIALLY_PAID --size 20
+oms invoices list --overdue-before 2026-12-20 --size 20
 oms invoices list --sales-order-id 2071234567890123456 --size 20
-oms invoices summary --keyword Acme
+oms invoices summary --keyword Acme --today 2026-12-20
 oms invoices by-order 2071234567890123456
 
 # 读取开票草稿（核对 invoiceable、可开数量、nextInvoiceNo、默认到期日与地址）
@@ -35,6 +36,7 @@ oms invoices create --data @invoice.json --yes
 ```
 
 - `--status` 枚举：`UNPAID` | `PARTIALLY_PAID` | `PAID` | `VOIDED` | `CANCELLED`（可重复传或逗号分隔）。
+- 逾期不是状态：`--overdue-before <日期>` 只列待收款、部分收款且到期日早于该日的发票，传账号时区的今天即为「已逾期」；`summary --today <日期>` 按同一口径返回 `overdueCount`，不传按 UTC 当天算。
 - 开票前先查 `invoices draft`，核对 `invoiceable` 是否为 `true`，并将返回的 `nextInvoiceNo` 填入 `expectedNextInvoiceNo` 防止并发重复开票；草稿报 `invoiceable=false` 时 `--preview` 会带出警告。
 - 明细行中无 `salesOrderItemId` 的额外费用行不允许传正的 `discountAmount` 或 `taxAmount`；当销售订单未关联客户时，必须在请求体补传 `customerId`。
 
