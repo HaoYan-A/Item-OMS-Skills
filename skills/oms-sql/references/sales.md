@@ -15,7 +15,7 @@
 | `external_order_no` | character varying | 外部渠道单号，如 Shopify / Amazon / TikTok 的原始订单号 |
 | `external_order_id` | character varying | 外部渠道的内部 ID，用于幂等去重 |
 | `status` | character varying | 订单状态：DRAFT 草稿 / PENDING_REVIEW 待审核（审核开关开启时渠道导入按规则落的初始状态）/ CONFIRMED 已确认 / CLOSED 已完成 / CANCELLED 已取消 |
-| `financial_status` | character varying | 支付状态：PAID 已付款 / PENDING 待付款 / PARTIALLY_PAID 部分付款 / AUTHORIZED 已授权 / REFUNDED 已退款 / PARTIALLY_REFUNDED 部分退款 / VOIDED 已作废 |
+| `financial_status` | character varying | 支付状态，取值为小写：pending 待付款 / unpaid 未付款（部分渠道使用） / authorized 已授权 / partially_paid 部分付款 / paid 已付款 / partially_refunded 部分退款 / refunded 已退款 / voided 已作废；渠道没给支付状态时为空 |
 | `buyer_name` | character varying | 客户姓名（内联存储，不查 customer 主数据） |
 | `buyer_email` | character varying | 客户邮箱 |
 | `buyer_phone` | character varying | 客户电话 |

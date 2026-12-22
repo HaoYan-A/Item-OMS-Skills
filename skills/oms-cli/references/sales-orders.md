@@ -10,7 +10,7 @@ oms sales-orders get "$SO_ID" --fields lines,skuQuantities,outbounds,shipments
 
 ## 找单和待办
 
-`list` 可按订单号、渠道单号、买家姓名和电话、SKU 搜索，支持渠道、客户、下单时间、支付、订单及履约状态、异常类型、渠道回传、取消范围和人工裁决。时间边界用带时区的 ISO 时间。多个待办类型取并集，然后与其余条件交叉筛选。待办查询按页面口径省略履约决策筛选。内置助手默认返回列表摘要，独立终端可传 `--summary`。
+`list` 可按订单号、渠道单号、买家姓名和电话、SKU 搜索，支持渠道、客户、下单时间、支付、订单及履约状态、异常类型、渠道回传、取消范围和人工裁决。支付状态 `--financial-status` 只认小写：`pending`、`unpaid`、`authorized`、`partially_paid`、`paid`、`partially_refunded`、`refunded`、`voided`，传大写会返回 0 单。时间边界用带时区的 ISO 时间。多个待办类型取并集，然后与其余条件交叉筛选。待办查询按页面口径省略履约决策筛选。内置助手默认返回列表摘要，独立终端可传 `--summary`。
 
 ```bash
 oms sales-orders list --tab todo --counts --size 10
