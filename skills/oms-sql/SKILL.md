@@ -238,7 +238,6 @@ ORDER BY poi.line_no, pab.batch_no
 | 采购 | `references/purchase.md` |
 | 物流 | `references/shipping.md` |
 | 报关 | `references/customs.md` |
-| CMS 社交发布 | `references/cms.md` |
 | 任务中心 | `references/task.md` |
 | 变更流水 | `references/activity.md` |
 
@@ -434,14 +433,6 @@ ORDER BY poi.line_no, pab.batch_no
 | `customs_declaration_line` | 报关单明细表：一个 HTS 编码一行，照来源原样。一个申报行（7501 行）常有两三个 HTS 编码（主税号加 99 章附加税号），货值只记在主税号那行。金额币种见表头 currency。同步时整组替换 | 报关 |
 | `customs_declaration_shipment` | 报关单关联的运单：一行一票来源运单。只记来源运单标识，对应的进口运单在查看时按「商户 + 插件 + 来源运单标识」现查，运单晚于报关单同步也能对上。同步时整组替换 | 报关 |
 | `customs_declaration_attachment` | 报关单附件：商业发票、HTS 清单、电放、到货通知、往来邮件等。插件把文件从来源下载后拷进 OMS 文件存储，这里记文件 id。同步时整组替换 | 报关 |
-| `cms_social_account` | 社交账号投影 | CMS 社交发布 |
-| `cms_content` | 内容主档 | CMS 社交发布 |
-| `cms_content_revision` | 不可变内容版本 | CMS 社交发布 |
-| `cms_content_media` | 版本媒体引用 | CMS 社交发布 |
-| `cms_media_asset` | CMS 视频资产及服务端探测元数据 | CMS 社交发布 |
-| `cms_publication` | 单账号发布任务 | CMS 社交发布 |
-| `cms_publication_event` | 发布状态事实 | CMS 社交发布 |
-| `cms_video_render_job` | CMS 活动视频异步渲染任务 | CMS 社交发布 |
 | `task` | 商户任务：用户提交的批量 / 导入 / 导出类后台任务，统一排队、执行与留痕 | 任务中心 |
 | `task_item` | 任务明细：任务展开出的逐条处理对象与各自的处理结果 | 任务中心 |
 | `changelog` | 通用变更记录（活动流）：领域事件投影成「谁·何时·对哪个单据·做了什么」的活动条目，驱动各单据时间线 | 变更流水 |
