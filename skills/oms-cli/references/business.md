@@ -33,7 +33,8 @@
 | channels | list, get <id> | 销售渠道 |
 | envelopes | list, get <id>, issues, revision, raw-payload | 渠道订单信封与原始报文 |
 | dashboard | overview, top-products, top-customers, inventory-*, inbound-overview, outbound-overview, shipping-overview | 销售、库存、入库、出库、物流五大经营看板（见下） |
-| merchants | list, get, by-slug, tenant-counts | 跨商户资源 |
+| merchants | list, get, by-slug, tenant-counts | 当前租户的全部商户，不看授权 |
+| my-merchants | list | 本人在当前租户能看的商户：管理员为全部，其他人为分配给他的 |
 | plugins | installations, installation <code>, marketplace, install, setup-url, rename, uninstall, skills, error-catalog | 插件市场全生命周期与错误码字典见[运维排障](ops-diagnostics.md) |
 | notifications | list, unread-count, read, read-all, event-types, subscriptions*, email-recipient* | 站内通知、用户订阅与告警收件人见[运维排障](ops-diagnostics.md) |
 | notification-events | since --since-id <id> --limit <n> | 按事件 ID 升序增量，排除已作废 |
@@ -138,5 +139,15 @@ oms inbound-orders list --counts --size 1
 ```bash
 oms sql 'SELECT status, COUNT(*) AS cnt FROM sales_order WHERE deleted = 0 GROUP BY status'
 ```
+
+默认只查当前商户。要看用户名下所有商户时加 `--all-merchants`，同一条 SQL 在 `my-merchants list` 列出的每个商户下各执行一次，结果合并返回：
+
+```bash
+oms sql 'SELECT status, COUNT(*) AS cnt FROM sales_order WHERE deleted = 0 GROUP BY status' --all-merchants
+```
+
+- 每行多出 `merchant`（商户名）和 `merchantId`；聚合和 `LIMIT` 按每家算，合计最多 500 行。
+- `emptyMerchants` 是查了但没有数据的商户。`failed` 是没查到的商户，`truncatedMerchants` 是没显示全的商户，回答时要点名说明，不能当成没有数据。
+- 只能查询。单号在不同商户之间会重复，要处理其他商户的单据，先请用户切换到那个商户。
 
 若宿主提供 `oms-sql` Skill，可先读取其表结构与约定；外部未安装它且没有可信表结构时不要猜表/列，改用 list/detail。SQL 不是绕过业务写接口或权限的入口。

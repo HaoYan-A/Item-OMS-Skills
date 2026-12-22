@@ -19,6 +19,19 @@ oms_cli({ "args": ["sql", "SELECT status, COUNT(*) AS cnt FROM sales_order WHERE
 - 失败也是 HTTP 200：`data.ok = false`，`data.status` 为 `REJECTED`（校验拒绝）/ `ERROR`（库端报错）/ `TIMEOUT`（超 30 秒），`data.error` 是具体原因——**读它，改写 SQL 重试**
 - `limitReached: true` 表示结果被 500 行上限截断：加筛选条件、用聚合、或 `LIMIT n OFFSET m` 分页
 
+## 查名下所有商户
+
+默认只查当前商户。用户问「所有商户」「各商户」「哪几个商户」，或要比较几个商户时，在 SQL 后面加 `--all-merchants` 一次查完，不要让用户逐个切换商户：
+
+```
+oms_cli({ "args": ["sql", "SELECT COUNT(*) AS cnt FROM sales_order WHERE deleted = 0 AND placed_at >= '2026-10-01'", "--all-merchants"] })
+```
+
+- 「店铺」指销售渠道里的店，在当前商户里查。用户提到一个名字，分不清是店铺还是商户时，先用 `oms_cli({ "args": ["my-merchants", "list"] })` 看有没有叫这个名字的商户
+- SQL 照单个商户写：系统在用户能看的每个商户下各执行一次，每行多出 `merchant`（商户名）和 `merchantId`。聚合和 `LIMIT` 都按每家算，跨商户的合计要自己把各行相加
+- 合计最多 500 行，优先用聚合。`emptyMerchants` 是查了但没有数据的商户；`truncatedMerchants` 里的商户没有显示全，`failed` 里的商户没有查到，回答时要点名说明，不能说成没有数据
+- 其他商户的单据只能查看：单号在不同商户之间会重复。用户要处理其他商户的单据时，请用户先切换到那个商户，不要在当前商户下按单号操作
+
 ## 写 SQL 的硬约束
 
 1. **只能 SELECT**，仅限白名单表（见下方目录）；DML / DDL / 多语句 / `SELECT INTO` / `WITH`（CTE，用子查询代替）/ `FOR UPDATE` / `FETCH` 都会被拒

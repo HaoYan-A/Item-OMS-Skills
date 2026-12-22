@@ -27,7 +27,7 @@ oms --profile <profile> context show
 oms --profile <profile> whoami
 ```
 
-当前内置登录 profile 仅 staging/dev；既有登录仍有本地 clientSecret 配置前提，零配置登录需 IAM public client 支持，不能承诺已实现。失败时如实报告错误，让用户在本地完成登录或由管理员修复配置；**不要求用户向对话粘贴 token、API key 或 client secret**。内置上下文由宿主注入，不传 token、`--tenant`、`--merchant`，也不调用已禁用的 `auth/config/context`。不得通过改环境变量绕开宿主限制。
+当前内置登录 profile 仅 staging/dev；既有登录仍有本地 clientSecret 配置前提，零配置登录需 IAM public client 支持，不能承诺已实现。失败时如实报告错误，让用户在本地完成登录或由管理员修复配置；**不要求用户向对话粘贴 token、API key 或 client secret**。内置上下文由宿主注入，不传 token、`--tenant`、`--merchant`，也不调用已禁用的 `auth/config/context`。不得通过改环境变量绕开宿主限制。要查用户名下所有商户时，给 `sql` 加 `--all-merchants`，见[业务查询](references/business.md)第 4 节。
 
 ## 第 2 节 按任务读取分册
 
