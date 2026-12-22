@@ -75,4 +75,4 @@ oms --profile "$OMS_PROFILE" --output json catalog products --size 1
 ## 第 4 节 交互和文件边界
 
 - Native-hosted 使用宿主实际提供的交互/确认卡并等待真实答案；独立宿主优先使用宿主实际提供的提问/审批工具，工具缺失、明确失败或用户未看到卡片时等待明确文本确认。没有授权或只读宿主不执行写入，`--yes` 不能绕过业务授权。
-- 外部直接运行 CLI 时，图片上传要求同一执行环境中实际可读、用户批准的 JPG/JPEG 或 PNG 文件（非空、最大 5 MiB），聊天附件不自动等于本地文件。Native 工具声明支持 `attachments list` 时，使用真实会话引用由宿主交接，不执行 `oms attachments list`，不将引用交给独立 CLI。
+- 外部直接运行 CLI 时，要传的图片、PDF、Excel 可以是同一执行环境中可读的文件，也可以是网址、base64 或管道内容，见 [传文件](file-sources.md)。只传用户批准使用的文件；聊天附件不自动等于本地文件。命令不认识网址或 base64 时，先升级 CLI。

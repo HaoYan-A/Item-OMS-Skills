@@ -17,7 +17,7 @@ oms outbound-orders label upload 2070000000000000101 --data '{"labelFormat":"PDF
 
 `ensure` 返回已有关联运单或新建运单的 `shippingOrderId`、`order.orderNo` 和当前状态。已发货、已完结、已取消、取消中、短装关闭、已并入其他单的出库单不能新建运单。小包运单须为 CREATED、尚无 BOOKED 面单，才能上传。
 
-上传每张 PDF 非空且不超过 10 MiB，最多 50 张；`trackingNo` 必填且本次上传内唯一。格式只允许 PDF_4X6、PDF_4X8、PDF。`carrierId` 是 OMS 承运商 ID，省略沿用运单；`serviceName` 可选。已有包裹时必须给每个包裹恰好一张面单，逐张指定原 `packageNo`。没有包裹时省略包裹号，系统按文件顺序新建。用 `label rates <id> --shipping-order <运单ID>` 可只读取得 `packages`；此命令不会准备或询价。
+上传每张 PDF 非空且不超过 10 MiB，最多 50 张；`file` 可以是路径、网址或 base64，见 [传文件](file-sources.md)；`trackingNo` 必填且本次上传内唯一。格式只允许 PDF_4X6、PDF_4X8、PDF。`carrierId` 是 OMS 承运商 ID，省略沿用运单；`serviceName` 可选。已有包裹时必须给每个包裹恰好一张面单，逐张指定原 `packageNo`。没有包裹时省略包裹号，系统按文件顺序新建。用 `label rates <id> --shipping-order <运单ID>` 可只读取得 `packages`；此命令不会准备或询价。
 
 ```bash
 oms outbound-orders label upload 2070000000000000101 --shipping-order 2070000000000000201 --data '{"labelFormat":"PDF","labels":[{"packageNo":"PKG-1","file":"samples/label.pdf","trackingNo":"TEST-TRACK-001"}]}'
@@ -76,6 +76,6 @@ oms outbound-orders attachment push 2070000000000000101
 oms outbound-orders attachment remove 2070000000000000101 --attachment 2070000000000000401 --yes
 ```
 
-增删、重推先核对 `MANAGE_DOCUMENTS`；开始发货或结束的单不能再改。类型只允许 BOL、PACKING_LIST，每份非空 PDF 不超过 10 MiB，每单最多 10 份。添加先永久上传，再绑定出库单。返回 `uploaded.fileId` 与 `attachment.id`、推仓状态。上传成功但绑定失败时错误保留文件 ID，先查是否已挂单，再用 `attachment add <id> --type BOL --file-id <保留的文件ID>` 恢复；不用重复上传。
+增删、重推先核对 `MANAGE_DOCUMENTS`；开始发货或结束的单不能再改。类型只允许 BOL、PACKING_LIST，每份非空 PDF 不超过 10 MiB，每单最多 10 份，`--file` 也可以给网址或 base64。添加先永久上传，再绑定出库单。返回 `uploaded.fileId` 与 `attachment.id`、推仓状态。上传成功但绑定失败时错误保留文件 ID，先查是否已挂单，再用 `attachment add <id> --type BOL --file-id <保留的文件ID>` 恢复；不用重复上传。
 
 下载与移除会核对附件属于这张出库单。移除已推送文件会触发仓库撤下。重推仅用于存在 FAILED 或 NOT_SUPPORTED 的附件，按单登记；返回各附件真实的 `pushStatus`、`pushError`，受理后继续读 `attachments` 核实最终状态。

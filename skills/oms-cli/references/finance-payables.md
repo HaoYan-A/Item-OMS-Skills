@@ -52,6 +52,7 @@ oms bills void 2071234567890123500 --data '{"reason":"供应商重开发票"}' -
 ```
 
 - `update` 至少提供 `dueDate`、`clearDueDate: true`、`supplierBillNo`、`remark` 或 `attachmentFileIds` 之一；当账期规则强制要求到期日（`dueDateRequired: true`）时 `clearDueDate: true` 会被忽略。`supplierBillNo` / `remark` 传 `""` 清空，`attachmentFileIds` 为整组替换（传 `[]` 清空）。
+- **附件**（账单、付款单相同）：先 `oms files upload <文件> --yes`（PDF、JPG、PNG、WebP，最大 10 MiB；文件可以是路径、网址或 base64，见 [传文件](file-sources.md)），把返回的 `fileId` 填进 `create` 或 `update` 的 `attachmentFileIds`，最多 20 个。建单失败重试时用同一个 `fileId`，不重新上传。
 - **高危二次确认红线**：`bills void`（作废账单并回退采购单开账数量，已付款账单须先撤销付款核销）在 `--preview` 返回 `risk: "high"`；**即使首轮提问带有「直接作废」等措辞，也必须先 `--preview` 展示账单状态与已付金额，等用户新一轮明确确认后再带 `--yes` 提交**。
 
 ## 第 3 节 供应商付款单查询、登记、核销与作废

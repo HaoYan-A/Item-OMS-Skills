@@ -152,7 +152,7 @@ oms retailers sku-mappings import --retailer <merchant-retailer-id> --workbook r
 oms retailers sku-mappings import --retailer <merchant-retailer-id> --workbook retailer-skus.xlsx --overwrite false --yes
 ```
 
-工作簿由用户提供或在已授权工作区按真实数据填写，不能为了通过示例编造 SKU。受控宿主内 `--workbook/--out` 使用工作区相对路径，经统一文件访问器读写，禁止绝对路径、越界、软链或覆盖现有输出。CLI 接受扩展名与内容一致的 `.xlsx/.xls`，单文件上限 20 MiB；服务端读取第一个工作表，最多 1000 条数据行。模板的两列为零售商 SKU 和我方 SKU（列键 `retailerSku/masterSku`），不是规格 ID；我方 SKU 查找区分大小写并排除归档规格。
+工作簿由用户提供或在已授权工作区按真实数据填写，不能为了通过示例编造 SKU。受控宿主内 `--workbook/--out` 使用工作区相对路径，经统一文件访问器读写，禁止绝对路径、越界、软链或覆盖现有输出。`--workbook` 也可以给网址或 base64，见 [传文件](file-sources.md)。CLI 按内容识别 XLSX/XLS，单文件上限 20 MiB；服务端读取第一个工作表，最多 1000 条数据行。模板的两列为零售商 SKU 和我方 SKU（列键 `retailerSku/masterSku`），不是规格 ID；我方 SKU 查找区分大小写并排除归档规格。
 
 预览直接上传到只读试算端点，不创建临时文件记录、不写映射；只读宿主可以执行。输出 `data.context.result` 保留 `total/created/overwritten/unchanged/conflict/invalid/issues`；每条 issue 包含真实行号、两个 SKU、`CONFLICT/INVALID` 和原因。提交结果在 `data` 原样保留这些字段，并附工作簿路径、大小和摘要及覆盖策略。
 

@@ -21,7 +21,7 @@
 
 ## 第 2 节 媒体导入与草稿保存
 
-- 导入用户选定的图片或配音：`cms-media upload <文件或附件引用> --yes`、`cms-media upload-audio <文件> --yes`（音频支持 WAV/MP3/M4A、最大 20 MiB；图片支持 JPEG/PNG、单张最大 5 MiB）。
+- 导入用户选定的图片或配音：`cms-media upload <文件> --yes`、`cms-media upload-audio <文件> --yes`（文件可以是路径、网址或 base64，见 [传文件](file-sources.md)；音频支持 WAV/MP3/M4A、最大 20 MiB；图片支持 JPEG/PNG、单张最大 5 MiB）。
 - 新建或修改草稿：
 
 ```bash

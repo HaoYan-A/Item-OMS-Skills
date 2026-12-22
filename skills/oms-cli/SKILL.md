@@ -36,7 +36,8 @@ oms --profile <profile> whoami
 | 外部宿主安装、用户登录、配置目录持久会话与只读连通核验 | [外部运行接入](references/external-runtime.md) |
 | CMS 图文、视频草稿、渲染进度、社交账号和逐账号发布结果 | [CMS 内容与视频](references/cms.md) |
 | CMS 社交媒体账号日报总览、趋势与账号排名只读查询 | [CMS 社交媒体分析命令](references/cms-analytics.md) |
-| CMS 会话附件选择、原图上传与写操作异常恢复 | [CMS 会话图片与异常恢复](references/cms-attachments-recovery.md) |
+| 传图片、PDF、Excel：本机路径、网址、base64 或管道，含账单和收付款单附件 | [传文件](references/file-sources.md) |
+| CMS 图片选择、上传与写操作异常恢复 | [CMS 会话图片与异常恢复](references/cms-attachments-recovery.md) |
 | 找销售订单、查金额和 SKU 实发量、待办、审核与资金流水 | [销售订单](references/sales-orders.md) |
 | 销售订单建单、快建 SKU、改单、取消与恢复 | [销售订单建单与生命周期](references/sales-lifecycle.md) |
 | 销售订单渠道改单、履约承诺、异常处置和发货台账 | [销售订单履约与变更](references/sales-fulfillment.md) |

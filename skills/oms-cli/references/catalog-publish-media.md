@@ -8,7 +8,7 @@
 
 用户明确要求“把这张图设为商品主图”或“设为指定 SKU 图片”，且图片、目标和用途明确时，该指令已授权所需上传和绑定，不再分别询问。核实当前环境、IAM 登录及租户/商户上下文即可沿用授权；不新增认证步骤或反复确认。仍需读取最新对象版本和现有图片，确保不覆盖无关内容。
 
-1. **取得图片并上传**：Native 支持附件桥接时，按 [商品附件流程](../../oms-product/references/confirmation-flow.md) 第 4 节选择真实 reference，再通过 `oms_cli` 上传；外部直接运行 CLI 时，对获准的可读本地文件执行 `oms catalog-media upload <file> --yes`。只要求上传但未要求绑定时，不擅自关联商品。
+1. **取得图片并上传**：执行 `oms catalog-media upload <file> --yes`。`<file>` 可以是文件、网址、base64 或管道内容，内置助手用工作区里的相对路径，写法见 [传文件](file-sources.md)。只要求上传但未要求绑定时，不擅自关联商品。
 2. **直接关联并回读**：取得真实 `accessUrl` 后，按用户指定用途更新并回读。设主图时将其置于 `imageUrls` 首位，保留其他图片的相对顺序并避免重复，不清空旧图；设 SKU 图片时只更新目标 SKU 的 `defaultImageUrl`，不修改其他 SKU 或主商品图片。目标归属不匹配、图片/目标有歧义、图片上限不足或并发冲突改变操作影响时才停下说明或补问。上传成功但绑定失败不重新上传。
 3. **发布另行授权**：设图不等于授权发布到渠道；发布仍需针对最新预览按发布流程取得授权，不从图片指令推导。发布读取已存商品图及已保存的渠道图片覆盖，不重新从会话找图上传。
 
@@ -17,11 +17,11 @@ oms catalog-media upload './images/tee-front.jpg' --dry-run
 oms catalog-media upload './images/tee-front.jpg' --yes
 ```
 
-此命令仅用于商品图片，不是通用文件上传。只支持 JPG/JPEG、PNG，非空且不超过 5 MiB；CLI 检查扩展名与文件头必须一致，拒绝 WebP/GIF/PDF/文档及改后缀文件，不自动转换。底层文件服务不变。Native 工具声明支持 `attachments list` 时，由宿主把当前会话选中的用户图（`source=user`）或成功生成图（`source=generated`）原文件交给 CLI，Agent 只使用返回的真实 reference 执行 `catalog-media upload <reference> --yes`，不读取服务器路径。生成图依据成功 `mcp__image_gen__GenerateImage` 元数据，历史用 `generated:<message-id>:<tool-call-id>:<file-index>` 定位；当前轮尚未保存历史的成功原图用宿主返回的 `generated-live:<turn-id>:<tool-call-id>:<file-index>`，其 `messageId=null`，同轮可直接上传，不等待历史落库或要求用户补发消息。当前轮结束、停止、重置或重连后重新列出历史引用；Native 通过平台 `GET /api/v1/open/sessions/{sessionId}/files?path=...` 读取原文件。`size=null` 表示原文件大小未知，不代表缩略图大小；仍需校验 5 MiB PNG/JPEG。绝不上传 200px 预览，不用 `ShareFiles` 一次性链接，不让模型传 path/url/base64。未部署该扩展时不能因加载 Skill 就假定桥接可用。外部直接运行 CLI 仍需同环境真实存在且实际可读的文件；远端 `filePath` 不能作为本地路径，没有可读文件或受支持的桥接时说明缺项，不伪造路径、引用或自动下载远端地址。dry-run 只展示请求与文件元信息，不上传。可在宿主实际支持的图片查看能力里预览，但不依赖专用 inspect/hash 工具。成功返回文件名、类型、大小、sha256、accessUrl、permanent；若使用 `--sha256 <已确认摘要>`，内容变化会被拒绝，须重新确认。
+此命令仅用于商品图片，不是通用文件上传。接受 JPG、PNG、WebP，非空且不超过 5 MiB，类型按内容判断，其他类型拒绝，不自动转换。要发布到 Amazon 时用 JPG 或 PNG，Amazon 可能拒收 WebP。dry-run 只检查文件并展示请求与文件元信息，不上传。成功返回文件名、类型、大小、sha256、accessUrl、permanent；若使用 `--sha256 <已确认摘要>`，内容变化会被拒绝，须重新确认。
 
-文件服务地址由所选 profile 固定解析，不让 Agent 传 URL，也不让用户为上传另外配置 API key。dev/staging 对应预发文件服务；已有定制 prod/production profile 对应生产文件服务，并校验 IAM 环境一致。这不代表 CLI 已提供内置生产登录。上传请求没有服务端重放保证；超时或返回无效 URL 时如实报告“上传结果未知”，不自动重传。
+上传到哪个文件服务由所选 profile 固定决定，不能改成别的地址，也不让用户为上传另外配置 API key。dev/staging 对应预发文件服务；已有定制 prod/production profile 对应生产文件服务，并校验 IAM 环境一致。这不代表 CLI 已提供内置生产登录。上传请求没有服务端重放保证；超时或返回无效 URL 时如实报告“上传结果未知”，不自动重传。
 
-关联字段：主商品 `imageUrls`（首张主图，最多 15 张）；SKU `defaultImageUrl`；渠道草稿 `publishDraft.channelImageUrls` / `publishDraft.variantPrices[SKU_ID].channelImageUrl`。保留现有图片集合，不能把“上传一张”理解为清空旧图；明确的设主图/SKU 图片指令直接执行，不追加绑定确认，未明确的追加/替换范围才询问。只引用真实返回 URL，不伪造链接。
+关联字段：主商品 `imageUrls`（首张主图，最多 15 张）；SKU `defaultImageUrl`；渠道草稿 `publishDraft.channelImageUrls` / `publishDraft.variantPrices[SKU_ID].channelImageUrl`。保留现有图片集合，不能把“上传一张”理解为清空旧图；明确的设主图/SKU 图片指令直接执行，不追加绑定确认，未明确的追加/替换范围才询问。只引用上传返回的 `accessUrl`，不伪造链接，也不直接填生成服务的临时链接。
 
 ## 包装结果只由服务端派生
 

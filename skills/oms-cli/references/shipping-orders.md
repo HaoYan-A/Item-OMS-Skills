@@ -116,6 +116,7 @@ oms shipping-orders label confirm-purchase-verified <shippingOrderId> --yes
 ```
 
 - `label quote` / `label buy` 要求运单为 `CREATED` 且未 `BOOKED`；`label buy` 仅接受最新一轮（`quoteRound`）且未过期的 `rateId`，`labelFormat` 受报价 `labelFormats` 限制。响应丢失或超时时先用 `shipping-orders get <id>` 核实是否已出单，**切勿重复买单**。
+- `label upload` 的 `file` 可以是路径、网址或 base64，见 [传文件](file-sources.md)。
 - `label push` 仅适用于 `primarySourceType=OUTBOUND` 的运单。
 - `label void` 适用于任意 `CREATED` + `BOOKED` 运单（已购面单调承运商作废/退款，上传或渠道面单在 OMS 标记作废）；仅当产生 `labelTodo=VOID_FAILED` / 物流断连 / `PURCHASE_UNVERIFIED` 异常待办时使用 `retry-void`、`void-locally`、`confirm-purchase-verified`。
 - **高危红线**：`shipping-orders label buy`（产生真实面单费用）与 `shipping-orders label void`（作废承运商面单/退款）在 `--preview` 返回 `risk: "high"`；**即使首轮要求「直接买/直接作废」，也必须先 `--preview` 展示金额、承运商与风险并等用户新一轮明确确认后再带 `--yes` 提交**。

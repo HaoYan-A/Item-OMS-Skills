@@ -2,7 +2,7 @@
 
 这些命令沿用当前租户、商户和环境。先用 `outbound-orders list/get/sync-records` 找到目标。数字 ID 始终保留为字符串。写操作先给出具体文件、筛选、设置或记录，再用 `--yes` 确认；`--dry-run` 只输出计划，不发请求或写文件。只读执行环境允许读取任务、下载文件和读取修正上下文，拒绝提交任务、上传试算文件、更新设置与仓库记录处置。
 
-文件路径在独立 CLI 中按当前目录解释。内置助手由宿主限定文件工作区，使用该工作区内的相对路径。输入可选实际文件或 PDF 目录；输出目录须已存在，下载和 `--save-preview` 只创建新文件，已有文件不会覆盖。输出的 `path`、`size`、`sha256` 对应实际落盘内容。不要传远程文件 URL，也不要把本地路径填成服务端 fileId。
+文件路径在独立 CLI 中按当前目录解释。内置助手由宿主限定文件工作区，使用该工作区内的相对路径。输入可选实际文件或 PDF 目录；输出目录须已存在，下载和 `--save-preview` 只创建新文件，已有文件不会覆盖。输出的 `path`、`size`、`sha256` 对应实际落盘内容。试算的 Excel 和 PDF 也可以给网址或 base64，见 [传文件](file-sources.md)。不要把本地路径填成服务端 fileId。
 
 ## 导出 Excel
 
@@ -36,7 +36,7 @@ oms outbound-orders import --task 2070000000000000502 --item-status FAILED --pag
 按这个顺序操作：
 
 1. 下载当前环境模板。按模板字段填写，仓库引用页列出可建出库单的仓库。Excel 支持 XLSX/XLS，最大 20 MiB，服务端最多 5,000 数据行、1,000 单。
-2. 试算给实际 Excel 文件。可重复 `--attachment` 传 PDF 或 PDF 目录，目录递归读取文件；目录应只含待上传的 PDF。同名 PDF 会拒绝，名称区分大小写，与 Excel 引用完全一致。每份 PDF 非空且最多 10 MiB，总数最多 2,000 份。
+2. 试算给实际 Excel 文件。可重复 `--attachment` 传 PDF 或 PDF 目录，目录递归读取文件；目录应只含待上传的 PDF。同名 PDF 会拒绝，名称区分大小写，与 Excel 引用完全一致。PDF 是网址或 base64 时写成 `--attachment '文件名.pdf=<网址或 base64>'`。每份 PDF 非空且最多 10 MiB，总数最多 2,000 份。
 3. 检查 `preview.orders` 的 `READY/WARNING/ERROR/EXISTING`、错误、警告和已有 OMS 单号，另看 `unusedFiles`。`--save-preview` 保存完整提交依据：已上传 Excel fileId、附件名称/fileId、时区、试算结论和输入文件校验值。试算会上传文件，非交互运行时需带 `--yes`。正式提交导入任务后才创建出库单。
 4. 提交同一份试算 artifact，保留环境、租户、商户、Excel、附件映射与时区。CLI 不重复上传，也不允许在提交时另选 `orderNos`。存在 ERROR 时必须显式 `--skip-errors`，任务参数自动包含全部非 ERROR 单号，含 EXISTING。无 ERROR 时省略 `orderNos`。只有 EXISTING 或 ERROR、没有 READY/WARNING 时拒绝提交。
 5. 按任务 ID 查实际执行结果。`task.succeeded/failed/skipped/processed/total` 和分页 `items` 来自任务中心；`EXISTING` 不是新建成功。失败/跳过原因见各项 `errorReason`。`--item-status` 支持 `PENDING/SUCCEEDED/FAILED/SKIPPED`；`page.total` 是该筛选下明细数。

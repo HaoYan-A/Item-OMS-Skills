@@ -1,21 +1,18 @@
 # 会话图片与异常恢复
 
-## 附件选择与上传
+## 图片选择与上传
 
-1. 用户授权把指定图片用于当前 CMS 内容后，调用 `oms_cli({"args":["attachments","list"]})`，使用返回的真实 `reference/source/messageId/index/name/mimeType`。这是 Native 扩展，不是独立 CLI 命令。`source=user` 是用户附件，`source=generated` 是可信的 AI 生成原图。
-2. 每页最多 5 张，使用返回的 `nextCursor` 通过 `--before` 翻页，找到所需图片即可停止。结果按新到旧排列。用户附件引用为 `attachment:<message-id>:<index>`；`index` 是原消息全部附件（含文档）的零基下标，不是第几张图片。用户说“第二张图”时，找到相应消息的所有图片，按原始 `index` 升序选择第二个引用。消息不明确时先澄清。
-3. 历史生成图引用为 `generated:<message-id>:<tool-call-id>:<file-index>`；当前轮生成图引用为 `generated-live:<turn-id>:<tool-call-id>:<file-index>`，其 `messageId` 为 `null`。生成图按生成任务和用途确认，多次生成时不按文件名猜测。只使用列表真实返回的引用，不自行拼接。
-4. 依照用户选择的图片顺序逐个上传，用户附件和生成图可混合使用。保留“图片引用 → fileId”映射，不以同名文件认定相同图片，不重复上传已取得有效 `fileId` 的同一引用。
+1. 用户授权把指定图片用于当前 CMS 内容后再上传。图片可以是文件、网址或 base64，内置助手用工作区里的相对路径，写法见 [传文件](file-sources.md)。
+2. 用户说“第二张图”时，按那条消息里图片的先后顺序选择。多次生成时按生成任务和用途确认，不按文件名猜测。消息不明确时先澄清。
+3. 依照用户选择的图片顺序逐个上传。保留“图片 → fileId”对应关系，不以同名文件认定相同图片，已取得有效 `fileId` 的图片不重复上传。
 
 ```json
-{"args":["cms-media","upload","generated:actual-message-id:actual-tool-id:0","--yes"]}
+{"args":["cms-media","upload","images/launch.png","--yes"]}
 ```
 
-上例各 ID 和 index 只是格式示意，执行时必须替换为实际列表结果。Native 只从当前用户、租户、商户有权访问的当前会话读取图片原图，物化临时文件后运行 CLI，并在完成、失败、超时或取消后清理。不要传本地路径、URL、base64、预览图、一次性分享链接、猜测引用或其他会话 ID。
+图片还在生成、生成失败或链接打不开时如实说明，不重新生成或要求用户下载重传来掩盖问题。上传原图，不上传缩略图。
 
-`generated-live:` 只在当前运行轮次有效。轮次结束、停止、重置或断开后不能继续用于写入，应重新列出历史引用；不得把旧引用改写成 `generated:`。列表中的 `generationStatuses` 表示生成中、缺少原图元信息、失败或结果冲突，应如实说明，不轮询历史、不重新生成或要求用户下载重传来掩盖问题。
-
-CLI 校验扩展名、魔数、实际大小和可选 `--sha256`；只接受 JPEG/PNG，单张最大 5 MiB。上传到 OMS 文件服务的 multipart 字段为 `file`，结果含 `fileId/kind/mimeType/fileSize/sha256/originalName`。`fileId` 用于保存 CMS 内容；商品上传的外部 URL 不能代替它。历史附件 `size` 仅是元数据，不是实际大小校验。
+CLI 按内容判断类型，只接受 JPG、PNG，单张最大 5 MiB；发布平台不收 WebP。结果含 `fileId/kind/mimeType/fileSize/sha256/originalName`。`fileId` 用于保存 CMS 内容；商品上传的外部 URL 不能代替它。
 
 ## 失败处理
 
@@ -23,7 +20,7 @@ CLI 校验扩展名、魔数、实际大小和可选 `--sha256`；只接受 JPEG
 |---|---|
 | 登录失效 / 缺商户 | 告知用户在 OMS 恢复登录或选择商户，不索要 token，不重复写 |
 | 宿主只读 / 审批拒绝 | 停止相应写操作，保留已完成结果 |
-| 文件无效 / 引用失效 / 跨用户、会话、租户或商户 | 说明具体问题，重新列出当前会话有效图片，不访问其他路径或 URL |
+| 文件无效 / 链接失效 | 说明具体问题，请用户换链接或给文件 |
 | 更新版本冲突 | 重新查询并展示冲突，不能自动覆盖；涉及发布方案变化须重新确认 |
 | 上传结果不明或无有效文件 ID | 不自动重传；保留已知元信息并提示核实，不编造文件 ID |
 | 保存成功但回读失败 | 使用错误中的 `contentId` 查询，不再创建 |

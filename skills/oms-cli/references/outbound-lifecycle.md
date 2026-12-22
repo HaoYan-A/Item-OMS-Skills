@@ -52,9 +52,9 @@ oms outbound-orders create --type OTHER --location 'APL-SW-01' --data @business-
 }
 ```
 
-运输方式为 `SP`、`LTL`、`TL` 或 `WILL_CALL`。时间窗为 UTC，例如 `2026-11-22T08:30:00`；批次、最低效期、指定到期日、序列号要求和行级 ERP 扩展见 schema。提单/装箱单可直接附本地 PDF：`attachments: [{"documentType":"PACKING_LIST","file":"samples/packing.pdf"}]`。已有文件可改用 `{"documentType":"BOL","fileId":"..."}`，每份必须在 `file` 与 `fileId` 中二选一，最多 10 份。CLI 先验证所有本地 PDF（非空、每份不超过 10 MiB），再上传并用文件 ID 建单。已上传文件会在成功响应和后续失败中保留为 `uploadedAttachments`；建单结果未知时保留 `submittedInput` 与上传文件 ID，先按业务参考和当前状态查单，不能重新上传后盲目再建。面单属于运单，不能放入附件数组。
+运输方式为 `SP`、`LTL`、`TL` 或 `WILL_CALL`。时间窗为 UTC，例如 `2026-11-22T08:30:00`；批次、最低效期、指定到期日、序列号要求和行级 ERP 扩展见 schema。提单/装箱单可直接附 PDF：`attachments: [{"documentType":"PACKING_LIST","file":"samples/packing.pdf"}]`。已有文件可改用 `{"documentType":"BOL","fileId":"..."}`，每份必须在 `file` 与 `fileId` 中二选一，最多 10 份。`file` 可以是路径、网址或 base64，见 [传文件](file-sources.md)。CLI 先验证所有 PDF（非空、每份不超过 10 MiB），再上传并用文件 ID 建单。`--prepare` 的结果带 `fileNote` 时，表示 `data` 里的网址参数或 base64 已省略，提交前把原来的 `file` 填回去。已上传文件会在成功响应和后续失败中保留为 `uploadedAttachments`；建单结果未知时保留 `submittedInput` 与上传文件 ID，先按业务参考和当前状态查单，不能重新上传后盲目再建。面单属于运单，不能放入附件数组。
 
-OTHER 如需建单后挂本地自有面单，可增加：
+OTHER 如需建单后挂自有面单，可增加：
 
 ```json
 {

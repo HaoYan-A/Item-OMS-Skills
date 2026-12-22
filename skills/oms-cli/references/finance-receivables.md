@@ -104,6 +104,7 @@ oms customer-payments void 2071234567890123600 --data '{"reason":"重复录入"}
 
 - 状态枚举：`UNAPPLIED` | `PARTIALLY_APPLIED` | `APPLIED` | `VOIDED`；收款方式 `paymentMethod`：`CASH` | `BANK_TRANSFER` | `CARD` | `CHECK` | `THIRD_PARTY` | `OTHER`。
 - 金额最多两位小数，同一次核销中每张 `invoiceId` 最多出现一次；`update` 至少传 `remark` 或 `attachmentFileIds` 之一（传 `""` / `[]` 清空），并建议传 `--if-version <version>` 防并发覆盖。
+- **附件**：先 `oms files upload <文件> --yes`（PDF、JPG、PNG、WebP，最大 10 MiB；文件可以是路径、网址或 base64，见 [传文件](file-sources.md)），把返回的 `fileId` 填进 `create` 或 `update` 的 `attachmentFileIds`，最多 20 个。建单失败重试时用同一个 `fileId`，不重新上传。
 - **高危二次确认红线**：`customer-payments revoke-application`（撤销核销恢复发票欠款）与 `customer-payments void`（作废收款单，须先撤销全部已核销记录）在 `--preview` 返回 `risk: "high"`，须先预览再等用户新一轮确认后执行。
 
 ## 第 4 节 红冲单（Credit Notes）、抵扣与退款

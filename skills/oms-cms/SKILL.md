@@ -11,7 +11,7 @@ description: Item OMS 内容与社交发布指南：准备图文和视频草稿�
 
 运营要求策划社媒并写可选用的文案时，通过 job_create 选择 marketing-copy、outputKind=cms-social-copy、canWrite=false。用户在候选稿下点击“用这条建草稿”，编辑后才保存。
 
-已有内容用 `cms content-get` 回读。新文案可交给 `marketing-copy`，配图可用 `generate_image`。询问用户缺失的素材选择、图片顺序、账号或预约时间。获取上传和保存意图后，Worker 用 `cms-media upload` 上传选定的 JPEG/PNG 文件，保存草稿并回读版本。每份最多四图、每图 5 MiB。草稿更新带 `version`，冲突时展示当前草稿再决定。
+已有内容用 `cms content-get` 回读。新文案可交给 `marketing-copy`，配图可用 `generate_image`。询问用户缺失的素材选择、图片顺序、账号或预约时间。获取上传和保存意图后，Worker 用 `cms-media upload` 上传选定的 JPG/PNG 图片（文件、网址或 base64，见 [传文件](../oms-cli/references/file-sources.md)），保存草稿并回读版本。每份最多四图、每图 5 MiB。草稿更新带 `version`，冲突时展示当前草稿再决定。
 
 已有成片用工作台 CMS 编辑器直接上传，一个 MP4 最大 50 MiB、最长 180 秒。预览使用 CMS 媒体授权。视频目标限发布可用的 Facebook / Instagram 直连账号。文本和图片按账号实际能力发布，目标最多 20 个。素材上传、生成成功及保存草稿都只完成准备步骤。
 

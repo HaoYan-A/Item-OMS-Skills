@@ -80,7 +80,7 @@ oms customers import-excel --workbook customers.xlsx --data '{"decisions":[{"row
 oms customers import-excel --workbook customers.xlsx --data '{"decisions":[{"rowNumber":3,"action":"OVERWRITE"},{"rowNumber":5,"action":"SKIP"}]}' --yes
 ```
 
-也支持 `--data '{"file":"customers.xlsx","decisions":[]}'`。文件路径必须相对工作区，不接受绝对路径、父目录跳转或末端符号链接；使用与后缀一致的 `.xlsx/.xls` 工作簿，CLI 上限 20 MiB。读取复用工作区文件安全机制。dry-run 会读取并校验选中的文件、显示大小及 SHA-256，不发网络请求，也不证明表内业务数据可用。
+也支持 `--data '{"file":"customers.xlsx","decisions":[]}'`。工作簿可以是路径、网址或 base64，见 [传文件](file-sources.md)；内置助手的路径必须相对工作区。使用真实的 XLSX/XLS 工作簿，CLI 上限 20 MiB。dry-run 会读取并校验选中的文件、显示大小及 SHA-256，不向 OMS 发请求，也不证明表内业务数据可用。
 
 导入复用 Web 的服务端 multipart 接口，不把工作簿改写成另一种数据。首个工作表的第一行必须包含 `name`；其他支持的表头为 `type,status,email,phone,companyName,taxId,country,province,city,street,postalCode,note,displayName,legalName,website,source,lifecycleStage,defaultCurrency,language,timezone`。表头大小写须与这些字段一致，空行忽略。不要在工作簿中加 `parentCustomerId`、联系人或地址表字段并声称能导入。
 
