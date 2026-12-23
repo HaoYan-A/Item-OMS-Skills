@@ -25,7 +25,7 @@
 
 ## 第 3 节 专属规则、回写与能力边界
 
-- **履约规则**：无插件动态规则，完全使用 OMS 8 条内置规则（见[销售渠道连接](connections-channel.md)第 4 节）。
+- **履约规则**：除 OMS 8 条内置规则（见[销售渠道连接](connections-channel.md)第 4 节）外，另有 1 条插件专属规则 `ORDER_STATUS_FILTER`（`scope=ORDER`，`optionsDictionary="order-status"`）：`params={"op":"IN"|"NOT_IN","values":["processing","completed"]}`（`op` 默认 `IN` 仅允许所选状态，`values` 必填），按店铺订单状态过滤整单，候选值通过 `rule-options` 读取店铺的订单状态（含自定义状态）。新建渠道自动启用，默认只放行 `processing` 与 `completed`，已付款的 `on-hold` 等挂起单会被搁置（`HELD`）；已有渠道不会自动启用，需用 `rule-set` 手工开启。
   - 付款状态口径：有退款单优先判 `refunded` / `partially_refunded`，否则严格以 `date_paid_gmt` 是否存在判 `paid` / `pending`（货到付款等处于 `processing` 但未记付款时间的订单仍为 `pending`）。
   - 虚拟商品行写入 `requires_shipping=false` 供 `REQUIRES_SHIPPING` 过滤；店铺状态为 `completed` 的订单按全行已发导入，供 `SOURCE_FULFILLED` 防重发；店铺缺失原生发货接口时在 `sourceFacts` 标 `fulfillments=UNKNOWN`。
 - **发货回传与买家通知**：
