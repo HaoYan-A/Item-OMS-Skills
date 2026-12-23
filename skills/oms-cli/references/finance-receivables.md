@@ -36,7 +36,7 @@ oms invoices create --data @invoice.json --yes
 ```
 
 - `--status` 枚举：`UNPAID` | `PARTIALLY_PAID` | `PAID` | `VOIDED` | `CANCELLED`（可重复传或逗号分隔）。
-- 逾期不是状态：`--overdue-before <日期>` 只列待收款、部分收款且到期日早于该日的发票，传账号时区的今天即为「已逾期」；`summary --today <日期>` 按同一口径返回 `overdueCount`，不传按 UTC 当天算。
+- 逾期不是状态：`--overdue-before <日期>` 只列待收款、部分收款且到期日早于该日的发票，传账号时区的今天即为「已逾期」；`summary --today <日期>` 按同一口径返回 `overdueCount`，不传按 UTC 当天算。同时返回的 `collectibleCount` 是需催收的张数：待收款、部分收款里，到期日是当天或更早的，加上没有到期日的（没设账期，或账期不自动计算到期日）。
 - 开票前先查 `invoices draft`，核对 `invoiceable` 是否为 `true`，并将返回的 `nextInvoiceNo` 填入 `expectedNextInvoiceNo` 防止并发重复开票；草稿报 `invoiceable=false` 时 `--preview` 会带出警告。
 - 明细行中无 `salesOrderItemId` 的额外费用行不允许传正的 `discountAmount` 或 `taxAmount`；当销售订单未关联客户时，必须在请求体补传 `customerId`。
 

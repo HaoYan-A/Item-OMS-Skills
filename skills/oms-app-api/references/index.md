@@ -786,7 +786,7 @@
 - `POST /app-api/v1/invoices/{id}/void` — 作废还没收款的发票
 - `GET /app-api/v1/invoices/by-order/{salesOrderId}` — 一张订单的全部发票
 - `GET /app-api/v1/invoices/draft` — 开票弹窗预填：还没开的数量、折扣、税、运费、地址、账期与到期日
-- `GET /app-api/v1/invoices/summary` — 列表顶部汇总：各状态张数、逾期张数（today 前到期未收清），未收与已收金额按币种分开；可按订单、客户（可多选）筛
+- `GET /app-api/v1/invoices/summary` — 列表顶部汇总：各状态张数、逾期张数（today 前到期未收清）、需催收张数（today 或更早到期、或没有到期日的未收清），未收与已收金额按币种分开；可按订单、客户（可多选）筛
 - `GET /app-api/v1/payment-terms` — 列出当前商户的账期
 - `POST /app-api/v1/payment-terms` — 新建账期，或带 id 和当前版本修改
 - `DELETE /app-api/v1/payment-terms/{id}` — 按当前版本删除账期；还被客户或供应商设为默认账期时拒绝

@@ -47,7 +47,7 @@
   - `POST /app-api/v1/invoices/{id}/void` — 作废还没收款的发票
   - `GET /app-api/v1/invoices/by-order/{salesOrderId}` — 一张订单的全部发票
   - `GET /app-api/v1/invoices/draft` — 开票弹窗预填：还没开的数量、折扣、税、运费、地址、账期与到期日
-  - `GET /app-api/v1/invoices/summary` — 列表顶部汇总：各状态张数、逾期张数（today 前到期未收清），未收与已收金额按币种分开；可按订单、客户（可多选）筛
+  - `GET /app-api/v1/invoices/summary` — 列表顶部汇总：各状态张数、逾期张数（today 前到期未收清）、需催收张数（today 或更早到期、或没有到期日的未收清），未收与已收金额按币种分开；可按订单、客户（可多选）筛
 - **Invoice Setting 开票设置**（2）
   - `GET /app-api/v1/invoice-settings` — 当前商户的开票设置，没保存过返回全空
   - `PUT /app-api/v1/invoice-settings` — 整份保存开票设置
@@ -273,7 +273,7 @@
 - **Query 参数**: `salesOrderId*` (`string (int64)`)；`invoiceDate` (`string (date)`)
 - **Response** (`RespData.data`): `InvoiceDraftResult`
 
-#### `GET /app-api/v1/invoices/summary` — 列表顶部汇总：各状态张数、逾期张数（today 前到期未收清），未收与已收金额按币种分开；可按订单、客户（可多选）筛
+#### `GET /app-api/v1/invoices/summary` — 列表顶部汇总：各状态张数、逾期张数（today 前到期未收清）、需催收张数（today 或更早到期、或没有到期日的未收清），未收与已收金额按币种分开；可按订单、客户（可多选）筛
 - **Query 参数**:
   - `keyword` (`string[]`): repeat-key
   - `salesOrderId` (`string (int64)`)
@@ -695,6 +695,7 @@
 - `total` (`int64 (number | string)`): 发票总张数
 - `countByStatus` (`map<string, int64 (number | string)>`): 各状态张数
 - `overdueCount` (`int64 (number | string)`): 逾期张数：待收款、部分收款且到期日早于今天
+- `collectibleCount` (`int64 (number | string)`): 需催收张数：待收款、部分收款，且到期日是今天或更早，或没有到期日（没设账期，或账期不自动计算到期日）
 - `unpaidAmounts` (`InvoiceSummaryResult.CurrencyAmount[]`): 有效发票的未收金额（合计 − 已收），按币种
 - `paidAmounts` (`InvoiceSummaryResult.CurrencyAmount[]`): 有效发票的已收金额，按币种
 
