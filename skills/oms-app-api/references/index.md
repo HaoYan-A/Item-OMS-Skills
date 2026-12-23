@@ -1,0 +1,1069 @@
+# Item OMS `/app-api` 全量接口速查索引
+
+> 共 **982** 个端点，覆盖 **28** 个业务分册。不确定归属分册时，可用关键词或路径前缀直接检索本文件，再打开对应分册查看参数与 DTO 定义。
+
+## 账号、IAM 与商户管理 — [account-merchant.md](account-merchant.md)（45）
+
+- `GET /app-api/iam/invitation-acceptance/{token}` — 查看邀请
+- `POST /app-api/iam/invitation-acceptance/{token}` — 接受邀请
+- `GET /app-api/iam/invitations` — 本租户的邀请记录
+- `POST /app-api/iam/invitations` — 邀请用户加入本租户
+- `DELETE /app-api/iam/invitations/{id}` — 撤销待接受的邀请
+- `GET /app-api/iam/me/installation-access` — 查询当前用户的已装应用读写授权（各角色合并取高）；管理员由前端直接放行，不看这里
+- `GET /app-api/iam/me/permissions` — 查询当前用户权限
+- `GET /app-api/iam/me/roles` — 查询当前用户角色
+- `GET /app-api/iam/permissions/catalog` — 查询 OMS 权限目录
+- `GET /app-api/iam/roles` — 查询 IAM 角色
+- `POST /app-api/iam/roles` — 创建 IAM 角色
+- `DELETE /app-api/iam/roles/{id}` — 删除 IAM 角色
+- `GET /app-api/iam/roles/{id}/oms-holders` — 查询持有该角色、且有商户授权的 OMS 用户
+- `GET /app-api/iam/roles/{id}/permissions` — 查询 IAM 角色权限
+- `PUT /app-api/iam/roles/{id}/permissions` — 替换 IAM 角色权限
+- `GET /app-api/iam/roles/{id}/plugin-access` — 查询角色的应用读写授权（按插件）
+- `PUT /app-api/iam/roles/{id}/plugin-access` — 替换角色的应用读写授权（按插件）
+- `GET /app-api/iam/roles/oms-permission-summary` — 查询每个 IAM 角色在 OMS 权限目录里的读、写权限数量
+- `GET /app-api/iam/roles/plugin-options` — 查询角色可授权的应用（当前租户装过的插件）
+- `POST /app-api/iam/users` — 创建 IAM 用户
+- `PUT /app-api/iam/users/{id}` — 更新 IAM 用户
+- `DELETE /app-api/iam/users/{id}` — 删除 IAM 用户
+- `GET /app-api/iam/users/{id}/merchants` — 查询 OMS 用户商户授权
+- `PUT /app-api/iam/users/{id}/merchants` — 替换 OMS 用户商户授权
+- `PUT /app-api/iam/users/{id}/oms-authorization` — 开通或关闭 OMS 应用授权
+- `POST /app-api/iam/users/{id}/reset-password` — 重置 IAM 用户密码
+- `GET /app-api/iam/users/{id}/roles` — 查询 IAM 用户角色
+- `PUT /app-api/iam/users/{id}/roles` — 替换 IAM 用户角色
+- `PUT /app-api/iam/users/{id}/status` — 启用或停用 IAM 用户
+- `POST /app-api/iam/users/search` — 搜索 IAM 用户
+- `GET /app-api/merchant-stats` — 批量查询商户的授权用户数、近 30 天订单数、最近下单时间、渠道数、仓库数、商品数
+- `GET /app-api/merchants` — 分页查询商户
+- `POST /app-api/merchants` — 创建商户
+- `GET /app-api/merchants/{id}` — 获取商户详情
+- `PUT /app-api/merchants/{id}` — 更新商户
+- `DELETE /app-api/merchants/{id}` — 删除商户
+- `GET /app-api/merchants/by-slug/{slug}` — 根据 slug 获取商户
+- `GET /app-api/merchants/tenant-counts` — 按租户统计商户数量
+- `GET /app-api/my/merchants` — 获取当前用户可访问商户
+- `GET /app-api/my/merchants/accessible` — 获取当前用户在当前租户能看的商户（管理员为全部，其他人为分配给他的）
+- `GET /app-api/v1/account/favorite-menus` — 获取当前用户的常用功能（收藏的菜单，按显示顺序）
+- `PUT /app-api/v1/account/favorite-menus` — 整体替换当前用户的常用功能：收藏、取消收藏、调整顺序都传完整列表
+- `GET /app-api/v1/account/preference` — 获取当前用户偏好
+- `PUT /app-api/v1/account/preference` — 写入当前用户偏好
+- `PUT /app-api/v1/account/profile` — 账户页合并保存：本地偏好 + IAM 改姓名（IAM 失败回滚偏好）
+
+## 商品主数据、耗材、尺码表与缺货替代 — [catalog-products.md](catalog-products.md)（57）
+
+- `GET /app-api/v1/catalog/agent/images/proxy` — 代理拉取 DI 图片并按检测到的 Content-Type 输出（公开端点，免认证）
+- `GET /app-api/v1/catalog/consumables` — 分页查询耗材
+- `POST /app-api/v1/catalog/consumables` — 创建耗材
+- `GET /app-api/v1/catalog/consumables/{id}` — 获取耗材及渠道别名
+- `PUT /app-api/v1/catalog/consumables/{id}` — 整体更新耗材及渠道别名
+- `DELETE /app-api/v1/catalog/consumables/{id}` — 删除耗材及渠道别名
+- `PUT /app-api/v1/catalog/consumables/{id}/status` — 启用或停用耗材
+- `GET /app-api/v1/catalog/consumables/summary` — 查询当前商户耗材汇总
+- `GET /app-api/v1/catalog/master-products/sellable-quantities` — 批量按商品查 merchant 级可售量（商品列表/详情用；平台视角，未经渠道覆写与商品级三旋钮折算）
+- `GET /app-api/v1/catalog/plugin-extensions` — 查询当前 merchant 已装插件的字段扩展（按 scope 过滤）
+- `POST /app-api/v1/catalog/product-imports/preview` — 上传试算：校验全部行，通过后暂存并返回批次号与编码冲突清单，不写商品数据
+- `GET /app-api/v1/catalog/product-imports/template` — 下载商品导入模板（表头按请求语言）
+- `GET /app-api/v1/catalog/products` — 分页查询主商品
+- `POST /app-api/v1/catalog/products` — 创建主商品（含 N variants）
+- `GET /app-api/v1/catalog/products/{id}` — 主商品详情（含 variants 聚合）
+- `PUT /app-api/v1/catalog/products/{id}` — 更新主商品（乐观锁）
+- `POST /app-api/v1/catalog/products/{id}/archive` — 归档主商品（级联归档 variants）
+- `PUT /app-api/v1/catalog/products/{id}/bundle` — 原子更新组套商品、组套 SKU 与 BOM（乐观锁）
+- `PATCH /app-api/v1/catalog/products/{id}/locked-fields` — 锁/解锁主商品字段（乐观锁）
+- `PUT /app-api/v1/catalog/products/{id}/variant-matrix` — 同步主商品与 SKU 矩阵（乐观锁）
+- `GET /app-api/v1/catalog/products/{productId}/size-chart` — 获取商品尺码表
+- `PUT /app-api/v1/catalog/products/{productId}/size-chart` — 保存商品尺码表
+- `DELETE /app-api/v1/catalog/products/{productId}/size-chart` — 删除商品尺码表
+- `POST /app-api/v1/catalog/products/{productId}/variants` — 在指定 product 下追加 variant
+- `GET /app-api/v1/catalog/products/management-summary` — 商品管理列表统计
+- `POST /app-api/v1/catalog/products/quick-create-variant` — 快建商品（SIMPLE + DRAFT，供销售订单手填商品流程使用）
+- `POST /app-api/v1/catalog/products/quick-create-variants` — 批量快建商品（单事务 N 条，任一失败全回滚，省 N × HTTP RTT）
+- `GET /app-api/v1/catalog/size-chart-templates` — 分页查询尺码表模板
+- `POST /app-api/v1/catalog/size-chart-templates` — 创建尺码表模板
+- `GET /app-api/v1/catalog/size-chart-templates/{id}` — 获取尺码表模板详情
+- `PUT /app-api/v1/catalog/size-chart-templates/{id}` — 更新尺码表模板
+- `DELETE /app-api/v1/catalog/size-chart-templates/{id}` — 删除尺码表模板
+- `GET /app-api/v1/catalog/size-chart-templates/active` — 查询启用尺码表模板
+- `GET /app-api/v1/catalog/summary` — Catalog 主页 / 侧边栏 Badge 数据源
+- `GET /app-api/v1/catalog/variants` — 跨 product 的 variant 分页查询
+- `GET /app-api/v1/catalog/variants/{id}` — Variant 详情
+- `PUT /app-api/v1/catalog/variants/{id}` — 更新 variant（乐观锁）
+- `POST /app-api/v1/catalog/variants/{id}/archive` — 归档 variant
+- `PATCH /app-api/v1/catalog/variants/{id}/locked-fields` — 锁/解锁 variant 字段
+- `POST /app-api/v1/catalog/variants/{id}/sync` — OUTBOUND 手动同步 —— MVP 禁用，Phase 2 开启
+- `GET /app-api/v1/catalog/variants/{variantId}/bundle-stock` — 查询组套的商户总可售套数与各仓套数
+- `GET /app-api/v1/catalog/variants/{variantId}/inventory` — 按 master variant 查所有 location 库存明细
+- `GET /app-api/v1/catalog/variants/inventory-summary` — 批量按 master variant 摘要库存（商品详情页用）
+- `GET /app-api/v1/catalog/warehouse-item-imports` — 分页查询还能建成主数据的仓库商品（已建过主数据的不列）
+- `GET /app-api/v1/catalog/warehouse-item-imports/creatable-codes` — 「选择全部筛选结果」：当前筛选下还能建的编码（最多 1000 条，另给真实总数）
+- `POST /app-api/v1/catalog/warehouse-item-imports/create-master` — 为多选仓库商品创建主数据（单次 ≤200 条，逐行结果，失败不整体回滚）
+- `GET /app-api/v1/catalog/warehouse-mapping-exceptions` — 分页列出一条仓库连接的商品映射例外，matched=true 时反过来列已配上的（都附摘要）
+- `GET /app-api/v1/substitution-rules` — 按原商品分组列出全部替代规则（含停用），组内按先后
+- `POST /app-api/v1/substitution-rules` — 新建一个原商品的替代规则（原商品已有规则时拒绝）
+- `PUT /app-api/v1/substitution-rules/{originalVariantId}` — 整组保存一个原商品的替代商品：列表顺序即先后，列表里没有的删除
+- `DELETE /app-api/v1/substitution-rules/{originalVariantId}` — 删除一个原商品下的全部替代规则
+- `GET /app-api/v1/substitution-rules/setting` — 读取商户级替代规则设置（未设置过默认全关）
+- `PUT /app-api/v1/substitution-rules/setting` — 更新商户级替代规则设置（字段为空表示不动该开关）
+- `POST /app-api/v1/substitution-rules/simulate` — 替代试算：选中的销售单（最多 10 张）按现在确认会怎么承诺，不用替代与用替代各算一遍还没执行的部分；不跑分仓、不建单、不占库存、不落库
+- `DELETE /app-api/v1/substitution-rules/substitutes/{id}` — 删除单个替代商品
+- `PATCH /app-api/v1/substitution-rules/substitutes/{id}/enabled` — 启用 / 停用单个替代商品
+- `GET /app-api/v1/substitution-rules/variant-options` — 选品下拉候选：按 SKU、名称、条码搜启用的商品，带可售量，组套标出（不可选）
+
+## 商品字典（类目、品牌、属性与产品族） — [catalog-dictionary.md](catalog-dictionary.md)（40）
+
+- `GET /app-api/v1/catalog/attributes` — 分页查询属性
+- `POST /app-api/v1/catalog/attributes` — 创建属性
+- `GET /app-api/v1/catalog/attributes/{id}` — 获取属性详情
+- `PUT /app-api/v1/catalog/attributes/{id}` — 更新属性
+- `DELETE /app-api/v1/catalog/attributes/{id}` — 删除属性
+- `GET /app-api/v1/catalog/attributes/active` — 查询启用属性
+- `GET /app-api/v1/catalog/brands` — 分页查询品牌
+- `POST /app-api/v1/catalog/brands` — 创建品牌
+- `GET /app-api/v1/catalog/brands/{id}` — 获取品牌详情
+- `PUT /app-api/v1/catalog/brands/{id}` — 更新品牌
+- `DELETE /app-api/v1/catalog/brands/{id}` — 删除品牌
+- `GET /app-api/v1/catalog/brands/active` — 查询启用品牌
+- `GET /app-api/v1/catalog/categories` — 分页查询类目
+- `GET /app-api/v1/catalog/categories/{categoryId}/seasonality` — 查询商户类目季节配置
+- `PUT /app-api/v1/catalog/categories/{categoryId}/seasonality` — 全量保存商户类目季节配置
+- `GET /app-api/v1/catalog/categories/{id}` — 获取类目详情
+- `GET /app-api/v1/catalog/categories/active` — 查询启用类目
+- `GET /app-api/v1/catalog/categories/tree` — 查询完整类目树
+- `GET /app-api/v1/catalog/category-attributes` — 查询类目属性模板
+- `PUT /app-api/v1/catalog/category-attributes/{categoryId}` — 全量保存类目属性模板
+- `GET /app-api/v1/catalog/category-attributes/form-schema` — 生成类目属性动态表单 Schema
+- `GET /app-api/v1/catalog/category-product-families` — 查询类目关联商品类型
+- `PUT /app-api/v1/catalog/category-product-families/{categoryId}` — 全量保存类目关联商品类型
+- `GET /app-api/v1/catalog/category-seasonalities` — 批量查询已配置的商户类目季节系数
+- `POST /app-api/v1/catalog/category-seasonality-import/execute` — 季节指数导入执行：重新解析校验，无错误则事务内全量写入
+- `POST /app-api/v1/catalog/category-seasonality-import/preview` — 季节指数导入预览：解析校验全部行，不写库
+- `GET /app-api/v1/catalog/category-seasonality-import/template` — 下载季节指数导入模板（表头按请求语言，行内预填当前商户已有配置）
+- `GET /app-api/v1/catalog/product-families` — 分页查询商品类型
+- `POST /app-api/v1/catalog/product-families` — 创建商品类型
+- `GET /app-api/v1/catalog/product-families/{id}` — 获取商品类型详情
+- `PUT /app-api/v1/catalog/product-families/{id}` — 更新商品类型
+- `DELETE /app-api/v1/catalog/product-families/{id}` — 删除商品类型
+- `GET /app-api/v1/catalog/product-families/{id}/attributes` — 查询商品类型属性模板
+- `PUT /app-api/v1/catalog/product-families/{id}/attributes` — 全量保存商品类型属性模板
+- `GET /app-api/v1/catalog/product-families/{id}/categories` — 查询商品类型绑定类目
+- `PUT /app-api/v1/catalog/product-families/{id}/categories` — 全量保存商品类型绑定类目
+- `POST /app-api/v1/catalog/product-families/{id}/disable` — 停用商品类型
+- `POST /app-api/v1/catalog/product-families/{id}/enable` — 启用商品类型
+- `GET /app-api/v1/catalog/product-families/{id}/form-schema` — 生成商品类型动态表单 Schema
+- `GET /app-api/v1/catalog/product-families/active` — 查询启用商品类型
+
+## 商品配对、渠道挂载与字典映射 — [catalog-mappings.md](catalog-mappings.md)（41）
+
+- `GET /app-api/v1/catalog/channel-dictionary-mappings` — 分页查询平台字典映射
+- `POST /app-api/v1/catalog/channel-dictionary-mappings` — 创建平台字典映射
+- `DELETE /app-api/v1/catalog/channel-dictionary-mappings/{id}` — 删除平台字典映射
+- `POST /app-api/v1/catalog/channel-dictionary-mappings/{id}/confirm` — 确认待审核映射
+- `POST /app-api/v1/catalog/channel-dictionary-mappings/{id}/reject` — 拒绝待审核映射
+- `GET /app-api/v1/catalog/channel-dictionary-mappings/candidates` — 查询插件 App 平台字典候选
+- `GET /app-api/v1/catalog/channel-dictionary-mappings/status` — 查询发布前基础属性平台映射状态
+- `GET /app-api/v1/catalog/channel-listing-pairings` — 分页查询渠道商品配对列表
+- `PUT /app-api/v1/catalog/channel-listing-pairings/{channelListingId}/manual-link` — 手动绑定或显式改绑渠道商品
+- `POST /app-api/v1/catalog/channel-listing-pairings/batch` — 批量配对（LINK / CREATE_MASTER，单次 ≤200 行，逐行结果，失败不整体回滚）
+- `POST /app-api/v1/catalog/channel-listing-pairings/create-master` — 为多选未配对商品创建主数据并自动配对（按 parent 分组，逐行结果）
+- `POST /app-api/v1/catalog/channel-listing-pairings/match` — 实时计算某渠道未配对商品的匹配建议（不落库）
+- `GET /app-api/v1/catalog/channel-listings` — 渠道挂载分页查询
+- `GET /app-api/v1/catalog/channel-listings/{id}` — 渠道挂载详情（含 raw_payload）
+- `PATCH /app-api/v1/catalog/channel-listings/{id}` — 更新 override / buffer / push_enabled / 手动 sync_state（乐观锁）
+- `GET /app-api/v1/catalog/channel-listings/channels` — 渠道挂载 picker 第一级：列出当前 merchant 的全部可用销售渠道
+- `POST /app-api/v1/catalog/channel-listings/push-policy/batch` — 批量设置渠道商品级推送策略（是否推送 / 预留 / 同步比例 / 可售预警水位线 或 RESET 回默认）
+- `GET /app-api/v1/catalog/channel-listings/unlinked` — 渠道挂载 picker 第二级：列出指定销售渠道下未关联到任何 variant 的 listing
+- `PUT /app-api/v1/catalog/master-variant-uoms` — 保存 OMS SKU 单位换算
+- `DELETE /app-api/v1/catalog/master-variant-uoms/{id}` — 删除 OMS SKU 单位换算
+- `GET /app-api/v1/catalog/product-pairings` — 分页查询商品配对列表
+- `GET /app-api/v1/catalog/product-pairings/auto-pairing-setting` — 读取商品映射「自动建立映射」开关
+- `PUT /app-api/v1/catalog/product-pairings/auto-pairing-setting` — 更新商品映射「自动建立映射」开关（字段为空表示不动该开关）
+- `GET /app-api/v1/catalog/product-pairings/channel-stats` — 单渠道商品映射四态计数（工作台筛选 chips）
+- `GET /app-api/v1/catalog/product-pairings/targets` — 查询配对目标集（渠道 + 仓库，矩阵页列头）
+- `GET /app-api/v1/catalog/product-pairings/upstream-exceptions` — 上游还有多少东西没认领，按连接分开列（商品映射汇总页横幅）
+- `GET /app-api/v1/catalog/product-pairings/variants/{variantId}` — 查询商品配对详情
+- `PUT /app-api/v1/catalog/variant-channel-listings` — 手动 upsert 一行 (variant, channelListing) 关联
+- `DELETE /app-api/v1/catalog/variant-channel-listings/{id}` — 解绑一行 master_variant_channel_listing 关联（软删）
+- `POST /app-api/v1/catalog/variant-channel-listings/unlink-removed` — 解除当前商品下已删除渠道商品的旧绑定
+- `PUT /app-api/v1/catalog/variant-location-uom-pairings` — 保存仓库/WMS 商品配对 UOM
+- `DELETE /app-api/v1/catalog/variant-location-uom-pairings/{id}` — 删除仓库/WMS 商品配对 UOM
+- `PATCH /app-api/v1/catalog/variant-location-uom-pairings/{id}/set-default-outbound` — 设为默认出库单位
+- `PUT /app-api/v1/catalog/variant-locations` — 新建一行商品与仓库货号的映射（带仓商品编号按编号幂等，否则按货号幂等）
+- `PATCH /app-api/v1/catalog/variant-locations/{id}` — 改绑某一行映射的仓库货号
+- `DELETE /app-api/v1/catalog/variant-locations/{id}` — 软删除一行 master_variant_location 映射
+- `POST /app-api/v1/catalog/variant-locations/auto-link` — 按预览里勾选的商品批量建立仓库映射（一键映射）
+- `GET /app-api/v1/catalog/variant-locations/auto-link/preview` — 预览这条仓库连接下还能自动建立哪些商品映射（只读，不落库）；在售仓库商品太多时只回总数
+- `GET /app-api/v1/catalog/variant-locations/unlinked` — 列出指定 location 下的仓库商品候选（仓库配对 picker 用）
+- `GET /app-api/v1/catalog/variants/{variantId}/channel-listings` — 列出某 variant 下所有已关联渠道 listing
+- `GET /app-api/v1/catalog/variants/{variantId}/locations` — 列出某 variant 的所有授权 location 映射
+
+## 商品渠道发布与仓库推送 — [catalog-publish.md](catalog-publish.md)（28）
+
+- `GET /app-api/v1/catalog/channel-publish` — 商品推送批次分页查询
+- `POST /app-api/v1/catalog/channel-publish` — 推送 OMS 商品到销售渠道
+- `GET /app-api/v1/catalog/channel-publish/{batchId}` — 商品推送批次详情
+- `POST /app-api/v1/catalog/channel-publish/context-form` — 查询授权目标的上下文发布表单
+- `POST /app-api/v1/catalog/channel-publish/drafts` — 创建或复用商品店铺发布草稿
+- `GET /app-api/v1/catalog/channel-publish/drafts/{jobId}` — 查询发布草稿或冻结发布内容
+- `PUT /app-api/v1/catalog/channel-publish/drafts/{jobId}` — 保存发布草稿，不执行插件
+- `POST /app-api/v1/catalog/channel-publish/drafts/{jobId}/cancel` — 取消未提交草稿并保留记录
+- `POST /app-api/v1/catalog/channel-publish/drafts/{jobId}/preview` — 预览当前草稿版本
+- `POST /app-api/v1/catalog/channel-publish/drafts/{jobId}/submit` — 确认预览并提交发布草稿
+- `POST /app-api/v1/catalog/channel-publish/drafts/batch` — 创建或复用商品店铺发布草稿
+- `GET /app-api/v1/catalog/channel-publish/field-schema` — 查询当前店铺商品发布规格与属性定义
+- `GET /app-api/v1/catalog/channel-publish/forms` — 查询商品发布动态表单定义
+- `POST /app-api/v1/catalog/channel-publish/preview` — 预览 OMS 商品发布 payload
+- `GET /app-api/v1/catalog/channel-publish/product-summaries` — 批量查询商品的店铺发布摘要
+- `POST /app-api/v1/catalog/channel-publish/readiness` — 检查 OMS 商品发布就绪状态
+- `GET /app-api/v1/catalog/channel-publish/summary` — 日志中心汇总：时间窗内的发布批次量、结局构成与最近记录
+- `GET /app-api/v1/catalog/channel-publish/workbench-records` — 原发布 Job 的工作台分页
+- `GET /app-api/v1/catalog/channel-publish/workbench-stores` — 含停用店铺的历史筛选项
+- `GET /app-api/v1/catalog/channel-publish/workbench-summary` — 工作台发布统计，忽略状态与分页
+- `GET /app-api/v1/catalog/warehouse-push/installations/{installationCode}` — 一条仓库连接的推送设置与各状态 SKU 数
+- `PUT /app-api/v1/catalog/warehouse-push/installations/{installationCode}` — 开关一条仓库连接的商品推送
+- `GET /app-api/v1/catalog/warehouse-push/installations/{installationCode}/preview` — 全量推送预览：会推多少个 SKU，其中仓库已有的与要新建的各多少
+- `POST /app-api/v1/catalog/warehouse-push/installations/{installationCode}/push-all` — 全量推送：全部在售实物 SKU 排进推送队列
+- `GET /app-api/v1/catalog/warehouse-push/installations/{installationCode}/records` — 一条仓库连接的推送记录，可按状态筛（PENDING / SYNCED / FAILED）
+- `POST /app-api/v1/catalog/warehouse-push/installations/{installationCode}/retry-failed` — 推送失败的 SKU 全部重推，返回重推的数量
+- `POST /app-api/v1/catalog/warehouse-push/installations/{installationCode}/variants/{variantId}/push` — 重推一个 SKU：跳过内容比对，强制写一次
+- `GET /app-api/v1/catalog/warehouse-push/products/{productId}` — 商品详情：该商品各 SKU 在各仓库连接上的推送状态
+
+## 销售订单（核心单据、选品、附件与看板） — [sales-orders.md](sales-orders.md)（37）
+
+- `GET /app-api/v1/sales-dashboard/overview` — 销售概览（核心指标含环比 + 销售趋势 + 订单状态分布 + 渠道分布，按币种分组）
+- `GET /app-api/v1/sales-dashboard/top-customers` — 客户销售排行 TOP N，按币种分组
+- `GET /app-api/v1/sales-dashboard/top-products` — 热销商品 TOP N + 品类 / 品牌销售分布，按币种分组
+- `GET /app-api/v1/sales-orders` — 分页查询销售订单
+- `POST /app-api/v1/sales-orders` — 创建销售订单
+- `GET /app-api/v1/sales-orders/{id}` — 获取销售订单详情（含 items + events）
+- `PUT /app-api/v1/sales-orders/{id}` — 更新销售订单（仅 DRAFT）
+- `DELETE /app-api/v1/sales-orders/{id}` — 删除销售订单（仅 DRAFT）
+- `GET /app-api/v1/sales-orders/{id}/attachments` — 销售订单附件列表
+- `POST /app-api/v1/sales-orders/{id}/attachments` — 上传提单或装箱单
+- `DELETE /app-api/v1/sales-orders/{id}/attachments/{attachmentId}` — 删除销售订单附件
+- `POST /app-api/v1/sales-orders/{id}/attachments/labels` — 上传一套面单
+- `POST /app-api/v1/sales-orders/{id}/cancel` — 取消销售订单（DRAFT/CONFIRMED → CANCELLED）
+- `POST /app-api/v1/sales-orders/{id}/cancellation/retry` — 重试渠道取消（对未撤成、可再撤的下游出库单重新发起撤单）
+- `POST /app-api/v1/sales-orders/{id}/channel-cancellation/resolve-offline` — 标记渠道订单已在渠道后台处理（「渠道订单未取消」了结，留痕）
+- `POST /app-api/v1/sales-orders/{id}/channel-cancellation/retry` — 重试取消渠道订单（订单已取消、渠道订单没取消时）
+- `POST /app-api/v1/sales-orders/{id}/confirm` — 确认销售订单（DRAFT → CONFIRMED）
+- `POST /app-api/v1/sales-orders/{id}/confirm-preview` — 确认订单前的只读履约地址预检
+- `GET /app-api/v1/sales-orders/{id}/exception-details` — 查询名下未清异常子单明细（按置旗时间倒序，列表徽标悬浮展示）
+- `POST /app-api/v1/sales-orders/{id}/financial-status` — 手动设置支付状态（兜底，仅手动建单）
+- `POST /app-api/v1/sales-orders/{id}/fulfillment-orders/{fulfillmentOrderId}/cancel-remaining` — 取消剩余数量：这批货剩下没发的不再发，订单按已发数量完成（只作废 OMS 这边，不调渠道，不可撤回）
+- `POST /app-api/v1/sales-orders/{id}/local-overrides/release` — 解除本地主张，重新跟随渠道
+- `DELETE /app-api/v1/sales-orders/{id}/operations` — 运维删除已结束的销售单
+- `GET /app-api/v1/sales-orders/{id}/payments` — 查询支付流水台账（按发生时间倒序，含已作废行）
+- `POST /app-api/v1/sales-orders/{id}/payments` — 录入支付流水（收款/退款，仅手动建单）
+- `POST /app-api/v1/sales-orders/{id}/payments/{txnId}/void` — 作废支付流水（红冲，仅手动建单）
+- `POST /app-api/v1/sales-orders/{id}/recover` — 恢复「仅取消 OMS」的订单（按取消前状态回 CONFIRMED 或 PENDING_REVIEW）
+- `GET /app-api/v1/sales-orders/{id}/refunds` — 查询退款单台账（按发生时间倒序，含行明细）。退款单存在不代表钱已退回，零金额退款单是常态，钱是否到账看支付流水
+- `POST /app-api/v1/sales-orders/{id}/update-preview` — 正式改址前的只读履约地址预检
+- `GET /app-api/v1/sales-orders/{salesOrderId}/inbound-envelopes` — 查询本订单的全部导入 envelope 时间线（按 createTime DESC）
+- `GET /app-api/v1/sales-orders/item-candidates` — 搜索选品候选
+- `POST /app-api/v1/sales-orders/item-candidates/lookup` — 按编码精确查找选品候选
+- `POST /app-api/v1/sales-orders/item-candidates/promise-trial` — 选品按「现在确认」试算替代
+- `POST /app-api/v1/sales-orders/item-candidates/sellable` — 批量查选品可售量
+- `GET /app-api/v1/sales-orders/pending-count` — 本商户待处理销售订单数（菜单徽标）
+- `POST /app-api/v1/sales-orders/preview` — 创建销售订单预检（不落库，恒 200，问题清单全收集）
+- `GET /app-api/v1/sales-orders/tab-counts` — 列表页签计数（一次返回全部页签）
+
+## 销售订单变更与订单审核 — [sales-order-changes-review.md](sales-order-changes-review.md)（17）
+
+- `GET /app-api/v1/sales-orders/{id}/changes` — 查看订单变更及其决定和落实状态
+- `GET /app-api/v1/sales-orders/{id}/changes/{changeId}` — 获取销售订单变更详情
+- `POST /app-api/v1/sales-orders/{id}/changes/{changeId}/accept` — 接受销售订单变更
+- `POST /app-api/v1/sales-orders/{id}/changes/{changeId}/arrange-shipment` — 发货后渠道加了货时安排发货：接受这项变更写进订单，已完成的订单重新打开，新加的部分走正常履约
+- `POST /app-api/v1/sales-orders/{id}/changes/{changeId}/effects/{effectId}/release-as-is` — 仓库撤不回时照原样发货：放行这项处理，仓库按原内容继续发货
+- `POST /app-api/v1/sales-orders/{id}/changes/{changeId}/re-evaluate` — 重新评估销售订单变更影响
+- `POST /app-api/v1/sales-orders/{id}/changes/{changeId}/reject` — 拒绝销售订单变更
+- `POST /app-api/v1/sales-orders/{id}/changes/{changeId}/reject-accepted` — 已接受的客户请求仓库撤不回时改为拒绝
+- `POST /app-api/v1/sales-orders/{id}/changes/{changeId}/resolve-offline` — 发货后的差异已在线下处理：记下说明，变更不再算待处理
+- `POST /app-api/v1/sales-orders/{id}/changes/{changeId}/retry` — 重试落实销售订单变更
+- `POST /app-api/v1/sales-orders/{id}/review/approve` — 人工审核通过（对等待人工与建议驳回的单均为最终裁决，写入 review_verdict=APPROVED）
+- `POST /app-api/v1/sales-orders/{id}/review/reject` — 人工审核驳回（整单取消 + 留痕）
+- `GET /app-api/v1/sales-orders/review-records` — 审核记录分页查询（审核类事件流水，按时间倒序；eventType 可筛选）
+- `GET /app-api/v1/sales-orders/review-setting` — 查审单配置（开关 + 内置规则 + 待审核单数）
+- `PUT /app-api/v1/sales-orders/review-setting` — 更新审单配置（开关 + 内置规则整份覆盖；关闭不回溯存量待审核单）
+- `GET /app-api/v1/sales-orders/review-setting/risk-level-options` — 渠道风险等级规则的下拉候选（近期订单出现过的值 + 常见兜底值；值域自由，允许手输）
+- `GET /app-api/v1/sales-orders/review-summary` — 规则中心汇总：审单配置概况 + 时间窗内审核活动（days 仅接受 7/30，缺省 7；tz 为账号时区，按它切自然日，缺省 UTC）
+
+## 销售渠道、渠道同步与订单导入信封 — [sales-channels.md](sales-channels.md)（37）
+
+- `GET /app-api/sales-order-envelopes` — 分页查询导入 envelope
+- `GET /app-api/sales-order-envelopes/{id}` — 查询 envelope 详情(主信息, 不含 issues / revision / payload)
+- `GET /app-api/sales-order-envelopes/{id}/issues` — 查询 envelope 关联的字段级 issue 列表
+- `GET /app-api/sales-order-envelopes/{id}/raw-payload` — 拉取 envelope 原始 payload(5MB 硬截断)
+- `POST /app-api/sales-order-envelopes/{id}/retry` — 手动重试一次 envelope(仅 IMPORT_FAILED 可触发)
+- `POST /app-api/sales-order-envelopes/{id}/retry-with-payload` — 用编辑后的 payload 重新导入 envelope(REJECTED / VALIDATION_FAILED / IMPORT_FAILED 均可触发；RECEIVED 中间态、IMPORTED / UPDATE_DETECTED / 重复 / 乱序事件拒绝)
+- `GET /app-api/sales-order-envelopes/{id}/revision` — 查询 envelope 关联的 revision(UPDATE 路径才有, 否则返 null)
+- `GET /app-api/sales-order-envelopes/summary` — 日志中心汇总：时间窗内的导入量、结局构成与最近记录
+- `GET /app-api/v1/sales-channels` — 分页查询销售渠道
+- `POST /app-api/v1/sales-channels` — 创建销售渠道
+- `GET /app-api/v1/sales-channels/{channelId}/sync` — 列出销售渠道的同步资源（融合定义 + 当前值 + 状态；按插件能力动态）
+- `PUT /app-api/v1/sales-channels/{channelId}/sync/{resourceType}` — 写某同步资源的开关 / 周期 / 专属字段
+- `POST /app-api/v1/sales-channels/{channelId}/sync/{resourceType}/import` — 导入选定的渠道订单（同步跑完返回逐条结果）
+- `GET /app-api/v1/sales-channels/{channelId}/sync/{resourceType}/options` — 拉某资源专属字段的动态候选集（如库存目标 Shopify location，实时查）
+- `POST /app-api/v1/sales-channels/{channelId}/sync/{resourceType}/reset-full` — 重置某资源全量游标（下次定时任务重新全量）
+- `POST /app-api/v1/sales-channels/{channelId}/sync/{resourceType}/run-now` — 立即执行某资源同步（复用插件 sync.{resourceType}.trigger.v1）
+- `GET /app-api/v1/sales-channels/{channelId}/sync/{resourceType}/runs` — 查某资源最近若干次同步汇总行
+- `GET /app-api/v1/sales-channels/{channelId}/sync/{resourceType}/runs/{runId}/items` — 查某次同步的逐条明细
+- `POST /app-api/v1/sales-channels/{channelId}/sync/{resourceType}/search` — 按条件搜索渠道订单（只查不导，结果标出已在 OMS 里的单）
+- `GET /app-api/v1/sales-channels/{id}` — 获取销售渠道详情
+- `PUT /app-api/v1/sales-channels/{id}` — 更新销售渠道
+- `GET /app-api/v1/sales-channels/{id}/buyer-data-retention` — 读取销售渠道「买家个人信息保留」设置
+- `PUT /app-api/v1/sales-channels/{id}/buyer-data-retention` — 更新销售渠道「买家个人信息保留」设置（保留天数为空即关闭）
+- `GET /app-api/v1/sales-channels/{id}/default-retailer` — 读取销售渠道「默认零售商」绑定
+- `PUT /app-api/v1/sales-channels/{id}/default-retailer` — 设置销售渠道「默认零售商」绑定
+- `GET /app-api/v1/sales-channels/{id}/default-uom` — 读取销售渠道「默认单位」配置
+- `PUT /app-api/v1/sales-channels/{id}/default-uom` — 更新销售渠道「默认单位」配置
+- `GET /app-api/v1/sales-channels/{id}/fulfillment-writeback` — 读取销售渠道「履约回写」开关
+- `PUT /app-api/v1/sales-channels/{id}/fulfillment-writeback` — 更新销售渠道「履约回写」开关
+- `GET /app-api/v1/sales-channels/{id}/notify-customer` — 读取销售渠道「仓库发货后通知买家」开关
+- `PUT /app-api/v1/sales-channels/{id}/notify-customer` — 更新销售渠道「仓库发货后通知买家」开关
+- `GET /app-api/v1/sales-channels/{id}/order-change-decision` — 读取客户订单变更请求的决定方式
+- `PUT /app-api/v1/sales-channels/{id}/order-change-decision` — 设置客户订单变更请求的决定方式
+- `GET /app-api/v1/sales-channels/by-installation/{providerAppInstallationId}` — 按插件安装实例精确查询已绑定销售渠道
+- `GET /app-api/v1/sales-channels/manual` — 列出可用于手动建单的销售渠道（无插件绑定）
+- `GET /app-api/v1/sales-channels/order-import-targets` — 列出可手动搜索导入订单的渠道（插件声明了 sync.orders.search.v1 才出现）
+- `GET /app-api/v1/sales-channels/publish-targets` — 查询商品发布可选销售渠道
+
+## 售后单（仅退款、退货退款与仅退货） — [after-sales-orders.md](after-sales-orders.md)（14）
+
+- `GET /app-api/v1/after-sales-orders` — 售后单分页列表：按售后单号、订单号、客户名搜索（多个词可重复传或用逗号分隔，任一命中），按状态、类型、订单筛选，新建的在前
+- `POST /app-api/v1/after-sales-orders` — 新建草稿：退货退款的退款金额由后端按数量算，仅退款按填的；退货类按建议定退回商品
+- `GET /app-api/v1/after-sales-orders/{id}` — 售后单详情：明细、退回商品与已退回、退货入库单、能做的动作
+- `PUT /app-api/v1/after-sales-orders/{id}` — 修改草稿（含驳回回来的），整体替换明细与退回商品
+- `POST /app-api/v1/after-sales-orders/{id}/approve` — 审批通过：退货类先解析退回商品并预检退货仓库，通过后改处理中、生成退货入库单推给仓库
+- `POST /app-api/v1/after-sales-orders/{id}/cancel` — 取消，必填原因：处理中的只在确定仓库不会再收这张退货时能取消，要撤的退货入库单先撤
+- `POST /app-api/v1/after-sales-orders/{id}/reject` — 驳回到草稿，必填原因
+- `POST /app-api/v1/after-sales-orders/{id}/return-inbound/regenerate` — 重新生成退货入库单：当前没有有效退货入库单时可用；按凭证号找到没取消的就认领，已取消的换新凭证号
+- `POST /app-api/v1/after-sales-orders/{id}/submit` — 提交审批：按当前订单重新校验额度和金额
+- `GET /app-api/v1/after-sales-orders/{id}/timeline` — 操作记录，按发生时刻升序
+- `POST /app-api/v1/after-sales-orders/{id}/withdraw` — 撤回到草稿
+- `GET /app-api/v1/after-sales-orders/by-sales-order/{salesOrderId}` — 订单的全部售后单（含已取消的），新建的在前
+- `GET /app-api/v1/after-sales-orders/draft` — 新建 / 编辑页数据：订单、能不能建与原因、默认退货仓库，每个订单行的已发货、可退货数量、可退金额、金额组成、退回商品建议；按订单 id 或订单号，编辑时带售后单 id（额度不算它自己）
+- `GET /app-api/v1/after-sales-orders/tab-counts` — 列表页签计数：总数和各状态张数，带和列表一样的类型、关键词、订单条件
+
+## 履约单、承诺、变更请求与换仓 — [fulfillment-orders.md](fulfillment-orders.md)（44）
+
+- `POST /app-api/fulfillments/{fulfillmentId}/cancel` — 撤销渠道发货（只撤渠道侧，OMS 发货记录、履约单、出库单不动；渠道导入的镜像发货一并作废镜像履约单）
+- `POST /app-api/fulfillments/{fulfillmentId}/resync` — 重新触发渠道同步（对已有台账重发 created 事件，走 webhook→插件链路）
+- `POST /app-api/fulfillments/{fulfillmentId}/tracking` — 更新发货运单信息并同步渠道
+- `POST /app-api/fulfillments/outbound-orders/{obId}/correct` — 按已确认的核对摘要修复指定出库单履约台账
+- `GET /app-api/fulfillments/outbound-orders/{obId}/correction-preview` — 核对指定出库单有效凭证与履约台账差异
+- `GET /app-api/v1/fulfillment-orders` — 分页查询履约单
+- `POST /app-api/v1/fulfillment-orders/{foId}/outbound-orders` — 派单建出库单（SALES 销售出库）
+- `PUT /app-api/v1/fulfillment-orders/{fulfillmentOrderId}/commitment` — 调整未进入出库执行的履约批次
+- `POST /app-api/v1/fulfillment-orders/{fulfillmentOrderId}/release` — 立即放行待执行的履约批次
+- `GET /app-api/v1/fulfillment-orders/{fulfillmentOrderId}/remaining-cancellation` — 取消剩余数量预览：只发出部分组件的组套按「没发出」「发出」各记几套，渠道能否自动补报
+- `POST /app-api/v1/fulfillment-orders/{fulfillmentOrderId}/repromise` — 重新承诺选中的行：没动过的单位按当前规则重算，销售单开着只用原商品时只按原商品重算
+- `GET /app-api/v1/fulfillment-orders/{id}` — 获取履约单详情（含行项）
+- `POST /app-api/v1/fulfillment-orders/{id}/cancel` — 取消履约单（PENDING / IN_FULFILLMENT / EXCEPTION → CANCELLED）
+- `POST /app-api/v1/fulfillment-orders/{id}/fulfill` — 手动履约：登记发货并累加履约进度（仅对名下无活跃出库单的履约单开放）
+- `POST /app-api/v1/fulfillment-orders/{id}/outbound-orders/{obId}/ship-as-is` — 照原样发货：出库单撤不回（出库单上的取消或修改被仓库拒绝、改地址后撤不回、货在合并出库单里）时放弃这次撤单，货按原内容照发；挂起中的先解除挂起
+- `GET /app-api/v1/fulfillment-orders/{id}/outbound-uom-preview` — 派单出库 UOM 预览：按所选仓库把各行派单量换算成出库单位（不落库）
+- `POST /app-api/v1/fulfillment-orders/{id}/over-fulfillment/acknowledge` — 多发货提醒「已核对，关闭提醒」：记下当前多发量、操作人与备注，之后多发量不超过它就不再提醒
+- `POST /app-api/v1/fulfillment-orders/{id}/recover` — 恢复异常履约单（EXCEPTION → PENDING 并重新广播 FO 创建）
+- `POST /app-api/v1/fulfillment-orders/{id}/ship-to-binding` — 选择收货地址：这批货绑定的地址被渠道删了，从订单现有收货地址里挑一个绑给这批，再按新地址重新分仓
+- `POST /app-api/v1/fulfillment-orders/outbound-orders/{obId}/release-without-label` — 不等面单直接下发
+- `POST /app-api/v1/fulfillment-orders/outbound-orders/{obId}/retry` — 原单重试下发
+- `GET /app-api/v1/fulfillment/order-change-requests` — 变更请求列表（按当前商户）
+- `GET /app-api/v1/fulfillment/order-change-requests/{id}` — 查询变更请求详情
+- `POST /app-api/v1/fulfillment/order-change-requests/{id}/mark-resolved` — MANUAL_REQUIRED 状态的变更请求标为已手动处理
+- `POST /app-api/v1/fulfillment/order-change-requests/{id}/ship-as-usual` — 核对选中出库单恢复结果后，按仓库原单发货
+- `GET /app-api/v1/fulfillment/orders/{fulfillmentOrderId}/change-requests` — 按履约单查所有变更请求
+- `POST /app-api/v1/outbound-orders/{id}/dissolve` — 解散合并主单，并按当前来源状态关闭或继续执行
+- `GET /app-api/v1/outbound-reassignments` — 分页查询换仓单（可按状态 / 批次号 / 原出库单过滤）
+- `POST /app-api/v1/outbound-reassignments` — 批量创建换仓单（逐条独立成败，不整批原子）
+- `GET /app-api/v1/outbound-reassignments/{id}` — 换仓单详情
+- `POST /app-api/v1/outbound-reassignments/{id}/redirect` — 改派目标仓并重新入场
+- `POST /app-api/v1/outbound-reassignments/{id}/retry` — 重试（按失败阶段断点续跑）
+- `POST /app-api/v1/outbound-reassignments/{id}/void` — 作废
+- `GET /app-api/v1/outbound-reassignments/tab-counts` — 换仓单列表页签计数
+- `GET /app-api/v1/sales-orders/{salesOrderId}/fulfillment-commitments` — 读取销售订单的待确认需求与履约批次
+- `POST /app-api/v1/sales-orders/{salesOrderId}/fulfillment-commitments` — 按销售行、数量和批次确认履约
+- `GET /app-api/v1/sales-orders/{salesOrderId}/fulfillment-diagnosis` — 查询销售订单的履约诊断(为什么生成 / 为什么没生成履约单)
+- `GET /app-api/v1/sales-orders/{salesOrderId}/fulfillment-order-change-requests` — 按销售订单查所有变更请求
+- `GET /app-api/v1/sales-orders/{salesOrderId}/fulfillment-promises` — 读取销售订单各履约单的承诺明细
+- `GET /app-api/v1/sales-orders/{salesOrderId}/offline-confirmations` — 查看本单的线下发货核实历史
+- `POST /app-api/v1/sales-orders/{salesOrderId}/offline-confirmations` — 凭证核实线下已发数量
+- `POST /app-api/v1/sales-orders/{salesOrderId}/offline-confirmations/{id}/revoke` — 撤销线下发货核实并重算履约状态
+- `GET /app-api/v1/sales-orders/{salesOrderId}/problems` — 查询销售订单现在要处理的问题（红的在前、黄的在后，每条带涉及的商品与能点的按钮）
+- `PUT /app-api/v1/sales-orders/{salesOrderId}/promise-original-only` — 设销售单只用原商品：开着时所有履约单都不用替代商品；可同时把已承诺、没上出库单的单位按新开关重算
+
+## 履约规则、自动分仓与面单规则 — [fulfillment-dispatch-rules.md](fulfillment-dispatch-rules.md)（34）
+
+- `POST /app-api/v1/dispatch/address-probe` — 仓库地址可定位性试算（保存地址后前端调用，返回 LOCATABLE / NOT_LOCATABLE / UNSUPPORTED_COUNTRY / SERVICE_UNAVAILABLE）
+- `GET /app-api/v1/dispatch/decisions` — 分页查询分仓决策记录
+- `GET /app-api/v1/dispatch/decisions/{id}` — 查询分仓决策记录详情（决策过程：每步轨迹 + 候选快照 + 最终方案 + 缺货）
+- `POST /app-api/v1/dispatch/decisions/redispatch/{fulfillmentOrderId}` — 手动重新分仓（对 HELD / PARTIAL 的履约单按剩余可派量重新寻仓落地，返回本轮决策与缺货汇总）
+- `GET /app-api/v1/dispatch/policies` — 列出当前商户所有分仓策略（含停用）
+- `POST /app-api/v1/dispatch/policies` — 新建分仓策略
+- `PUT /app-api/v1/dispatch/policies/{id}` — 更新分仓规则组
+- `DELETE /app-api/v1/dispatch/policies/{id}` — 删除分仓规则组（软删）
+- `PATCH /app-api/v1/dispatch/policies/{id}/enabled` — 启用 / 停用分仓规则组
+- `PUT /app-api/v1/dispatch/policies/reorder` — 重排分仓规则组顺序（传入完整有序 id 列表）
+- `GET /app-api/v1/dispatch/presets` — 列出系统推荐预设模板
+- `POST /app-api/v1/dispatch/simulate` — 用编辑器当前规则对选中销售订单试跑分仓（不建单、不占库存、不落库）
+- `GET /app-api/v1/dispatch/summary` — 规则中心汇总：策略启用数 + 时间窗内决策活动（days 仅接受 7/30，缺省 7；tz 为账号时区，按它切自然日，缺省 UTC）
+- `POST /app-api/v1/fulfillment/decision/force-fulfill` — 强制履约：对被搁置(HELD)订单跳过准入规则强制进入履约；给 itemIds 时只强制放行这些行
+- `POST /app-api/v1/fulfillment/decision/re-evaluate` — 手动重算指定销售订单的履约决策(同步, ≤50)
+- `POST /app-api/v1/fulfillment/decision/re-evaluate-batch` — 批量重算履约决策(异步任务, ≤200)：收单即返任务 id，进度轮询任务查询接口
+- `GET /app-api/v1/fulfillment/decision/re-evaluate-batch/{taskId}` — 查询批量重算任务进度
+- `POST /app-api/v1/fulfillment/decision/revoke-force` — 撤销强制履约：清豁免标记，恢复按规则评估；给 itemIds 时只撤销这些行的强制放行
+- `GET /app-api/v1/label-method-logs` — 分页查询面单日志，求值时刻倒序
+- `GET /app-api/v1/label-method-logs/{id}` — 读取一条面单日志：当时的订单信息与逐条规则的判断过程
+- `GET /app-api/v1/label-method-logs/rule-options` — 日志里出现过的命中规则，含已删除的规则，供筛选
+- `GET /app-api/v1/label-method-rules` — 列出全部面单规则（含停用），按优先级升序
+- `POST /app-api/v1/label-method-rules` — 新建面单规则（排到最后），返回规则 id
+- `PUT /app-api/v1/label-method-rules/{id}` — 更新面单规则
+- `DELETE /app-api/v1/label-method-rules/{id}` — 删除面单规则（软删）
+- `PATCH /app-api/v1/label-method-rules/{id}/enabled` — 启用 / 停用面单规则
+- `PUT /app-api/v1/label-method-rules/reorder` — 重排优先级（传入全部规则的完整有序 id 列表）
+- `GET /app-api/v1/label-method-rules/source-fact-paths` — 某店铺近期订单出现过的渠道原始字段（订单级 sourceFacts 路径），供条件编辑器选字段
+- `GET /app-api/v1/label-method-rules/source-fact-values` — 某店铺近期订单在某个渠道原始字段上出现过的值，供条件编辑器选值
+- `GET /app-api/v1/label-method-rules/summary` — 规则中心汇总：规则启用情况 + 时间窗内新建履约单按面单方式的分布（days 仅接受 7/30，缺省 7；tz 为账号时区，缺省 UTC）
+- `GET /app-api/v1/sales-channels/{channelId}/fulfillment-rules` — 列出销售渠道的履约规则(含未持久化的 BUILTIN 占位项)
+- `PUT /app-api/v1/sales-channels/{channelId}/fulfillment-rules/{ruleCode}` — upsert 销售渠道的某条履约规则
+- `DELETE /app-api/v1/sales-channels/{channelId}/fulfillment-rules/{ruleCode}` — 软删销售渠道的某条履约规则
+- `GET /app-api/v1/sales-channels/{channelId}/fulfillment-rules/{ruleCode}/options` — 拉履约规则的下拉候选集（BUILTIN 标签规则取渠道历史标记 / PLUGIN 经通用字典能力转发插件）
+
+## 出库单核心执行、附件与导入 — [outbound-orders.md](outbound-orders.md)（32）
+
+- `GET /app-api/v1/outbound-dashboard/overview` — 出库概览（未结单快照 + 流水线 + 期间发货 / 准时率 / 时长 + 每日量 + 仓库对比）
+- `GET /app-api/v1/outbound-orders` — 分页查询出库单
+- `POST /app-api/v1/outbound-orders` — 创建出库单（OTHER 手工出库）
+- `GET /app-api/v1/outbound-orders/{id}` — 获取出库单详情（含行项与动作可用性清单）
+- `DELETE /app-api/v1/outbound-orders/{id}` — 删除已停止作业的出库单
+- `GET /app-api/v1/outbound-orders/{id}/attachments` — 出库单附件列表
+- `POST /app-api/v1/outbound-orders/{id}/attachments` — 上传出库单附件
+- `DELETE /app-api/v1/outbound-orders/{id}/attachments/{attachmentId}` — 删除出库单附件
+- `POST /app-api/v1/outbound-orders/{id}/attachments/push` — 重新推送附件
+- `POST /app-api/v1/outbound-orders/{id}/cancel` — 取消出库单
+- `POST /app-api/v1/outbound-orders/{id}/close-short` — 人工短装关闭出库单
+- `POST /app-api/v1/outbound-orders/{id}/confirm-external-code` — 补写仓库单号
+- `POST /app-api/v1/outbound-orders/{id}/confirm-resumed` — 人工核实仓库已解除当前暂停
+- `PUT /app-api/v1/outbound-orders/{id}/dispatch-info` — 修改出库单下发信息
+- `POST /app-api/v1/outbound-orders/{id}/hold` — 挂起出库单
+- `POST /app-api/v1/outbound-orders/{id}/plugin-sync` — 手动同步仓库状态
+- `POST /app-api/v1/outbound-orders/{id}/resume` — 恢复挂起的出库单
+- `POST /app-api/v1/outbound-orders/{id}/revise-lines` — 编辑出库单行项（改量 / 删行 / 加行）
+- `GET /app-api/v1/outbound-orders/{id}/shipments` — 查询出库单下的发运信息（含明细行）
+- `POST /app-api/v1/outbound-orders/{id}/shipments` — 人工补录发货凭证
+- `PUT /app-api/v1/outbound-orders/{id}/shipments/{shipmentId}` — 人工修正发货批次
+- `GET /app-api/v1/outbound-orders/{id}/shipments/{shipmentId}/manual-draft` — 人工修正发货批次的表单默认值
+- `POST /app-api/v1/outbound-orders/{id}/shipments/{shipmentId}/pallets` — 人工补录托盘
+- `GET /app-api/v1/outbound-orders/{id}/shipments/manual-draft` — 人工补录发货的表单默认值
+- `GET /app-api/v1/outbound-orders/{id}/status-events` — 查询出库单状态事件流转记录
+- `POST /app-api/v1/outbound-orders/excel-import/preview` — 试算
+- `GET /app-api/v1/outbound-orders/excel-import/template` — 下载导入模板
+- `GET /app-api/v1/outbound-orders/in-flight-counts` — 按仓库统计未完结的出库单数
+- `POST /app-api/v1/outbound-orders/lookup-by-external-codes` — 按外部单号批量反查出库单
+- `GET /app-api/v1/outbound-orders/pending-count` — 本商户待处理出库单数（菜单徽标）
+- `GET /app-api/v1/outbound-orders/tab-counts` — 列表页签计数（一次返回各状态分布）
+- `GET /app-api/v1/outbound-orders/types` — 本商户可选的出库类型
+
+## 出库合单规则与仓库回写信封 — [outbound-merge-writeback.md](outbound-merge-writeback.md)（24）
+
+- `GET /app-api/outbound-writeback-envelopes` — 回写信封分页列表
+- `GET /app-api/outbound-writeback-envelopes/{id}` — 回写信封详情（含原始报文）
+- `POST /app-api/outbound-writeback-envelopes/{id}/correct-and-reprocess` — 保存行级修正并立即重试（发货轴 REJECTED / PROCESS_FAILED 信封）
+- `GET /app-api/outbound-writeback-envelopes/{id}/correction-context` — 行级修正上下文（发货轴 REJECTED / PROCESS_FAILED 信封）
+- `POST /app-api/outbound-writeback-envelopes/{id}/force-close-short` — 强制短装收口（仅状态事件轴 CLOSED_SHORT 的 REJECTED 信封：跳过行覆盖校验收口）
+- `POST /app-api/outbound-writeback-envelopes/{id}/reprocess` — 重新处理（REJECTED / PROCESS_FAILED 信封，复用消化路径返回真实终态）
+- `POST /app-api/outbound-writeback-envelopes/{id}/resolve-location` — 补写仓库码并重放（仓库码缺失 / 解析不到 OMS 仓库被拒的信封）
+- `GET /app-api/outbound-writeback-envelopes/by-dn` — 按出库单外部单号（DN）反查回写信封时间线（出库单详情页回写记录区）
+- `POST /app-api/outbound-writeback-envelopes/reprocess-batch` — 批量重新处理回写信封（逐条独立，返回逐条真实终态）
+- `GET /app-api/outbound-writeback-envelopes/summary` — 日志中心汇总：时间窗内的回写量、结局构成与最近记录
+- `GET /app-api/v1/outbound-merge-logs` — 分页查询合并尝试日志
+- `GET /app-api/v1/outbound-merge-logs/{id}` — 读取合并尝试详情及当时的规则和原单快照
+- `GET /app-api/v1/outbound-merge-logs/rule-options` — 日志中的历史规则选项，包含已删除规则
+- `GET /app-api/v1/outbound-merge-rules` — 按仓库列出全部合并规则（含停用），优先级升序
+- `POST /app-api/v1/outbound-merge-rules` — 新建合并规则（仓库多选各存独立副本，返回各副本 id）
+- `PUT /app-api/v1/outbound-merge-rules/{id}` — 更新合并规则
+- `DELETE /app-api/v1/outbound-merge-rules/{id}` — 删除合并规则（软删）
+- `PATCH /app-api/v1/outbound-merge-rules/{id}/enabled` — 启用 / 停用合并规则
+- `GET /app-api/v1/outbound-merge-rules/recent-merges` — 规则中心最近合并列表：最新的合并主单概要（limit 上限 20，缺省 5）
+- `PUT /app-api/v1/outbound-merge-rules/reorder` — 同仓内重排优先级（传入该仓完整有序 id 列表）
+- `POST /app-api/v1/outbound-merge-rules/simulate` — 规则试算：用编辑器里的草稿配置，对该仓最近一段时间的出库单跑一遍分组预览（只读，不落库）
+- `GET /app-api/v1/outbound-merge-rules/summary` — 规则中心汇总：跨全部仓库的规则启用情况 + 时间窗内合并产出（days 仅接受 7/30，缺省 7；tz 为账号时区，按它切自然日，缺省 UTC）
+- `POST /app-api/v1/outbound-orders/{id}/release-hold` — 手动放行等待池中的出库单（立即离池单发）
+- `POST /app-api/v1/outbound-orders/merge` — 手动合并出库单（校验不通过返回逐单原因，全通过建主单并下发）
+
+## 入库单、同步信封与 Excel 导入 — [inbound-orders.md](inbound-orders.md)（26）
+
+- `GET /app-api/v1/inbound-dashboard/overview` — 入库概览（在途 / 收货中快照 + 期间收货 + 仓库分布）
+- `GET /app-api/v1/inbound-orders` — 分页查询入库单
+- `POST /app-api/v1/inbound-orders` — 手工创建入库单并下发仓库系统
+- `GET /app-api/v1/inbound-orders/{id}` — 入库单详情（含行项）
+- `PUT /app-api/v1/inbound-orders/{id}` — 修改手工入库单
+- `DELETE /app-api/v1/inbound-orders/{id}` — 运维移除已停止作业的入库单
+- `POST /app-api/v1/inbound-orders/{id}/cancel` — 取消手工入库单
+- `POST /app-api/v1/inbound-orders/{id}/confirm-external-code` — 补写仓库单号
+- `POST /app-api/v1/inbound-orders/{id}/plugin-sync` — 手动同步仓库收货单
+- `GET /app-api/v1/inbound-orders/{id}/receipt-events` — 收货流水（事实层，按发生时刻倒序）
+- `POST /app-api/v1/inbound-orders/{id}/retry-dispatch` — 重试下发
+- `GET /app-api/v1/inbound-orders/{id}/timeline` — 入库单时间线（按发生时刻正序）
+- `POST /app-api/v1/inbound-orders/excel-import/preview` — 试算
+- `GET /app-api/v1/inbound-orders/excel-import/template` — 下载导入模板
+- `GET /app-api/v1/inbound-orders/in-flight-counts` — 按仓库统计未完结的入库单数
+- `GET /app-api/v1/inbound-orders/in-transit/orders` — 在途明细（按单展开）
+- `GET /app-api/v1/inbound-orders/pending-count` — 本商户待处理入库单数（菜单徽标）
+- `GET /app-api/v1/inbound-orders/receipt-categories` — 本商户可选的收货分类
+- `GET /app-api/v1/inbound-orders/tab-counts` — 列表页签计数（一次返回各状态分布）
+- `GET /app-api/v1/inbound-receipt-envelopes` — 同步记录分页列表
+- `GET /app-api/v1/inbound-receipt-envelopes/{id}` — 同步记录详情（含原始报文）
+- `POST /app-api/v1/inbound-receipt-envelopes/{id}/reprocess` — 重新处理（仅已拒绝 / 处理失败的记录）
+- `POST /app-api/v1/inbound-receipt-envelopes/{id}/resolve-location` — 补写仓库编码后重放（仅因仓库未解析被拒的记录）
+- `GET /app-api/v1/inbound-receipt-envelopes/by-external-code` — 按仓库系统入库单号反查同步记录（入库单详情页同步记录区）
+- `GET /app-api/v1/inbound-receipt-envelopes/summary` — 日志中心汇总：时间窗内的回执量、结局构成与最近记录
+- `GET /app-api/v1/inbound-receipt-envelopes/tab-counts` — 入库同步记录列表页签计数
+
+## 库存、口径规则、低库存阈值与库存成本 — [inventory.md](inventory.md)（40）
+
+- `GET /app-api/v1/inventory-costs` — 查询各仓 SKU 库存成本余额列表
+- `POST /app-api/v1/inventory-costs/activate` — 确认期初并启用库存成本核算
+- `POST /app-api/v1/inventory-costs/adjustments` — 手工调整库存成本数量（正数入库需附单价，负数出库按移动均价）
+- `GET /app-api/v1/inventory-costs/ledger` — 分页查询库存成本收发分录台账
+- `GET /app-api/v1/inventory-costs/opening-preview` — 预览库存成本启用前的期初结存
+- `POST /app-api/v1/inventory-costs/resolve` — 为未定价来源补录成本单价
+- `GET /app-api/v1/inventory-costs/state` — 查询商户库存成本启用状态
+- `POST /app-api/v1/inventory-costs/sync/{sourceType}/{groupKey}` — 重试指定来源的成本同步
+- `GET /app-api/v1/inventory-costs/syncs` — 查询库存成本同步记录列表
+- `GET /app-api/v1/inventory-costs/unpriced-sources` — 查询指定仓 SKU 的未定价成本来源
+- `GET /app-api/v1/inventory-dashboard/cover` — 可撑天数分布与断货风险清单
+- `GET /app-api/v1/inventory-dashboard/health` — 库龄 / 效期 / 在途到货 / 滞销
+- `GET /app-api/v1/inventory-dashboard/overview` — 库存概况（件数合计 / SKU 计数 / 按仓分布与最近全量同步）
+- `GET /app-api/v1/inventory-dashboard/transfer-suggestions` — 多仓调拨建议：同一 SKU 某仓积压、另一仓快断时建议调拨量
+- `GET /app-api/v1/inventory-dashboard/trend` — 在仓 / 可用趋势、指标带环比、周转天数与动销 SKU 平均断货天数（日期按洛杉矶时区）
+- `GET /app-api/v1/inventory/availability-rule` — 读取当前商户的可用库存口径（未配置时返回默认公式）
+- `PUT /app-api/v1/inventory/availability-rule` — 保存当前商户的可用库存口径（全量覆盖；默认公式 = 全部减项在场）
+- `GET /app-api/v1/inventory/items` — Item 维度库存分页（跨仓库 SUM 聚合，可按选中仓库过滤）
+- `GET /app-api/v1/inventory/items/{locationItemId}` — Item 维度库存详情（含各仓库分布）
+- `GET /app-api/v1/inventory/items/{locationItemId}/allocations` — SKU 维度平台预占明细（outbound_order_claim）分页，逐出库单列出订购 / 已发 / 已拣 / 贡献量，按贡献量 DESC
+- `GET /app-api/v1/inventory/items/{locationItemId}/ledger-entries` — SKU 维度账本流水（inventory_ledger_entry）分页，按 posted_at DESC（跨插件）
+- `GET /app-api/v1/inventory/items/{locationItemId}/lines` — SKU 维度明细流水（plugin_inventory）分页，按 sync_run_id DESC（跨插件）
+- `GET /app-api/v1/inventory/low-stock-threshold` — 读取当前商户的预警阈值默认档（无配置返回三条线全空）
+- `PUT /app-api/v1/inventory/low-stock-threshold` — 保存当前商户的预警阈值默认档（三条线全量覆盖，缺省即不监控）
+- `GET /app-api/v1/inventory/low-stock-threshold/item` — 读取某货品的预警阈值覆写（全局线 + 各仓仓级线）
+- `PUT /app-api/v1/inventory/low-stock-threshold/item` — 保存某货品的一条预警阈值覆写（全局线或某仓的仓级线）
+- `DELETE /app-api/v1/inventory/low-stock-threshold/item` — 撤销某货品的一条预警阈值覆写（回到继承商户默认；幂等）
+- `GET /app-api/v1/inventory/sellable-rule` — 读取当前商户的可售库存口径（merchant 默认行 + 全部渠道覆写行）
+- `PUT /app-api/v1/inventory/sellable-rule` — 保存当前商户的可售库存口径（merchant 默认行或渠道覆写行，全量覆盖）
+- `DELETE /app-api/v1/inventory/sellable-rule/channel-override` — 撤销某渠道的可售口径覆写（回到继承 merchant 默认；幂等）
+- `GET /app-api/v1/location-item-candidates` — 搜索选品候选
+- `POST /app-api/v1/location-item-candidates/lookup` — 按编码精确查找选品候选
+- `POST /app-api/v1/location-item-candidates/stock` — 按仓库货号批量取本仓库存
+- `GET /app-api/v1/location-item-candidates/variants` — 按 id 取 OMS 商品展示信息
+- `GET /app-api/v1/location-item-inventories` — 分页查询库存（按 location / externalItemId 过滤）
+- `POST /app-api/v1/location-item-inventories/availability` — 按仓库 + 商品变体批量查可用量（建出库单前库存充足性软校验）
+- `GET /app-api/v1/location-item-inventories/by-location/{locationId}` — 按 location 查所有 SKU 库存（仓库详情用，支持 keyword 搜索）
+- `GET /app-api/v1/location-items` — 按关键字搜索 location item（picker 用）
+- `GET /app-api/v1/location-items/by-external-code` — 按 externalItemCode 查 location item（含 UOM）
+- `POST /app-api/v1/location-items/lookup-by-external-ids` — 按 externalItemId 批量查 location item（补商品名用）
+
+## 采购订单、到货批次、验收与供货关系 — [purchase.md](purchase.md)（43）
+
+- `GET /app-api/v1/product-suppliers` — 分页查询商品供货关系列表
+- `POST /app-api/v1/product-suppliers` — 新建商品供货关系及阶梯报价
+- `GET /app-api/v1/product-suppliers/{id}` — 获取商品供货关系详情
+- `PUT /app-api/v1/product-suppliers/{id}` — 更新商品供货关系及阶梯报价
+- `GET /app-api/v1/purchase-arrival-batches` — 分页查询采购到货批次列表
+- `POST /app-api/v1/purchase-arrival-batches` — 创建采购到货批次
+- `GET /app-api/v1/purchase-arrival-batches/{id}` — 获取采购到货批次详情
+- `PUT /app-api/v1/purchase-arrival-batches/{id}` — 编辑采购到货批次
+- `POST /app-api/v1/purchase-arrival-batches/{id}/cancel` — 取消采购到货批次
+- `POST /app-api/v1/purchase-arrival-batches/{id}/confirm` — 确认采购到货批次（生成入库单）
+- `GET /app-api/v1/purchase-arrival-batches/{id}/timeline` — 查询采购到货批次时间线
+- `GET /app-api/v1/purchase-arrival-batches/by-purchase-order/{orderId}` — 按采购单 ID 查询到货批次列表
+- `GET /app-api/v1/purchase-fee-types` — 查询采购费用类型字典列表
+- `PUT /app-api/v1/purchase-fee-types/{code}` — 保存或更新采购费用类型
+- `GET /app-api/v1/purchase-orders` — 分页查询采购单
+- `POST /app-api/v1/purchase-orders` — 创建采购单
+- `GET /app-api/v1/purchase-orders/{id}` — 获取采购单详情
+- `PUT /app-api/v1/purchase-orders/{id}` — 编辑草稿或提交采购修改
+- `DELETE /app-api/v1/purchase-orders/{id}` — 运营删除采购单
+- `POST /app-api/v1/purchase-orders/{id}/approve` — 批准采购单或待审修改
+- `POST /app-api/v1/purchase-orders/{id}/cancel` — 取消采购单
+- `POST /app-api/v1/purchase-orders/{id}/close-remaining` — 短收关闭采购单剩余未收数量
+- `POST /app-api/v1/purchase-orders/{id}/financial-close` — 财务关闭采购单
+- `POST /app-api/v1/purchase-orders/{id}/mark-confirmed` — 标记采购单已由供应商确认
+- `POST /app-api/v1/purchase-orders/{id}/mark-sent` — 标记采购单已发送给供应商
+- `POST /app-api/v1/purchase-orders/{id}/order` — 草稿采购单下单
+- `POST /app-api/v1/purchase-orders/{id}/place` — 草稿采购单下单
+- `POST /app-api/v1/purchase-orders/{id}/reject` — 驳回采购单或待审修改
+- `POST /app-api/v1/purchase-orders/{id}/reopen` — 重新打开已完成或已财务关闭的采购单
+- `POST /app-api/v1/purchase-orders/{id}/submit` — 草稿采购单下单
+- `GET /app-api/v1/purchase-orders/{id}/timeline` — 查询采购单时间线
+- `POST /app-api/v1/purchase-orders/{id}/withdraw` — 撤回待审批采购单或待审修改
+- `GET /app-api/v1/purchase-orders/{orderId}/receipts` — 查看采购实收及验收
+- `POST /app-api/v1/purchase-orders/{orderId}/receipts/{inboundLineId}/acceptance` — 明确接受或撤销接受破损数量
+- `GET /app-api/v1/purchase-orders/{orderId}/receipts/allocations` — 查看收货计价分配
+- `POST /app-api/v1/purchase-orders/{orderId}/receipts/reconcile` — 反查仓库事实重算采购验收与计价分配
+- `GET /app-api/v1/purchase-orders/item-candidates` — 搜索选品候选
+- `POST /app-api/v1/purchase-orders/item-candidates/lookup` — 按编码精确查找选品候选
+- `POST /app-api/v1/purchase-orders/item-candidates/quotes` — 批量取价
+- `GET /app-api/v1/purchase-orders/resolve-price` — 按供应商/SKU/数量试算采购单价
+- `GET /app-api/v1/purchase-orders/settings` — 获取采购管理商户配置
+- `PUT /app-api/v1/purchase-orders/settings` — 更新采购管理商户配置
+- `GET /app-api/v1/purchase-orders/tab-counts` — 采购单列表页签计数
+
+## 仓间调拨单 — [transfer.md](transfer.md)（20）
+
+- `GET /app-api/v1/transfer-orders` — 分页查询调拨单
+- `POST /app-api/v1/transfer-orders` — 创建调拨单草稿
+- `GET /app-api/v1/transfer-orders/{id}` — 调拨单详情（含行）
+- `PUT /app-api/v1/transfer-orders/{id}` — 编辑调拨单草稿
+- `DELETE /app-api/v1/transfer-orders/{id}` — 删除调拨单草稿
+- `POST /app-api/v1/transfer-orders/{id}/approve` — 审批通过并确认
+- `POST /app-api/v1/transfer-orders/{id}/cancel` — 取消调拨
+- `POST /app-api/v1/transfer-orders/{id}/close-short` — 短收关闭
+- `POST /app-api/v1/transfer-orders/{id}/confirm` — 确认调拨
+- `GET /app-api/v1/transfer-orders/{id}/legs` — 调拨单两腿执行
+- `POST /app-api/v1/transfer-orders/{id}/reject` — 审批驳回
+- `POST /app-api/v1/transfer-orders/{id}/retry-dispatch` — 重试下发出库腿
+- `POST /app-api/v1/transfer-orders/{id}/retry-inbound-dispatch` — 重试下发入库腿
+- `POST /app-api/v1/transfer-orders/{id}/submit` — 提交审批
+- `GET /app-api/v1/transfer-orders/{id}/timeline` — 调拨单时间线
+- `GET /app-api/v1/transfer-orders/item-candidates` — 搜索选品候选
+- `POST /app-api/v1/transfer-orders/item-candidates/lookup` — 按编码精确查找选品候选
+- `GET /app-api/v1/transfer-orders/settings` — 查询调拨配置
+- `PUT /app-api/v1/transfer-orders/settings` — 更新调拨配置
+- `GET /app-api/v1/transfer-orders/tab-counts` — 列表页签计数（一次返回各状态分布）
+
+## 独立运单、面单、物流追踪与报关单 — [shipping-customs.md](shipping-customs.md)（37）
+
+- `GET /app-api/v1/customs-declarations` — 分页查询报关单
+- `GET /app-api/v1/customs-declarations/{id}` — 报关单详情
+- `GET /app-api/v1/customs-declarations/by-import-shipment/{importShipmentId}` — 挂着某票进口运单的报关单
+- `GET /app-api/v1/import-shipments` — 分页查询进口运单
+- `GET /app-api/v1/import-shipments/{id}` — 进口运单详情
+- `GET /app-api/v1/shipping-dashboard/overview` — 运输概览（期间发运 / 签收 / 运输时长 + 承运商对比 + 每日发运量 + 未处理异常）
+- `GET /app-api/v1/shipping-orders` — 分页查询运单
+- `POST /app-api/v1/shipping-orders` — 手动创建运单
+- `GET /app-api/v1/shipping-orders/{id}` — 获取运单详情
+- `PUT /app-api/v1/shipping-orders/{id}` — 编辑运单
+- `POST /app-api/v1/shipping-orders/{id}/cancel` — 取消运单
+- `POST /app-api/v1/shipping-orders/{id}/deliver` — 标记运单已送达
+- `POST /app-api/v1/shipping-orders/{id}/label` — 按报价购买面单；失败后用同一报价再调即重试
+- `POST /app-api/v1/shipping-orders/{id}/label/purchase-verified` — 核实那次没定论的购买
+- `POST /app-api/v1/shipping-orders/{id}/label/push` — 重新把面单推给仓库（推送失败后用），在后台执行
+- `POST /app-api/v1/shipping-orders/{id}/label/upload` — 手动上传在别处买好的面单（PDF），每个包裹一张
+- `POST /app-api/v1/shipping-orders/{id}/label/void` — 作废面单
+- `POST /app-api/v1/shipping-orders/{id}/label/void-locally` — 本地标记面单已作废（连接已作废不了时用，不通知承运商）
+- `POST /app-api/v1/shipping-orders/{id}/mark-exception` — 标记运单异常
+- `POST /app-api/v1/shipping-orders/{id}/quotes` — 向物流连接询价，开新的一轮
+- `GET /app-api/v1/shipping-orders/{id}/quotes/latest` — 取最新一轮报价
+- `POST /app-api/v1/shipping-orders/{id}/ship` — 标记运单已发运
+- `POST /app-api/v1/shipping-orders/{id}/start-transit` — 标记运单进入在途
+- `POST /app-api/v1/shipping-orders/{id}/tracking/refresh` — 请插件立即查一次这张单的轨迹；插件还不支持时由 OMS 同步拉一次
+- `POST /app-api/v1/shipping-orders/{id}/tracking/resume` — 请插件重新开始跟踪这张已停止跟踪的单
+- `GET /app-api/v1/shipping-orders/by-outbound` — 按出库单号取运单（逗号分隔多个），供出库单详情的运单区块
+- `GET /app-api/v1/shipping-orders/by-sales-order` — 按销售订单取运单，供销售订单详情的运单区块
+- `GET /app-api/v1/shipping-orders/channel-label/services` — 按销售渠道取获取面单可选的承运商与服务
+- `POST /app-api/v1/shipping-orders/from-outbound/{outboundOrderId}` — 从出库单建运单；这张出库单已挂着没取消的运单时直接返回它
+- `GET /app-api/v1/shipping-orders/label-todos` — 销售订单的出库单（含已取消的）名下挂着面单待办的运单，供销售订单问题提醒
+- `POST /app-api/v1/shipping-orders/outbound/{outboundOrderId}/channel-label` — 在销售渠道为出库单获取面单
+- `GET /app-api/v1/shipping-orders/outbound/{outboundOrderId}/channel-label/prefill` — 获取面单弹窗的预填
+- `POST /app-api/v1/shipping-orders/outbound/{outboundOrderId}/channel-label/retry` — 重试等面单的出库单
+- `GET /app-api/v1/shipping-orders/outbound/{outboundOrderId}/channel-label/services` — 获取面单可选的承运商与服务
+- `POST /app-api/v1/shipping-orders/outbound/{outboundOrderId}/channel-label/void` — 作废出库单上的渠道面单
+- `POST /app-api/v1/shipping-orders/outbound/{outboundOrderId}/logistics-label/manual-quote` — 询价购买前备好运单
+- `GET /app-api/v1/shipping-orders/tab-counts` — 列表页签计数（一次返回各状态分布）
+
+## 承运商、发货账户与配送服务映射 — [carrier.md](carrier.md)（30）
+
+- `GET /app-api/v1/carriers` — 分页查询承运商（内置 + 当前租户自定义）
+- `POST /app-api/v1/carriers` — 创建自定义承运商
+- `GET /app-api/v1/carriers/{id}` — 获取承运商详情
+- `PUT /app-api/v1/carriers/{id}` — 更新自定义承运商（内置承运商不可编辑）
+- `DELETE /app-api/v1/carriers/{id}` — 删除自定义承运商（内置承运商不可删除）
+- `POST /app-api/v1/carriers/{id}/merge` — 把自动创建的承运商归到已有承运商（记该来源的确认并停用它，历史单据不改）
+- `GET /app-api/v1/carriers/active` — 列出启用承运商（内置 + 当前租户自定义），供下拉选择
+- `POST /app-api/v1/delivery-service-mappings/channel-values` — 渠道列格新增一条原文标签
+- `DELETE /app-api/v1/delivery-service-mappings/channel-values/{id}` — 删除渠道列格的一条原文标签
+- `GET /app-api/v1/delivery-service-mappings/external-delivery-services` — 拉外部配送服务档位候选（渠道/仓库插件清单，fail-soft）
+- `PUT /app-api/v1/delivery-service-mappings/fallback` — 保存某列兜底策略
+- `PUT /app-api/v1/delivery-service-mappings/location-values` — 仓库列格 upsert（一格一值，已有则覆盖）
+- `DELETE /app-api/v1/delivery-service-mappings/location-values/{id}` — 清空仓库列格
+- `GET /app-api/v1/delivery-service-mappings/matrix` — 读矩阵整表（行 + 全部单元格 + 按列兜底）
+- `GET /app-api/v1/delivery-service-mappings/targets` — 矩阵列头（全部可用渠道 + 绑插件仓库 + 可见承运商）
+- `GET /app-api/v1/delivery-services` — 列出可选的启用档位（下拉用）
+- `POST /app-api/v1/delivery-services` — 创建自定义档位
+- `PUT /app-api/v1/delivery-services/{id}` — 更新自定义档位（内置档位只读）
+- `DELETE /app-api/v1/delivery-services/{id}` — 删除自定义档位（被映射或兜底引用时拒删）
+- `GET /app-api/v1/logistics-candidates/warehouses` — 拉渠道仓库候选（物流映射级联共用）
+- `GET /app-api/v1/shipping-accounts` — 列出全部发货账户
+- `PUT /app-api/v1/shipping-accounts/{id}/alias` — 设置或清除发货账户别名
+- `PUT /app-api/v1/shipping-accounts/{id}/enabled` — 启用或停用发货账户
+- `GET /app-api/v1/shipping-accounts/{id}/services` — 列出某发货账户下的运输服务
+- `PUT /app-api/v1/shipping-accounts/{id}/services/{serviceId}/enabled` — 启用或停用某账户下的一项运输服务
+- `GET /app-api/v1/shipping-catalog/{installationCode}/services` — 列出这条连接下的全部运输服务及各自归到的运输档位
+- `POST /app-api/v1/shipping-catalog/{installationCode}/sync` — 手动同步某条物流连接的发货账户与运输服务
+- `GET /app-api/v1/shipping-catalog/{installationCode}/sync-status` — 查这条连接当下的同步状态与最近一轮结果
+- `GET /app-api/v1/shipping-catalog/connections` — 列出能拉目录的物流连接
+- `PUT /app-api/v1/shipping-services/{id}/delivery-service` — 设置该运输服务归到哪个运输档位
+
+## 装运与收货通知单（856 ASN / 945 / 944） — [notice.md](notice.md)（36）
+
+- `GET /app-api/v1/notices` — 通知单分页列表
+- `GET /app-api/v1/notices/{id}` — 通知单详情（当前版本的业务内容与推送记录）
+- `POST /app-api/v1/notices/{id}/cancel` — 等待中或挂起的预先发货通知改为不发送
+- `POST /app-api/v1/notices/{id}/ignore-attention` — 忽略通知单当前的待处理
+- `GET /app-api/v1/notices/{id}/pushes/{pushId}/downstream-evidence` — 推送记录的下游送达证据全文（详情只带前段预览）
+- `POST /app-api/v1/notices/{id}/re-evaluate` — 按当前数据重新判定未发出的预先发货通知所在的车（不发送的单按结果恢复；返回这张单是否还在）
+- `POST /app-api/v1/notices/{id}/release` — 放行等待中或挂起的预先发货通知（按已就绪的出库单发出）
+- `POST /app-api/v1/notices/{id}/resend` — 重发通知单（推送中则立即重试，否则按当前版本再推一次）
+- `GET /app-api/v1/notices/by-inbound-order` — 入库单的通知单（入库单详情页）
+- `GET /app-api/v1/notices/by-outbound-order` — 出库单的通知单（出库单详情页；合并发货的主单列出各原单的）
+- `POST /app-api/v1/notices/ignore-attention-batch` — 批量忽略通知单当前的待处理（逐条独立，允许部分成功）
+- `POST /app-api/v1/notices/inbound-orders/{inboundOrderId}/receipt-confirmation` — 给收货结束、还没有收货确认的入库单按当前设置补出一张
+- `POST /app-api/v1/notices/outbound-orders/{outboundOrderId}/re-evaluate` — 按出库单重新判定装运通知（预先发货通知按汇总方式判定，发货确认补齐；没约定的那一样为空）
+- `GET /app-api/v1/notices/pending-count` — 本商户待处理且未忽略的通知单数（菜单数量）
+- `GET /app-api/v1/notices/receipt-confirmation-setting` — 当前商户的收货确认设置（没设置过时为关）
+- `PUT /app-api/v1/notices/receipt-confirmation-setting` — 保存当前商户的收货确认设置（只管以后新出的单）
+- `POST /app-api/v1/notices/resend-batch` — 批量重发通知单（逐条独立，允许部分成功）
+- `GET /app-api/v1/notices/shipment-confirmation-setting` — 当前商户的发货确认默认设置（没设置过时为关；零售商时机留空、出库单没挂零售商时按这份）
+- `PUT /app-api/v1/notices/shipment-confirmation-setting` — 保存当前商户的发货确认默认设置（只管以后新出的单；单独设置了的零售商不受影响）
+- `GET /app-api/v1/notices/tab-counts` — 通知单列表页签计数
+- `GET /app-api/v1/shipment-notifications` — 通知单分页列表
+- `GET /app-api/v1/shipment-notifications/{id}` — 通知单详情（当前版本的业务内容与推送记录）
+- `POST /app-api/v1/shipment-notifications/{id}/cancel` — 等待中或挂起的预先发货通知改为不发送
+- `POST /app-api/v1/shipment-notifications/{id}/ignore-attention` — 忽略通知单当前的待处理
+- `GET /app-api/v1/shipment-notifications/{id}/pushes/{pushId}/downstream-evidence` — 推送记录的下游送达证据全文（详情只带前段预览）
+- `POST /app-api/v1/shipment-notifications/{id}/re-evaluate` — 按当前数据重新判定未发出的预先发货通知所在的车（不发送的单按结果恢复；返回这张单是否还在）
+- `POST /app-api/v1/shipment-notifications/{id}/release` — 放行等待中或挂起的预先发货通知（按已就绪的出库单发出）
+- `POST /app-api/v1/shipment-notifications/{id}/resend` — 重发通知单（推送中则立即重试，否则按当前版本再推一次）
+- `GET /app-api/v1/shipment-notifications/by-outbound-order` — 出库单的通知单（出库单详情页；合并发货的主单列出各原单的）
+- `POST /app-api/v1/shipment-notifications/ignore-attention-batch` — 批量忽略通知单当前的待处理（逐条独立，允许部分成功）
+- `POST /app-api/v1/shipment-notifications/outbound-orders/{outboundOrderId}/re-evaluate` — 按出库单重新判定装运通知（预先发货通知按汇总方式判定，发货确认补齐；没约定的那一样为空）
+- `GET /app-api/v1/shipment-notifications/pending-count` — 本商户待处理且未忽略的通知单数（菜单数量）
+- `POST /app-api/v1/shipment-notifications/resend-batch` — 批量重发通知单（逐条独立，允许部分成功）
+- `GET /app-api/v1/shipment-notifications/shipment-confirmation-setting` — 当前商户的发货确认默认设置（没设置过时为关；零售商时机留空、出库单没挂零售商时按这份）
+- `PUT /app-api/v1/shipment-notifications/shipment-confirmation-setting` — 保存当前商户的发货确认默认设置（只管以后新出的单；单独设置了的零售商不受影响）
+- `GET /app-api/v1/shipment-notifications/tab-counts` — 通知单列表页签计数
+
+## 财务应收、单据模板与账期 — [finance-receivables.md](finance-receivables.md)（44）
+
+- `GET /app-api/v1/credit-notes` — 红冲单分页列表：按红冲单号、订单号、售后单号、客户名搜索（多个词可重复传或用逗号分隔，任一命中），按状态、客户、币种、售后单筛选
+- `GET /app-api/v1/credit-notes/{id}` — 红冲单详情：明细、核销、退款与操作记录
+- `POST /app-api/v1/credit-notes/{id}/applications` — 把红冲单的额度抵到发票上（可多张、可部分）
+- `GET /app-api/v1/credit-notes/{id}/pdf` — 红冲单 PDF：download=true 时作为附件下载，否则内联预览
+- `POST /app-api/v1/credit-notes/{id}/refunds` — 登记一笔退款（把额度退给客户）
+- `POST /app-api/v1/credit-notes/{id}/refunds/{refundId}/void` — 作废一笔退款，额度回到红冲单
+- `POST /app-api/v1/credit-notes/{id}/void` — 作废待核销的红冲单，售后单回到处理中
+- `POST /app-api/v1/credit-notes/applications/{applicationId}/revoke` — 撤销一笔红冲抵扣：额度回到红冲单，发票未收金额恢复，作废当时写的订单收款
+- `POST /app-api/v1/credit-notes/generate` — 在售后单上手动生成红冲单（自动生成没到或作废后重新生成），已有有效红冲单时返回它
+- `GET /app-api/v1/credit-notes/summary` — 列表顶部汇总：各状态张数，剩余额度按币种；带客户时就是该客户的可用红冲额度
+- `GET /app-api/v1/customer-payments` — 收款单分页列表：按单号、客户名、参考号搜索（多个词可重复传或用逗号分隔，任一命中），按状态、客户、币种、收款日期筛选
+- `POST /app-api/v1/customer-payments` — 录入一张收款单，可同时核销到发票
+- `GET /app-api/v1/customer-payments/{id}` — 收款单详情：核销记录与操作记录
+- `PATCH /app-api/v1/customer-payments/{id}` — 改备注与附件
+- `POST /app-api/v1/customer-payments/{id}/applications` — 把收款单的钱核销到发票（可多张、可部分）
+- `POST /app-api/v1/customer-payments/{id}/void` — 作废没有核销的收款单
+- `POST /app-api/v1/customer-payments/applications/{applicationId}/revoke` — 撤销一笔核销：钱回到收款单，发票未收金额恢复，作废当时写的订单收款
+- `GET /app-api/v1/customer-payments/open-invoices` — 可核销的发票：客户某币种的待收款、部分收款发票，关联订单的排最前
+- `GET /app-api/v1/customer-payments/summary` — 列表顶部汇总：各状态张数，未核销金额按币种；带客户时就是该客户的预收余额
+- `GET /app-api/v1/invoice-settings` — 当前商户的开票设置，没保存过返回全空
+- `PUT /app-api/v1/invoice-settings` — 整份保存开票设置
+- `GET /app-api/v1/invoice-templates` — 当前商户某种单据的全部模板，按创建先后
+- `POST /app-api/v1/invoice-templates` — 新建单据模板：从这种单据的内置默认开始或复制同类型的一套；这种单据还没有默认模板时新建的就是默认
+- `GET /app-api/v1/invoice-templates/{id}` — 单据模板详情
+- `PUT /app-api/v1/invoice-templates/{id}` — 整份保存单据模板：先用这种单据的示例数据试渲染，模板有错就拦下；版本号加 1 并记一版历史
+- `DELETE /app-api/v1/invoice-templates/{id}` — 删除单据模板；默认模板、已有单据（含作废的）用过的模板不能删
+- `PUT /app-api/v1/invoice-templates/{id}/default` — 设为这种单据的默认模板，同类型原来的默认模板取消默认
+- `GET /app-api/v1/invoice-templates/{id}/versions` — 模板的历史版本，新的在前
+- `GET /app-api/v1/invoice-templates/{id}/versions/{versionNo}` — 某个历史版本的内容；回退就是把它载进编辑器再保存
+- `GET /app-api/v1/invoice-templates/defaults` — 某种单据的内置默认：默认配置，以及代码模式从它改起的默认版式源码
+- `POST /app-api/v1/invoice-templates/preview` — 用还没保存的模板预览 PDF：这种单据的示例数据或其中一张；模板有错返回错误与出错位置
+- `GET /app-api/v1/invoices` — 发票分页列表：按发票号、订单号、客户采购单号、客户名搜索（多个词可重复传或用逗号分隔，任一命中），按状态、逾期、订单、客户（可多选）筛选
+- `POST /app-api/v1/invoices` — 开一张发票；订单没客户时要选客户
+- `GET /app-api/v1/invoices/{id}` — 发票详情：行、收款核销与动态
+- `POST /app-api/v1/invoices/{id}/email` — 把发票 PDF 发给客户
+- `GET /app-api/v1/invoices/{id}/email-draft` — 发邮件弹窗的默认收件人、抄送、主题与正文
+- `GET /app-api/v1/invoices/{id}/pdf` — 发票 PDF；download=true 时按附件下载，否则在浏览器里预览
+- `POST /app-api/v1/invoices/{id}/void` — 作废还没收款的发票
+- `GET /app-api/v1/invoices/by-order/{salesOrderId}` — 一张订单的全部发票
+- `GET /app-api/v1/invoices/draft` — 开票弹窗预填：还没开的数量、折扣、税、运费、地址、账期与到期日
+- `GET /app-api/v1/invoices/summary` — 列表顶部汇总：各状态张数、逾期张数（today 前到期未收清），未收与已收金额按币种分开；可按订单、客户（可多选）筛
+- `GET /app-api/v1/payment-terms` — 列出当前商户的账期
+- `POST /app-api/v1/payment-terms` — 新建账期，或带 id 和当前版本修改
+- `DELETE /app-api/v1/payment-terms/{id}` — 按当前版本删除账期；还被客户或供应商设为默认账期时拒绝
+
+## 财务应付（应付账单与供应商付款） — [finance-payables.md](finance-payables.md)（18）
+
+- `GET /app-api/v1/bills` — 应付账单分页列表：按账单号、供应商账单号、采购单号、供应商名搜索（多个词可重复传或用逗号分隔，任一命中），按状态、逾期、供应商、采购单、币种、账单日期筛选
+- `POST /app-api/v1/bills` — 从采购单开一张账单，可同时用关联本采购单的预付款核销
+- `GET /app-api/v1/bills/{id}` — 账单详情：明细、付款核销记录、操作记录
+- `PATCH /app-api/v1/bills/{id}` — 改到期日、供应商账单号、备注、附件
+- `GET /app-api/v1/bills/{id}/pdf` — 账单 PDF；download=true 时按附件下载，否则在浏览器里预览
+- `POST /app-api/v1/bills/{id}/void` — 作废没有付款的账单，数量还给采购单
+- `GET /app-api/v1/bills/by-purchase-order/{purchaseOrderId}` — 采购单的全部账单（含作废的），新开的在前
+- `GET /app-api/v1/bills/draft` — 新建账单弹窗预填：可开的行、默认数量与税额、运费、附加税、到期日、可用预付、草稿令牌；不能开时带原因
+- `GET /app-api/v1/bills/summary` — 列表顶部汇总：各状态张数、逾期张数（today 前到期未付清），有效账单已付、未付按币种；不按状态筛
+- `GET /app-api/v1/supplier-payments` — 付款单分页列表：按单号、供应商名、参考号、采购单号搜索（多个词可重复传或用逗号分隔，任一命中），按状态、供应商、关联采购单、币种、付款日期筛选
+- `POST /app-api/v1/supplier-payments` — 录入一张付款单，可同时核销到账单
+- `GET /app-api/v1/supplier-payments/{id}` — 付款单详情：核销记录与操作记录
+- `PATCH /app-api/v1/supplier-payments/{id}` — 改备注与附件
+- `POST /app-api/v1/supplier-payments/{id}/applications` — 把付款单的钱核销到账单（可多张、可部分）
+- `POST /app-api/v1/supplier-payments/{id}/void` — 作废没有核销的付款单
+- `POST /app-api/v1/supplier-payments/applications/{applicationId}/revoke` — 撤销一笔核销：钱回到付款单，账单未付金额恢复
+- `GET /app-api/v1/supplier-payments/open-bills` — 可核销的账单：供应商某币种的待付款、部分付款账单，关联采购单的排最前，其余按到期日
+- `GET /app-api/v1/supplier-payments/summary` — 列表顶部汇总：各状态张数，未核销金额按币种；带供应商时就是该供应商的预付余额
+
+## 客户与供应商主数据 — [partner-customers-suppliers.md](partner-customers-suppliers.md)（38）
+
+- `GET /app-api/v1/customers` — 分页查询 Customer
+- `POST /app-api/v1/customers` — 创建 Customer
+- `GET /app-api/v1/customers/{customerId}/addresses` — 查询客户地址
+- `POST /app-api/v1/customers/{customerId}/addresses` — 创建客户地址
+- `PUT /app-api/v1/customers/{customerId}/addresses/{id}` — 更新客户地址
+- `DELETE /app-api/v1/customers/{customerId}/addresses/{id}` — 删除客户地址
+- `PUT /app-api/v1/customers/{customerId}/addresses/{id}/default-billing` — 设置默认账单地址
+- `PUT /app-api/v1/customers/{customerId}/addresses/{id}/default-shipping` — 设置默认收货地址
+- `GET /app-api/v1/customers/{customerId}/contacts` — 查询客户联系人
+- `POST /app-api/v1/customers/{customerId}/contacts` — 创建客户联系人
+- `PUT /app-api/v1/customers/{customerId}/contacts/{id}` — 更新客户联系人
+- `DELETE /app-api/v1/customers/{customerId}/contacts/{id}` — 删除客户联系人
+- `PUT /app-api/v1/customers/{customerId}/contacts/{id}/primary` — 设置主联系人
+- `GET /app-api/v1/customers/{id}` — 获取 Customer 详情
+- `PUT /app-api/v1/customers/{id}` — 更新 Customer
+- `DELETE /app-api/v1/customers/{id}` — 删除 Customer
+- `PUT /app-api/v1/customers/{id}/payment-term` — 设置 Customer 默认账期，paymentTermId 为空即清空
+- `POST /app-api/v1/customers/imports/excel` — 通过 Excel 导入客户
+- `POST /app-api/v1/customers/imports/excel/preview` — Excel 导入试算（查重，不落库）
+- `GET /app-api/v1/customers/regions` — 查询客户国家字典
+- `GET /app-api/v1/customers/regions/cities` — 按国家和省州查询客户城市字典
+- `GET /app-api/v1/customers/regions/provinces` — 按国家查询客户省州字典
+- `GET /app-api/v1/supplier-mappings/external-suppliers` — 拉仓库侧供应商候选（仓库插件清单，fail-soft）
+- `PUT /app-api/v1/supplier-mappings/location-values` — 仓库列格 upsert（一格一值，已有则覆盖；同仓组织号唯一归属）
+- `DELETE /app-api/v1/supplier-mappings/location-values/{id}` — 清空仓库列格
+- `GET /app-api/v1/supplier-mappings/matrix` — 读矩阵一页（行按供应商分页，格只含本页这些行的）
+- `GET /app-api/v1/supplier-mappings/targets` — 矩阵列头（绑插件仓库）
+- `GET /app-api/v1/suppliers` — 分页查询 Supplier
+- `POST /app-api/v1/suppliers` — 创建 Supplier
+- `GET /app-api/v1/suppliers/{id}` — 获取 Supplier 详情
+- `PUT /app-api/v1/suppliers/{id}` — 更新 Supplier
+- `DELETE /app-api/v1/suppliers/{id}` — 删除 Supplier
+- `POST /app-api/v1/suppliers/{supplierId}/addresses` — 新增或更新供应商地址
+- `DELETE /app-api/v1/suppliers/{supplierId}/addresses/{id}` — 删除供应商地址
+- `POST /app-api/v1/suppliers/{supplierId}/contacts` — 新增或更新供应商联系人
+- `DELETE /app-api/v1/suppliers/{supplierId}/contacts/{id}` — 删除供应商联系人
+- `GET /app-api/v1/suppliers/{supplierId}/procurement-profile` — 获取供应商采购档案（账期/模板/联系人/地址）
+- `PUT /app-api/v1/suppliers/{supplierId}/procurement-profile` — 保存供应商采购档案设置
+
+## 零售商、货主与仓库地点 — [partner-retailers-locations.md](partner-retailers-locations.md)（49）
+
+- `GET /app-api/v1/builtin-retailers` — 启用中的内置零售商清单（含推荐配置），供零售商表单选择与推荐配置卡使用
+- `GET /app-api/v1/locations` — 分页查询 Location
+- `POST /app-api/v1/locations` — 创建 Location
+- `GET /app-api/v1/locations/{id}` — 获取 Location 详情
+- `PUT /app-api/v1/locations/{id}` — 更新 Location
+- `DELETE /app-api/v1/locations/{id}` — 删除 Location
+- `POST /app-api/v1/locations/{id}/plugin-sync/refresh` — 立即刷新：实时拉取插件侧该仓最新信息并整组覆盖落库
+- `PATCH /app-api/v1/locations/{id}/routing` — OMS 端更新 Location 寻仓/路由属性
+- `PATCH /app-api/v1/locations/{id}/switches` — OMS 端更新 Location 开关
+- `GET /app-api/v1/locations/fulfillment-eligible` — 列出当前商户能创建出库单的仓库
+- `GET /app-api/v1/owner-mappings/external-titles` — 拉仓库侧 title 候选（仓库插件清单，fail-soft）
+- `PUT /app-api/v1/owner-mappings/location-values` — 映射格 upsert（一格一值，已有则覆盖；同仓 title 唯一归属）
+- `DELETE /app-api/v1/owner-mappings/location-values/{id}` — 清空映射格
+- `GET /app-api/v1/owner-mappings/matrix` — 读某货主在各仓库的手工映射格
+- `GET /app-api/v1/owner-mappings/targets` — 可配映射的仓库（绑插件仓库）
+- `GET /app-api/v1/owners` — 货主分页列表
+- `POST /app-api/v1/owners` — 创建货主
+- `GET /app-api/v1/owners/{id}` — 货主详情
+- `PUT /app-api/v1/owners/{id}` — 更新货主
+- `DELETE /app-api/v1/owners/{id}` — 删除货主（被映射格引用时拒删，推荐用停用替代）
+- `GET /app-api/v1/owners/active` — 列出启用货主，供单据货主选择器等下拉选择
+- `GET /app-api/v1/retailer-mappings/external-retailers` — 拉仓库侧零售商候选（仓库插件清单，fail-soft）
+- `PUT /app-api/v1/retailer-mappings/location-values` — 仓库列格 upsert（一格一值，已有则覆盖）
+- `DELETE /app-api/v1/retailer-mappings/location-values/{id}` — 清空仓库列格
+- `GET /app-api/v1/retailer-mappings/matrix` — 读某零售商在各仓库的手工映射格
+- `GET /app-api/v1/retailer-mappings/targets` — 可配映射的仓库（绑插件仓库）
+- `GET /app-api/v1/retailer-owner-rules` — 查引用了某个货主的规则
+- `GET /app-api/v1/retailers` — 零售商分页列表
+- `POST /app-api/v1/retailers` — 创建零售商（全量：贸易伙伴配置一并落库）
+- `GET /app-api/v1/retailers/{id}` — 零售商详情
+- `PUT /app-api/v1/retailers/{id}` — 更新零售商（全量替换：请求未带的贸易伙伴配置列会被清空）
+- `DELETE /app-api/v1/retailers/{id}` — 删除零售商（被映射格、渠道绑定、收货地点或商品对照引用时拒删）
+- `PUT /app-api/v1/retailers/{id}/basic` — 更新零售商基础字段（只覆盖编码 / 名称 / 状态 / 备注，贸易伙伴配置保持原值）
+- `GET /app-api/v1/retailers/{retailerId}/owner-rules` — 货主规则列表
+- `POST /app-api/v1/retailers/{retailerId}/owner-rules` — 新建货主规则
+- `PUT /app-api/v1/retailers/{retailerId}/owner-rules/{ruleId}` — 修改货主规则
+- `DELETE /app-api/v1/retailers/{retailerId}/owner-rules/{ruleId}` — 删除货主规则
+- `GET /app-api/v1/retailers/{retailerId}/sku-mappings` — SKU 映射分页列表
+- `POST /app-api/v1/retailers/{retailerId}/sku-mappings` — 新建 SKU 映射
+- `PUT /app-api/v1/retailers/{retailerId}/sku-mappings/{id}` — 修改 SKU 映射
+- `DELETE /app-api/v1/retailers/{retailerId}/sku-mappings/{id}` — 删除 SKU 映射
+- `POST /app-api/v1/retailers/{retailerId}/sku-mappings/excel-import` — Excel 导入执行
+- `POST /app-api/v1/retailers/{retailerId}/sku-mappings/excel-import/preview` — Excel 导入预览
+- `GET /app-api/v1/retailers/{retailerId}/sku-mappings/excel-import/template` — 下载 Excel 导入模板
+- `GET /app-api/v1/retailers/active` — 列出启用零售商，供渠道默认绑定等下拉选择
+- `GET /app-api/v1/retailers/auto-create-setting` — 读取「订单导入自动建零售商」开关与新零售商的通知初始值
+- `PUT /app-api/v1/retailers/auto-create-setting` — 保存「订单导入自动建零售商」开关与新零售商的通知初始值（整行保存：字段为空表示设为空；须带回读到的 version，不一致报并发冲突）
+- `POST /app-api/v1/retailers/basic` — 创建零售商（只带基础字段，贸易伙伴配置走缺省，供就地快建用）
+- `PUT /app-api/v1/retailers/batch-settings` — 批量修改零售商约定项（只改列出的项，各家其余配置保持原值；取值不合法整批不改）
+
+## 自建应用、Webhook 与 MCP 日志 — [plugin-custom-apps.md](plugin-custom-apps.md)（54）
+
+- `GET /app-api/agent/mcp-logs` — 分页查当前商户的全部 MCP 调用日志
+- `GET /app-api/agent/mcp-logs/{id}` — 查当前商户某条 MCP 日志详情（含 payload）
+- `GET /app-api/agent/mcp-logs/summary` — 日志中心汇总：时间窗内的调用量、出错数与最近记录
+- `GET /app-api/custom-apps` — 列出当前商户的全部自建应用
+- `POST /app-api/custom-apps` — 创建自建应用（响应含一次性明文凭证）
+- `GET /app-api/custom-apps/{appCode}` — 查看自建应用详情
+- `PATCH /app-api/custom-apps/{appCode}` — 更新自建应用（名称/回调地址/权限/订阅，null 字段不动）
+- `DELETE /app-api/custom-apps/{appCode}` — 删除自建应用（吊销凭证，在途令牌立即失效，不可恢复）
+- `GET /app-api/custom-apps/{appCode}/api-keys` — 列出应用的全部 API 密钥（含已吊销，不含明文）
+- `POST /app-api/custom-apps/{appCode}/api-keys` — 生成 API 密钥（响应含一次性明文，之后无法再次获取）
+- `DELETE /app-api/custom-apps/{appCode}/api-keys/{keyId}` — 吊销 API 密钥（状态置为已吊销，行保留，不可恢复；重复吊销幂等）
+- `POST /app-api/custom-apps/{appCode}/disable` — 暂停自建应用（断令牌与 webhook，可恢复）
+- `POST /app-api/custom-apps/{appCode}/enable` — 启用（恢复）自建应用
+- `PUT /app-api/custom-apps/{appCode}/plugin-connections` — 按完整清单替换自建应用的插件连接授权，返回替换后的已授权连接
+- `POST /app-api/custom-apps/{appCode}/plugin-connections/{connectionCode}/request` — 以自建应用的授权试调插件连接背后的上游接口（与应用共用限额）
+- `POST /app-api/custom-apps/{appCode}/secret` — 轮换客户端密钥（响应含一次性新明文）
+- `GET /app-api/custom-apps/{appCode}/webhook-targets` — 查询自建应用的 Webhook 目标列表
+- `POST /app-api/custom-apps/{appCode}/webhook-targets` — 新增自建应用的 Webhook 目标
+- `PUT /app-api/custom-apps/{appCode}/webhook-targets/{targetId}` — 更新自建应用的 Webhook 目标
+- `DELETE /app-api/custom-apps/{appCode}/webhook-targets/{targetId}` — 删除自建应用的 Webhook 目标
+- `DELETE /app-api/custom-apps/{appCode}/webhook-url` — 清除 webhook 回调地址（此后事件不再产生推送）
+- `GET /app-api/custom-apps/catalog` — 创建/编辑界面的权限与事件勾选字典（平台权威中英描述）
+- `GET /app-api/custom-apps/plugin-connection-options` — 列出可授权给自建应用的插件连接（当前商户已安装、插件支持上游接口转发）
+- `GET /app-api/plugins/installations/{code}/mcp-logs` — 分页查本 installation 的 MCP 调用日志（当前商户）
+- `GET /app-api/plugins/installations/{code}/mcp-logs/{id}` — 查本 installation 的某条 MCP 日志详情（含 payload）
+- `GET /app-api/plugins/installations/{installationId}/webhook-deliveries` — 列出最近的 webhook 派发记录
+- `GET /app-api/plugins/installations/{installationId}/webhook-deliveries/{deliveryId}/logs` — 查看某派发记录的全部重试日志
+- `POST /app-api/plugins/installations/{installationId}/webhook-deliveries/{deliveryId}/replay` — 把死信记录推回 PENDING 让 poller 重投
+- `GET /app-api/plugins/installations/{installationId}/webhook-deliveries/dead` — 列出死信派发记录（status=DEAD）
+- `GET /app-api/plugins/installations/{installationId}/webhook-deliveries/summary` — 投递健康度摘要（过去 24h）
+- `GET /app-api/tenant-custom-apps` — 列出当前租户的全部租户级自建应用
+- `POST /app-api/tenant-custom-apps` — 创建租户级自建应用（响应含一次性明文凭证）
+- `GET /app-api/tenant-custom-apps/{appCode}` — 查看租户级自建应用详情（含各商户授权情况）
+- `PATCH /app-api/tenant-custom-apps/{appCode}` — 更新租户级自建应用（名称/回调地址/权限/订阅，null 字段不动）
+- `DELETE /app-api/tenant-custom-apps/{appCode}` — 删除租户级自建应用（吊销凭证，卸载各商户安装实例，不可恢复）
+- `GET /app-api/tenant-custom-apps/{appCode}/api-keys` — 列出应用的全部 API 密钥（含已吊销，不含明文）
+- `POST /app-api/tenant-custom-apps/{appCode}/api-keys` — 生成 API 密钥（响应含一次性明文，之后无法再次获取）
+- `DELETE /app-api/tenant-custom-apps/{appCode}/api-keys/{keyId}` — 吊销 API 密钥（状态置为已吊销，行保留，不可恢复；重复吊销幂等）
+- `POST /app-api/tenant-custom-apps/{appCode}/disable` — 暂停租户级自建应用（断令牌与 webhook，可恢复）
+- `POST /app-api/tenant-custom-apps/{appCode}/enable` — 启用（恢复）租户级自建应用
+- `PUT /app-api/tenant-custom-apps/{appCode}/merchants` — 改写授权范围（全部商户或勾选商户，整体替换）
+- `POST /app-api/tenant-custom-apps/{appCode}/secret` — 轮换客户端密钥（响应含一次性新明文）
+- `GET /app-api/tenant-custom-apps/{appCode}/webhook-targets` — 查询租户自建应用的 Webhook 目标列表
+- `POST /app-api/tenant-custom-apps/{appCode}/webhook-targets` — 新增租户自建应用的 Webhook 目标
+- `PUT /app-api/tenant-custom-apps/{appCode}/webhook-targets/{targetId}` — 更新租户自建应用的 Webhook 目标
+- `DELETE /app-api/tenant-custom-apps/{appCode}/webhook-targets/{targetId}` — 删除租户自建应用的 Webhook 目标
+- `DELETE /app-api/tenant-custom-apps/{appCode}/webhook-url` — 清除 webhook 回调地址（所有商户此后都不再产生推送）
+- `GET /app-api/tenant-custom-apps/catalog` — 租户应用的权限与事件勾选字典
+- `GET /app-api/tenant-custom-apps/merchant-options` — 授权范围的候选商户（当前租户下全部商户）
+- `GET /app-api/webhook-deliveries` — 分页查询 webhook 投递记录（当前商户全部安装实例）
+- `GET /app-api/webhook-deliveries/{id}` — 查询 webhook 投递详情（含 payload 与各次投递日志）
+- `GET /app-api/webhook-deliveries/{id}/exchanges/{deliveryIdUuid}` — 查询某次投递的网络记录（实际发出的请求与对方原样回的响应）
+- `GET /app-api/webhook-deliveries/event-types` — 列出全部 webhook 事件类型，供筛选下拉
+- `GET /app-api/webhook-deliveries/summary` — 日志中心汇总：时间窗内的推送量、结局构成与最近记录
+
+## 连接中心与插件安装 — [plugin-connections.md](plugin-connections.md)（36）
+
+- `GET /app-api/me/capabilities` — 拉取当前商户的能力矩阵（installation × capability）
+- `GET /app-api/plugin-error-catalog` — 拉取全量错误码翻译目录
+- `GET /app-api/plugins/{pluginCode}/icon` — 获取插件图标（OMS 内化存储）
+- `GET /app-api/plugins/{pluginCode}/skills/{skillName}.zip` — 下载单个 Skill ZIP
+- `GET /app-api/plugins/installations` — 列出当前商户的全部插件安装
+- `POST /app-api/plugins/installations` — 安装插件
+- `GET /app-api/plugins/installations/{code}` — 查看自己 merchant 下某安装实例
+- `DELETE /app-api/plugins/installations/{code}` — 卸载安装实例
+- `PATCH /app-api/plugins/installations/{code}/name` — 重命名安装实例
+- `POST /app-api/plugins/installations/{code}/setup-url` — 重新生成安装配置 URL（含 setupToken）
+- `GET /app-api/plugins/marketplace` — 列出 marketplace 中可安装的插件
+- `GET /app-api/skills` — 列当前租户/商户可见的全部 Skill 元信息
+- `GET /app-api/skills/bundle.zip` — 聚合打包所有可见 Skill
+- `GET /app-api/v1/connections/authorization-problem-count` — 当前商户的授权异常连接数（仅系统确认的授权问题，不含主动停用与已断开的连接）
+- `GET /app-api/v1/connections/carrier-accounts` — 承运商账号连接列表（含就绪度与接入未完成的连接，一次全量，不分页）
+- `GET /app-api/v1/connections/carrier-accounts/{installationCode}` — 承运商账号连接详情（四项就绪度 + 未归运输档位的服务明细）
+- `PATCH /app-api/v1/connections/carrier-accounts/{installationCode}/activation` — 开启 / 停用承运商账号连接（清单最后一项的总闸）
+- `GET /app-api/v1/connections/channels` — 销售渠道连接列表（含就绪度与未完成连接，一次全量，不分页；默认不含已断开的渠道）
+- `GET /app-api/v1/connections/channels/{channelId}` — 销售渠道连接详情（OMS 侧就绪度清单项 + 渠道概要，不调插件，秒开首屏）
+- `GET /app-api/v1/connections/channels/{channelId}/failed-writeback-orders` — 销售渠道发货回传失败清单（SO 口径分页，与三桶统计 failed 同源，供 ⑦ 抽屉）
+- `GET /app-api/v1/connections/channels/{channelId}/fulfillment-sync-stats` — 销售渠道发货回传三桶统计（成功/失败/未回传，供 ⑦ 发货同步回传抽屉）
+- `GET /app-api/v1/connections/channels/{channelId}/sync-items` — 销售渠道连接的实时同步态（订单/库存同步项 + 商品同步区块态，实时查插件，异步补）
+- `GET /app-api/v1/connections/channels/{channelId}/unclaimed-delivery-services` — 销售渠道待认领配送服务原文清单（近期订单出现过、尚无渠道映射，供配送服务映射抽屉）
+- `GET /app-api/v1/connections/channels/{channelId}/uom-held-counts` — 商品映射工作台行级挂起履约单计数（渠道 × 当页变体，缺换算归因）
+- `GET /app-api/v1/connections/forwarders` — 货代连接列表（含接入未完成的连接与绑定的货代客户，一次全量，不分页）
+- `GET /app-api/v1/connections/installations/{installationCode}/uninstall-impact` — 卸载连接的影响范围（名下将断开的仓库，以及各仓未完结的出库单 / 入库单数；只提示不拦截）
+- `GET /app-api/v1/connections/warehouses` — 仓库连接列表（含就绪度与接入未完成的连接，一次全量，不分页）
+- `GET /app-api/v1/connections/warehouses/{installationCode}` — 仓库连接详情（OMS 侧就绪度清单项 + 这条连接带来的仓库清单，不调插件，秒开首屏）
+- `PATCH /app-api/v1/connections/warehouses/{installationCode}/activation` — 开启 / 停用仓库连接（清单最后一项的总闸）
+- `GET /app-api/v1/connections/warehouses/{installationCode}/sync` — 列出仓库连接的同步资源（融合定义 + 当前值 + 状态；按插件声明动态）
+- `GET /app-api/v1/connections/warehouses/{installationCode}/sync-items` — 仓库连接进不了首屏的清单项（同步四项实时查插件 + 商品映射要扫全量货号，异步补；附本次查插件是否降级）
+- `PUT /app-api/v1/connections/warehouses/{installationCode}/sync/{resourceType}` — 写仓库连接某同步资源的开关 / 周期 / 专属字段
+- `POST /app-api/v1/connections/warehouses/{installationCode}/sync/{resourceType}/reset-full` — 重置仓库连接某资源的全量游标（下一轮从头拉）
+- `POST /app-api/v1/connections/warehouses/{installationCode}/sync/{resourceType}/run-now` — 立即执行仓库连接某资源的同步
+- `GET /app-api/v1/connections/warehouses/{installationCode}/sync/{resourceType}/runs` — 查仓库连接某资源最近若干次同步的汇总行
+- `GET /app-api/v1/connections/warehouses/{installationCode}/sync/{resourceType}/runs/{runId}/items` — 查仓库连接某次同步的逐条明细
+
+## CMS 内容创作、视频渲染与社媒发布 — [cms.md](cms.md)（26）
+
+- `GET /app-api/v1/cms/contents` — 分页查询 CMS 内容列表
+- `POST /app-api/v1/cms/contents` — 创建 CMS 内容
+- `GET /app-api/v1/cms/contents/{id}` — 获取 CMS 内容详情
+- `PUT /app-api/v1/cms/contents/{id}` — 更新 CMS 内容
+- `GET /app-api/v1/cms/contents/{id}/revisions` — 查询 CMS 内容历史修订记录
+- `POST /app-api/v1/cms/contents/media/videos` — 上传 CMS 视频媒体文件
+- `GET /app-api/v1/cms/contents/media/videos/{fileId}/playback` — 获取 CMS 视频播放信息
+- `GET /app-api/v1/cms/publications` — 分页查询 CMS 发布任务列表
+- `POST /app-api/v1/cms/publications` — 提交 CMS 社媒发布任务
+- `GET /app-api/v1/cms/publications/{id}` — 获取 CMS 发布任务详情
+- `POST /app-api/v1/cms/publications/{id}/cancel` — 取消 CMS 发布任务
+- `POST /app-api/v1/cms/publications/{id}/reconcile` — 对账刷新 CMS 发布任务结果
+- `POST /app-api/v1/cms/publications/{id}/retry` — 重试失败的 CMS 发布任务
+- `GET /app-api/v1/cms/publications/access` — CMS 发布入口连通性探测（兼容端点，通过认证即恒返回 true，不代表实际社媒接入或权限状态）
+- `GET /app-api/v1/cms/publications/by-request-key` — 按幂等 requestKey 查询已创建的发布任务 ID 列表
+- `GET /app-api/v1/cms/publications/calendar` — 按日期范围查询 CMS 发布日历
+- `GET /app-api/v1/cms/social-accounts` — 查询已接入的社交账号列表
+- `GET /app-api/v1/cms/social-analytics/overview` — 查询社交账号数据分析概览
+- `GET /app-api/v1/cms/video-render-jobs` — 查询视频渲染任务列表
+- `POST /app-api/v1/cms/video-render-jobs` — 创建视频渲染任务
+- `GET /app-api/v1/cms/video-render-jobs/{id}` — 获取视频渲染任务详情
+- `POST /app-api/v1/cms/video-render-jobs/{id}/apply` — 将渲染完成的视频应用到内容草稿
+- `GET /app-api/v1/cms/video-render-jobs/{id}/download` — 下载渲染完成的视频文件
+- `POST /app-api/v1/cms/video-render-jobs/{id}/retry` — 重试失败的视频渲染任务
+- `GET /app-api/v1/cms/video-render-jobs/by-request-key` — 按 requestKey 查询视频渲染任务
+- `GET /app-api/v1/cms/video-render-jobs/capabilities` — 查询视频渲染引擎支持的能力配置
+
+## 通知、任务中心、文件、变更日志与平台工具 — [platform-ops.md](platform-ops.md)（35）
+
+- `POST /app-api/ai-query/sql` — 执行只读 SQL 查询（白名单表，当前商户数据，最多 500 行，30 秒超时）
+- `GET /app-api/changelogs` — 分页查询变更记录（当前商户，按发生时刻倒序）
+- `GET /app-api/changelogs/actions` — 动作码去重列表（当前商户，可按聚合类型限定）
+- `GET /app-api/changelogs/summary` — 日志中心汇总：时间窗内的变更条数、趋势与改动最多的单据类型
+- `GET /app-api/notification-email-recipients` — 本人在当前商户添加的收件人
+- `POST /app-api/notification-email-recipients` — 新增收件人
+- `PUT /app-api/notification-email-recipients/{id}` — 修改收件人的显示名、语言与类别
+- `DELETE /app-api/notification-email-recipients/{id}` — 删除本人添加的收件人
+- `GET /app-api/notification-event-types` — 事件类型按分类分组列表
+- `GET /app-api/notification-events` — 增量拉取通知事件（sinceId 之后，最多 200 条）
+- `GET /app-api/notification-messages` — 分页查询通知消息（可只看未读）
+- `PUT /app-api/notification-messages/{id}/read` — 单条消息标记已读
+- `PUT /app-api/notification-messages/read-all` — 全部消息标记已读
+- `GET /app-api/notification-messages/sse/connect` — 建立 SSE 长连接（实时接收新通知）
+- `GET /app-api/notification-messages/unread-count` — 当前用户未读消息数
+- `POST /app-api/notification-push-devices` — 登记当前用户的推送设备（同一令牌重复登记会刷新，换号登录会改挂到当前用户）
+- `DELETE /app-api/notification-push-devices/{deviceToken}` — 注销当前用户名下的某台推送设备
+- `GET /app-api/notification-subscriptions` — 我的通知开关（生效值）
+- `DELETE /app-api/notification-subscriptions` — 恢复推荐设置：删掉我的全部显式设置
+- `PUT /app-api/notification-subscriptions/batch` — 批量修改我的通知开关
+- `GET /app-api/v1/files/{id}/download` — 按文件 ID 下载（带商户归属校验）
+- `GET /app-api/v1/files/stream` — 预览/下载文件
+- `POST /app-api/v1/files/upload` — 上传文件（支持图片/文档）
+- `GET /app-api/v1/geo/regions` — 查询国家列表
+- `GET /app-api/v1/geo/regions/cities` — 按国家和省州查询城市列表
+- `GET /app-api/v1/geo/regions/provinces` — 按国家查询省州列表
+- `GET /app-api/v1/geo/regions/tree` — 查询公共地区字典树
+- `GET /app-api/v1/mappings/overview` — 映射中心总览（各类映射的缺口与已配数，一次全量，不分页）
+- `GET /app-api/v1/search` — 跨业务全局搜索（关键词联想）
+- `GET /app-api/v1/tasks` — 分页查询本商户的任务
+- `POST /app-api/v1/tasks` — 提交任务，只落一行排队记录，展开与执行都在后台
+- `GET /app-api/v1/tasks/{id}` — 查单个任务的进度，供弹窗轮询
+- `POST /app-api/v1/tasks/{id}/cancel` — 取消任务，仅排队中的可取消
+- `GET /app-api/v1/tasks/{id}/items` — 分页查询任务明细，支持按状态筛选与按顺序号增量拉取
+- `POST /app-api/v1/tasks/{id}/retry` — 对失败项与未处理项重试，建一条新任务

@@ -1,6 +1,6 @@
 ---
 name: oms-find-skills
-description: 当用户提出 Item OMS 相关需求（订单、履约、出入库、库存、只读 SQL 统计、商品建档与渠道发布、Amazon FBA 上架、CMS 图文/视频创作与社媒发布、社媒数据分析、连接中心、规则中心、运维排障），或询问「有哪些 OMS skill」「怎么安装/升级 OMS 工具」时使用。帮助外部 AI Agent 自动识别、发现并按需安装对应的 Item OMS Skills 与 @obsidian-oms/cli。
+description: 当用户提出 Item OMS 相关需求（订单、履约、出入库、库存、只读 SQL 统计、商品建档与渠道发布、Amazon FBA 上架、CMS 图文/视频创作与社媒发布、社媒数据分析、连接中心、规则中心、运维排障，或 `/app-api` HTTP 接口集成与开发参考），或询问「有哪些 OMS skill」「怎么安装/升级 OMS 工具」时使用。帮助外部 AI Agent 自动识别、发现并按需安装对应的 Item OMS Skills 与 @obsidian-oms/cli。
 ---
 
 # Item OMS Skills 发现与安装导航
@@ -23,6 +23,7 @@ description: 当用户提出 Item OMS 相关需求（订单、履约、出入库
 | **`oms-cms`** | **CMS 图文/活动视频创作与社媒发布**。当用户要起草或保存 CMS 图文草稿、用 FilmCraft 编排并异步渲染活动视频、选择社交账号、确认立即或预约发布、取消任务、人工重试或对账逐账号发布结果时安装。 | **必须配合** | `npx skills add HaoYan-A/Item-OMS-Skills --skill oms-cms -g -y` |
 | **`oms-cms-analytics`** | **社交媒体账号数据分析**。当用户要只读查询已同步的社交账号日报、查看粉丝/曝光/互动/互动率 KPI、平台分布、每日趋势、账号排名或同口径周期环比对比时安装。 | **必须配合** | `npx skills add HaoYan-A/Item-OMS-Skills --skill oms-cms-analytics -g -y` |
 | **`oms-amazon-fba`** | **Amazon FBA 商品上架专项指南**。当用户要把 OMS 商品发布到 Amazon FBA 渠道，需要自动生成 `productType` 建议、变体主题与规格映射、补全必填属性并提交发布时安装。 | **必须配合** | `npx skills add HaoYan-A/Item-OMS-Skills --skill oms-amazon-fba -g -y` |
+| **`oms-app-api`** | **OMS 用户端全量 HTTP API（`/app-api/**`）静态参考手册**。当用户需要编写 HTTP 客户端、集成脚本、自动化测试、查询完整 `/app-api` 入参/出参字段契约或了解 CLI 未封装的底层端点时安装（日常业务查询与操作优先用 `oms-cli`）。 | 不需要（常规操作优先用 `oms-cli`） | `npx skills add HaoYan-A/Item-OMS-Skills --skill oms-app-api -g -y` |
 
 ## 第 2 节 自动发现与安装流程
 
