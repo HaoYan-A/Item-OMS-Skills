@@ -1,11 +1,11 @@
 ---
 name: oms-app-api
-description: Item OMS 全量用户端 HTTP API（/app-api/**，共 982 个端点）静态接口参考手册，涵盖请求基址、IAM Bearer 认证与租户/商户上下文头、幂等键、统一响应信封与数据类型约定，以及按 28 个业务域拆分的完整接口与数据模型分册。用于帮助外部 AI Agent 与开发者准确了解如何构造 Item OMS 用户端 HTTP 请求与解析响应。
+description: Item OMS 全量用户端 HTTP API（/app-api/** 及 /gtm-api/v1/cms/**，共 982 个端点）静态接口参考手册，涵盖请求基址、IAM Bearer 认证与租户/商户上下文头、幂等键、统一响应信封与数据类型约定，以及按 28 个业务域拆分的完整接口与数据模型分册。用于帮助外部 AI Agent 与开发者准确了解如何构造 Item OMS 用户端 HTTP 请求与解析响应。
 ---
 
-# Item OMS 用户端 API（`/app-api`）参考指南
+# Item OMS 用户端 API（`/app-api` 与 `/gtm-api`）参考指南
 
-本 Skill 提供 Item OMS **全量用户端 HTTP 接口（`/app-api/**`，共 982 个端点）** 的静态参考文档，聚焦于「如何正确构造 HTTP 请求与解析响应数据」，不包含具体调用工具或鉴权凭证。
+本 Skill 提供 Item OMS **全量用户端 HTTP 接口（`/app-api/**` 和 `/gtm-api/v1/cms/**`，共 982 个端点）** 的静态参考文档，聚焦于「如何正确构造 HTTP 请求与解析响应数据」，不包含具体调用工具或鉴权凭证。
 
 > 如果宿主已安装 `oms-cli` 且任务仅需完成常规业务查询或操作，可优先使用 `oms-cli`；当你需要编写 HTTP 客户端、集成脚本、自动化测试、查询完整入参/出参字段契约或了解 CLI 未封装的端点时，查阅本 Skill。
 
@@ -61,7 +61,7 @@ description: Item OMS 全量用户端 HTTP API（/app-api/**，共 982 个端点
 
 ### 1.5 CMS 接口说明
 
-部分环境在切换至独立 GTM 服务（开启 `OMS_CMS_LEGACY_READ_ONLY=true`）后，原 `/app-api/v1/cms/**` 的写操作会置为只读（仅放行 `GET`/`HEAD`/`OPTIONS`，写请求返回业务码 `405`），此时需按部署配置改走同域 `/gtm-api/v1/cms/**`。
+CMS 的内容、视频和社媒接口统一使用原站 `/gtm-api/v1/cms/**`。CMS 附件通过 `/gtm-api/v1/files/upload` 和 `/gtm-api/v1/files/{id}/download` 上传、下载。继续使用现有 IAM 登录态、租户和商户上下文。普通订单文件仍走 OMS。原 CMS 接口已退役，失败时禁止向旧地址重试。
 
 ## 第 2 节 响应信封、错误码与数据类型
 

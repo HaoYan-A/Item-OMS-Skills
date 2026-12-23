@@ -1,4 +1,4 @@
-# Item OMS `/app-api` 全量接口速查索引
+# Item OMS `/app-api` 与 `/gtm-api` 接口速查索引
 
 > 共 **982** 个端点，覆盖 **28** 个业务分册。不确定归属分册时，可用关键词或路径前缀直接检索本文件，再打开对应分册查看参数与 DTO 定义。
 
@@ -1003,32 +1003,32 @@
 
 ## CMS 内容创作、视频渲染与社媒发布 — [cms.md](cms.md)（26）
 
-- `GET /app-api/v1/cms/contents` — 分页查询 CMS 内容列表
-- `POST /app-api/v1/cms/contents` — 创建 CMS 内容
-- `GET /app-api/v1/cms/contents/{id}` — 获取 CMS 内容详情
-- `PUT /app-api/v1/cms/contents/{id}` — 更新 CMS 内容
-- `GET /app-api/v1/cms/contents/{id}/revisions` — 查询 CMS 内容历史修订记录
-- `POST /app-api/v1/cms/contents/media/videos` — 上传 CMS 视频媒体文件
-- `GET /app-api/v1/cms/contents/media/videos/{fileId}/playback` — 获取 CMS 视频播放信息
-- `GET /app-api/v1/cms/publications` — 分页查询 CMS 发布任务列表
-- `POST /app-api/v1/cms/publications` — 提交 CMS 社媒发布任务
-- `GET /app-api/v1/cms/publications/{id}` — 获取 CMS 发布任务详情
-- `POST /app-api/v1/cms/publications/{id}/cancel` — 取消 CMS 发布任务
-- `POST /app-api/v1/cms/publications/{id}/reconcile` — 对账刷新 CMS 发布任务结果
-- `POST /app-api/v1/cms/publications/{id}/retry` — 重试失败的 CMS 发布任务
-- `GET /app-api/v1/cms/publications/access` — CMS 发布入口连通性探测（兼容端点，通过认证即恒返回 true，不代表实际社媒接入或权限状态）
-- `GET /app-api/v1/cms/publications/by-request-key` — 按幂等 requestKey 查询已创建的发布任务 ID 列表
-- `GET /app-api/v1/cms/publications/calendar` — 按日期范围查询 CMS 发布日历
-- `GET /app-api/v1/cms/social-accounts` — 查询已接入的社交账号列表
-- `GET /app-api/v1/cms/social-analytics/overview` — 查询社交账号数据分析概览
-- `GET /app-api/v1/cms/video-render-jobs` — 查询视频渲染任务列表
-- `POST /app-api/v1/cms/video-render-jobs` — 创建视频渲染任务
-- `GET /app-api/v1/cms/video-render-jobs/{id}` — 获取视频渲染任务详情
-- `POST /app-api/v1/cms/video-render-jobs/{id}/apply` — 将渲染完成的视频应用到内容草稿
-- `GET /app-api/v1/cms/video-render-jobs/{id}/download` — 下载渲染完成的视频文件
-- `POST /app-api/v1/cms/video-render-jobs/{id}/retry` — 重试失败的视频渲染任务
-- `GET /app-api/v1/cms/video-render-jobs/by-request-key` — 按 requestKey 查询视频渲染任务
-- `GET /app-api/v1/cms/video-render-jobs/capabilities` — 查询视频渲染引擎支持的能力配置
+- `GET /gtm-api/v1/cms/contents` — 分页查询 CMS 内容列表
+- `POST /gtm-api/v1/cms/contents` — 创建 CMS 内容
+- `GET /gtm-api/v1/cms/contents/{id}` — 获取 CMS 内容详情
+- `PUT /gtm-api/v1/cms/contents/{id}` — 更新 CMS 内容
+- `GET /gtm-api/v1/cms/contents/{id}/revisions` — 查询 CMS 内容历史修订记录
+- `POST /gtm-api/v1/cms/contents/media/videos` — 上传 CMS 视频媒体文件
+- `GET /gtm-api/v1/cms/contents/media/videos/{fileId}/playback` — 获取 CMS 视频播放信息
+- `GET /gtm-api/v1/cms/publications` — 分页查询 CMS 发布任务列表
+- `POST /gtm-api/v1/cms/publications` — 提交 CMS 社媒发布任务
+- `GET /gtm-api/v1/cms/publications/{id}` — 获取 CMS 发布任务详情
+- `POST /gtm-api/v1/cms/publications/{id}/cancel` — 取消 CMS 发布任务
+- `POST /gtm-api/v1/cms/publications/{id}/reconcile` — 对账刷新 CMS 发布任务结果
+- `POST /gtm-api/v1/cms/publications/{id}/retry` — 重试失败的 CMS 发布任务
+- `GET /gtm-api/v1/cms/publications/access` — CMS 发布入口连通性探测（兼容端点，通过认证即恒返回 true，不代表实际社媒接入或权限状态）
+- `GET /gtm-api/v1/cms/publications/by-request-key` — 按幂等 requestKey 查询已创建的发布任务 ID 列表
+- `GET /gtm-api/v1/cms/publications/calendar` — 按日期范围查询 CMS 发布日历
+- `GET /gtm-api/v1/cms/social-accounts` — 查询已接入的社交账号列表
+- `GET /gtm-api/v1/cms/social-analytics/overview` — 查询社交账号数据分析概览
+- `GET /gtm-api/v1/cms/video-render-jobs` — 查询视频渲染任务列表
+- `POST /gtm-api/v1/cms/video-render-jobs` — 创建视频渲染任务
+- `GET /gtm-api/v1/cms/video-render-jobs/{id}` — 获取视频渲染任务详情
+- `POST /gtm-api/v1/cms/video-render-jobs/{id}/apply` — 将渲染完成的视频应用到内容草稿
+- `GET /gtm-api/v1/cms/video-render-jobs/{id}/download` — 下载渲染完成的视频文件
+- `POST /gtm-api/v1/cms/video-render-jobs/{id}/retry` — 重试失败的视频渲染任务
+- `GET /gtm-api/v1/cms/video-render-jobs/by-request-key` — 按 requestKey 查询视频渲染任务
+- `GET /gtm-api/v1/cms/video-render-jobs/capabilities` — 查询视频渲染引擎支持的能力配置
 
 ## 通知、任务中心、文件、变更日志与平台工具 — [platform-ops.md](platform-ops.md)（35）
 
