@@ -311,6 +311,7 @@ ORDER BY poi.line_no, pab.batch_no
 | `dispatch_policy` | 分仓策略：一套有序 StrategyStep 链（策略瀑布），按作用域绑定 | 分仓 |
 | `outbound_order` | 出库单主表，承载实际下发给仓库执行的单据，由履约单分仓后生成 | 出库 |
 | `outbound_order_line` | 出库单行项表，商品快照 + 四级数量追踪 | 出库 |
+| `outbound_order_change` | 出库单变更：外部系统推来的改单、撤单请求，一份请求一行，记处理状态与结论 | 出库 |
 | `outbound_order_claim` | 原生单未拣占用认领清单。一行 = 某 (仓, 商品) 下某开放 WMS_DIRECT 单的当前认领；contribution 为上次计入 wms_direct_unpicked 桶的派生贡献量，整量 set 语义收敛，桶列 = Σ 活行 contribution。可由带 external_order_no 的 WMS_DIRECT_UNPICKED 分录重建。 | 出库 |
 | `outbound_order_attachment` | 出库单附件：提单与装箱单，出库单下发到仓库后逐份推送为仓库出库单的客户文件 | 出库 |
 | `outbound_shipment` | 发货批次：仓库每回报一次实际发货记一行，不是通知单 notice；仓库重述同一票时旧批次连同明细与包裹软删后重记 | 出库 |

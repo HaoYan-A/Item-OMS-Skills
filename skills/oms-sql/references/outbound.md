@@ -295,6 +295,33 @@
 | `demand_drawn_base_qty` | numeric | 本行已成功下沉、还没冲回的需求预留量（下沉商品基准量，累计净额），例 24。出库侧按「应下沉 − 已下沉」下沉或冲回，与库存分录同一事务写入；应下沉量不落库，单没结束算整行，单结束或行删除只算已发部分 |
 | `fulfillment_order_line_promise_id` | bigint | 按哪一份履约行承诺明细（fulfillment_order_line_promise.id）建的行，例 8001。只有按明细发替代商品的行有，已执行量精确落到这一份；原商品行、旧版本建的行、手工行、仓库直建行为空 |
 
+## outbound_order_change
+
+出库单变更：外部系统推来的改单、撤单请求，一份请求一行，记处理状态与结论
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `id` | bigint | 变更主键（雪花 ID），接口里的 changeId |
+| `external_app_installation_id` | bigint | 提交方的应用安装实例 id，结论只回推给它 |
+| `installation_code` | character varying | 提交方的应用安装编码，例 inst_acme-erp_1a2b3c4d |
+| `order_ref` | character varying | 请求里用来找单的单号：按 OMS 单号、外部单号、采购单号的先后取第一个给了的 |
+| `source_change_id` | character varying | 提交方给的变更编号，同一应用、同一单号下唯一；重推同号返回已有结果 |
+| `received_at` | timestamp without time zone | 收到的时刻（UTC），同一张单的变更按它排先后；被拒后同号再推时更新 |
+| `action` | character varying | 动作：UPDATE 改单 / CANCEL 整单取消 |
+| `content` | jsonb | 要改成什么样，由请求里的操作清单归并而来，处理与重试都按它来 |
+| `outbound_order_id` | bigint | 对上的出库单 outbound_order.id；还没对上、或一个采购单号对上多张等人选单时为空 |
+| `candidate_order_ids` | jsonb | 一个采购单号对上多张、分不开时的候选出库单 id 列表（JSON 数组），选定后保留；其余情况为空 |
+| `diff` | jsonb | 要改的内容：lines 每行的原数量与要求数量，dates 每个日期的原值与要求值（UTC）。整单取消、没对上行时为空 |
+| `status` | character varying | 处理状态：RECEIVED 已收到、排队中 / PROCESSING 处理中（等仓库撤单回执） / APPLIED 已生效 / NO_CHANGE 无需处理（单据已是要求的样子） / PENDING_REVIEW 待处理（要人决定） / REJECTED 已拒绝 |
+| `reason_code` | character varying | 停在待处理或被拒的原因码，其余状态为空。待处理：ORDER_AMBIGUOUS 采购单号对上多张单 / MANUAL_OPERATION 含加行、改地址或文字说明 / LINE_NOT_FOUND 商品不在单上 / LINE_AMBIGUOUS 商品对上多行 / UOM_MISMATCH 单位不一致 / WAREHOUSE_WORK_STARTED 仓库已开始作业 / PARTIALLY_SHIPPED 已发出一部分 / ORDER_ON_HOLD 单据挂起中 / ORDER_MERGED 单据已合并 / ORDER_BUSY 单据正在换仓或被占用 / WAREHOUSE_UNSUPPORTED 仓库不支持撤单或改单 / WAREHOUSE_DISCONNECTED 联系不上仓库 / DEADLINE_PASSED 已过发货时限没人确认 / WAREHOUSE_REFUSED 仓库没接受。已拒绝：ORDER_NOT_FOUND 没有这张单 / ORDER_FROM_SALES_ORDER 销售订单派出 / ORDER_FROM_WAREHOUSE 仓库自建 / ORDER_FROM_OTHER_DOCUMENT 调拨或采购退货派出 / ORDER_CANCELLED 单据已取消 / ORDER_FINISHED 单据已发完或关闭 / REJECTED_BY_OPERATOR 人工拒绝。两种都可能：PROCESSING_FAILED 处理时出错 |
+| `reason_msg` | character varying | 原因说明，存消息引用，按读取者语言翻译 |
+| `settled_at` | timestamp without time zone | 得出结论（已生效、无需处理、已拒绝）的时刻（UTC） |
+| `settled_by` | character varying | 人工标记已处理或拒绝时的操作人；系统自动得出结论的为空 |
+| `settled_note` | character varying | 人工标记已处理时的说明或拒绝原因原文；拒绝原因会回推给提交方 |
+| `create_time` | timestamp without time zone |  |
+| `update_time` | timestamp without time zone |  |
+| `deleted` | smallint |  |
+
 ## outbound_order_claim
 
 原生单未拣占用认领清单。一行 = 某 (仓, 商品) 下某开放 WMS_DIRECT 单的当前认领；contribution 为上次计入 wms_direct_unpicked 桶的派生贡献量，整量 set 语义收敛，桶列 = Σ 活行 contribution。可由带 external_order_no 的 WMS_DIRECT_UNPICKED 分录重建。
@@ -557,12 +584,12 @@
 | 字段 | 类型 | 说明 |
 |---|---|---|
 | `id` | bigint | 信封主键（雪花 ID） |
-| `report_type` | character varying | 回写轴：SHIPMENT 发货回写 / STATUS_EVENT 状态事件 / SNAPSHOT 整单快照 / ORDER_IMPORT 外部系统出库单导入 |
+| `report_type` | character varying | 报文类型：SHIPMENT 发货回写 / STATUS_EVENT 状态事件 / SNAPSHOT 整单快照 / ORDER_IMPORT 外部系统出库单导入 / ORDER_CHANGE 外部系统出库单变更 |
 | `provider_app_installation_id` | bigint | 来源插件安装实例 id（履约提供方） |
 | `installation_code` | character varying | 来源插件安装实例 code（消化时重建调用上下文用） |
 | `plugin_code` | character varying | 来源插件 code（如 item-wms，列表筛选展示用） |
 | `dn` | character varying | 出库单外部单号（DN，跨三轴分组键：同 DN 的信封按序串行消化）；报文中解析不出时为 NULL |
-| `idempotency_key` | character varying | 轴内幂等键：SHIPMENT=externalFulfillmentId\|raw_payload_digest（缀报文摘要，仓库重述同一张票时内容变了即是新信封，不会被已收口的旧信封挡回）；STATUS_EVENT=DN\|eventType\|occurredAt（backfill 报文追加 \|BACKFILL）；SNAPSHOT=DN\|sourceVersion；提取失败回退 raw_payload_digest |
+| `idempotency_key` | character varying | 轴内幂等键：SHIPMENT=externalFulfillmentId\|raw_payload_digest（缀报文摘要，仓库重述同一张票时内容变了即是新信封，不会被已收口的旧信封挡回）；STATUS_EVENT=DN\|eventType\|occurredAt（backfill 报文追加 \|BACKFILL）；SNAPSHOT=DN\|sourceVersion；ORDER_IMPORT=外部单号；ORDER_CHANGE=请求里用来找单的单号，只用来排队，防重看 outbound_order_change；提取失败回退 raw_payload_digest |
 | `source_occurred_at` | timestamp without time zone | 来源事件发生时刻（UTC，组内消化排序用）；发货轴报文无 occurredAt，用 shippedAt 代位。裸串与带偏移串均按 UTC 解释，不按仓库时区换算 |
 | `source_occurred_zoned` | smallint | 1=上报串自带时区偏移 / 0=裸串；两者均按 UTC 落值，本列仅留痕，不再触发按仓库时区的换算 |
 | `raw_payload` | jsonb | 原始回写报文 JSONB 直存（人工重放的数据源）；超过 5MB 的落库后搬到对象存储（见 raw_payload_ref），本列置空 |
