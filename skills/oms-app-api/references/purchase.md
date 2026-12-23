@@ -648,6 +648,7 @@
 - `externalId` (`string`): 外部系统采购单内部主键
 - `externalCode` (`string`): 外部系统采购单展示编号
 - `referenceNo` (`string`): 外部参考号或供应商参考号
+- `customPoNo` (`string`): 长度: [0, 64]；商户自己的采购单号，选填、可重复；编辑时不传或 null 表示不改，空串表示清空，提交后不能改
 - `sourceChannel` (`string`): 来源渠道：MANUAL / IMPORT / PLUGIN
 - `sourceChannelCode` (`string`): 来源渠道代码，如店铺、平台账号、供应商系统编码
 - `externalAppId` (`string`): 来源插件 ID
@@ -749,6 +750,7 @@
 - `externalId` (`string`): 外部系统采购单内部主键
 - `externalCode` (`string`): 外部系统采购单展示编号
 - `referenceNo` (`string`): 外部参考号或供应商参考号
+- `customPoNo` (`string`): 商户自己的采购单号，未填为空
 - `sourceChannel` (`string`): 来源渠道：MANUAL / IMPORT / PLUGIN
 - `sourceChannelCode` (`string`): 来源渠道代码，如店铺、平台账号、供应商系统编码
 - `externalAppId` (`string`): 来源插件 ID

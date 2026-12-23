@@ -25,7 +25,7 @@ oms purchase-orders resolve-price --variant-id 31 --quantity 5 --currency USD --
 
 ```bash
 oms purchase-orders input-schema create --field items.unitPrice
-oms purchase-orders create --preview --data '{"supplierId":"11","warehouseId":"12","currency":"USD","referenceNo":"ERP-501","items":[{"sku":"SKU-A","orderedQuantity":"5","orderedUomCode":"EA"}]}'
+oms purchase-orders create --preview --data '{"supplierId":"11","warehouseId":"12","currency":"USD","referenceNo":"ERP-501","customPoNo":"8899","items":[{"sku":"SKU-A","orderedQuantity":"5","orderedUomCode":"EA"}]}'
 oms purchase-orders create --data @draft.json --dry-run
 oms purchase-orders create --data @draft.json --idempotency-key purchasing-501-draft --yes
 oms purchase-orders edit 21 --data '{"note":"Deliver at dock 3"}' --preview
@@ -36,7 +36,7 @@ oms purchase-orders edit 21 --if-version 3 --data '{"note":"Deliver at dock 3"}'
 
 如果指定的 `productSupplierPriceId` 与自动匹配的报价不一致，用 `resolve-price --quoted-price-id` 核对后显式传入 `unitPrice`，避免把另一条报价的价格写回。
 
-编辑单头时，CLI 读取最新详情并保留未提交的内容。显式传 `items` 或 `addresses` 会**替换整组**，遗漏的行会移除。保留原行必须带原 `id`，新增行不传 ID。改供应商或币种须重新核对并提供完整行集合。草稿更换收货仓时，传 `"addresses":[]` 采用新仓默认收货地址，或提供完整地址组。已下达的采购单修改可能生成 `pendingAmendment`，批准前旧内容仍有效。
+编辑单头时，CLI 读取最新详情并保留未提交的内容。显式传 `items` 或 `addresses` 会**替换整组**，遗漏的行会移除。保留原行必须带原 `id`，新增行不传 ID。改供应商或币种须重新核对并提供完整行集合。`customPoNo` 是商户自己的采购单号，选填，最多 64 个字符，可以重复；OMS 单号 `PO-…` 由系统生成，不能修改。草稿可改，传 `""` 清空，提交后锁定。安排到货后会带到入库单的 `customPoNo` 和仓库收货单的 PO 号，`list --keyword` 也能按它查单。草稿更换收货仓时，传 `"addresses":[]` 采用新仓默认收货地址，或提供完整地址组。已下达的采购单修改可能生成 `pendingAmendment`，批准前旧内容仍有效。
 
 ## 第 3 节 下单和审批
 

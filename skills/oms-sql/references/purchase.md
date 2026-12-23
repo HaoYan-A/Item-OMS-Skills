@@ -74,6 +74,7 @@
 | `payment_terms_snapshot` | jsonb | 采购选择时的付款条款快照，包含起算点、到期规则、天数及预付比例；历史缺失为空 |
 | `archived_at` | timestamp without time zone | 从业务页面移除的 UTC 时间，保留收货和财务回查 |
 | `bill_balance_amount` | numeric | 有效账单（待付款、部分付款、已付款）的未付金额合计，由应付账单回写，币种沿用采购单；付款进度判「已付款」要求开票已开齐且这里为 0 |
+| `custom_po_no` | character varying | 商户自己的采购单号，选填、可重复，与系统生成的 order_no 并存；草稿可改，提交后锁定 |
 
 ## purchase_order_item
 

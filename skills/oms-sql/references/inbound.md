@@ -24,7 +24,7 @@
 | `source_doc_type` | character varying | 来源类型：MANUAL 手工 / WMS_DIRECT 仓库直建 / TRANSFER_ORDER 调拨 / PURCHASE_ORDER 采购单预留 / PURCHASE_ARRIVAL_BATCH 采购到货批次 / AFTER_SALES_ORDER 售后单退货 |
 | `source_doc_no` | character varying | 来源单据号 |
 | `source_doc_id` | bigint | 来源单据 id |
-| `po_no` | character varying | 采购订单号，纯引用不建外键；OMS 下发的单以 OMS 为准、仓库快照不覆盖，仓库直建的单跟随仓库（仓库可把多个单号用逗号拼在一起） |
+| `po_no` | character varying | 采购订单号，纯引用不建外键；采购到货批次生成的单填 OMS 采购单号，一批多张采购单时用逗号拼在一起；OMS 下发的单以 OMS 为准、仓库快照不覆盖，仓库直建的单跟随仓库（仓库可把多个单号用逗号拼在一起） |
 | `reference_no` | character varying | 上游业务参考号；OMS 下发的单以 OMS 为准、仓库快照不覆盖，仓库直建的单跟随仓库 |
 | `rma_no` | character varying | 退货授权号 |
 | `receipt_type` | character varying | 仓库单据类型原话（开放词表，纯审计展示）；收敛分类由插件在 receiptCategory 契约字段给出，本列不参与判断；仓库存量迁移单存在空值，允许为空 |
@@ -72,6 +72,7 @@
 | `external_carrier_name` | character varying | 承运商在仓库侧的外部名称，与 external_carrier_code 成对（取映射表展示标签），映射未配标签或快照来源不带名称时为空 |
 | `custom_fields` | jsonb | 仓库回报的单头动态字段，原键名原值，例 {"dynTxtPropertyValue05":"001"}；以仓库为准，每份收货快照整体替换，为空表示没有 |
 | `archived_at` | timestamp without time zone | 运维移出单据页面的 UTC 时刻，保留仓库匹配及收货历史 |
+| `custom_po_no` | character varying | 商户自己的采购单号，只有采购到货批次生成的单从采购单带入，一批多张采购单时用逗号拼在一起；其余来源为空，仓库快照不覆盖 |
 
 ## inbound_order_line
 
@@ -83,7 +84,7 @@
 | `inbound_order_id` | bigint | 所属入库单 id |
 | `line_no` | integer | OMS 行号，建行时按 1..N 重排；仓库行号字段实测恒空不可用 |
 | `external_line_id` | character varying | 仓库行主键，32 位十六进制字符串，行配对的精确定位键 |
-| `external_po_line_no` | character varying | 仓库记录的采购单行号，采购关联接入后作为对采购行的往返锚点 |
+| `external_po_line_no` | character varying | 采购到货批次生成的行填所属 OMS 采购单号，以 OMS 为准、仓库快照不覆盖；其余行是仓库记录的采购单行号，跟随仓库 |
 | `source_doc_line_id` | bigint | 来源单据行 id，仓库直建镜像单恒为空，预告单下发时写入 |
 | `external_item_id` | character varying | 仓库商品档案号，形如 ITEM-10230487，与 location_item.external_item_id 同口径；行上无商品编码与名称，品名在查询侧读时解析 |
 | `master_variant_id` | bigint | OMS 主商品变体 id 软引用；商品配对未接入恒为空，由查询侧或对账任务按需解析 |

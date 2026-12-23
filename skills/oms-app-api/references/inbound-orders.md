@@ -384,7 +384,8 @@ The business action and its availability at the time the document was read.
 - `sourceDocNo` (`string`)
 - `sourceDocId` (`string (int64)`)
 - `orderSource` (`string`): 创建来源：MANUAL 手工（含 Excel 导入）/ API 接口导入 / EDI；仓库直建镜像与调拨入库腿为空。 与 sourceDocType 正交：OMS 侧建的单 sourceDocType 都是 MANUAL，要靠本字段分手工还是接口
-- `poNo` (`string`): 采购订单号（纯引用，不建外键）
+- `poNo` (`string`): 采购订单号（纯引用，不建外键）；采购到货批次生成的单是 OMS 采购单号，多张采购单用逗号拼在一起
+- `customPoNo` (`string`): 商户自己的采购单号，只有采购到货批次生成的单才有，多个用逗号拼在一起
 - `referenceNo` (`string`): 上游业务参考号
 - `rmaNo` (`string`): 退货授权号
 - `currency` (`string`): 单据币种（ISO 4217，如 USD），空 = 无金额上下文
