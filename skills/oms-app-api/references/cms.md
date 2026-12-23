@@ -361,8 +361,6 @@
 - `requestKey*` (`string`): 长度: [0, 64]
 - `title*` (`string`): 长度: [0, 200]
 - `body*` (`string`): 长度: [0, 10000]
-- `targetContentId` (`string (int64)`)
-- `expectedContentVersion` (`int32`)
 - `renderSpec*` (`CmsVideoRenderModels.RenderSpec`)
 
 #### `CmsVideoRenderModels.Job`
@@ -395,25 +393,22 @@
 - `videoFile` (`CmsVideoRenderModels.VideoFile`)
 
 #### `CmsVideoRenderModels.Output`
-- `width` (`int32`): 范围: [320, 1920]
-- `height` (`int32`): 范围: [320, 1920]
-- `fps` (`int32`): 范围: [24, 30]
-- `bitrateKbps` (`int32`): 范围: [500, 8000]
+- `width`、`height` 取 720×1280 或 1080×1920，可横竖互换
+- `fps` 固定 24
+- `bitrateKbps` 为 500 至 8000 的整数
 
 #### `CmsVideoRenderModels.RenderSpec`
-- `scenes*` (`CmsVideoRenderModels.Scene[]`)
-- `audioFileId` (`string (int64)`)
+- `scenes*` (`CmsVideoRenderModels.Scene[]`) 仅一项
 - `output*` (`CmsVideoRenderModels.Output`)
-- `creationMode` (`string`): 枚举: `TEXT | IMAGE | FRAMES | GALLERY_LOCAL | GALLERY_AI`
-- `model` (`string`): 长度: [0, 64]
-- `generateAudio` (`boolean`)
-- `lastFrameFileId` (`string (int64)`)
+- `creationMode*` 仅允许 `TEXT`、`IMAGE`，其他模式仅用于读取历史任务
+- `model*` 固定为 `ltx-2-3-fast`
+- `generateAudio*` (`boolean`)
 
 #### `CmsVideoRenderModels.Scene`
-- `fileId` (`string (int64)`)
-- `durationSeconds` (`number`): 范围: [1, 30]
-- `caption` (`string`): 长度: [0, 500]
-- `motion` (`string`): 长度: [0, 5000]
+- 文生视频的 `fileId` 为 `null`，图生视频须提供当前商户的一张图片 ID 字符串
+- `durationSeconds*` 取 6 至 20 之间的偶数
+- `caption` 可选，最多 500 字符
+- `motion*` 必填，最多 5000 字符
 
 #### `CmsVideoRenderModels.VideoFile`
 - `name` (`string`)

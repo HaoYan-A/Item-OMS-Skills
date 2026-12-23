@@ -17,10 +17,10 @@ description: Item OMS 内容与社交发布指南：准备图文和视频草稿�
 
 ## 视频创作
 
-1. 先查 `cms-video capabilities`。本地相册 `GALLERY_LOCAL` 用 2–12 张有序图片、每镜 1–30 秒、总时长至多 180 秒。其余模式要求 `ltxEnabled`。文生 `TEXT` 用单镜头空 `fileId`；图生 `IMAGE` 提供首图；首尾帧 `FRAMES` 另传 `lastFrameFileId`；AI 相册 `GALLERY_AI` 用 2–12 张图，每镜描述运动。AI 模式在 `motion` 填描述，使用 Studio 支持的模型和时长。
-2. 在用户选定模式和素材后提交。请求体含 `requestKey,title,body,renderSpec`，`renderSpec` 含 `creationMode,scenes,output`。每镜含 `fileId,durationSeconds` 和适用的字幕、运动描述。Studio 使用 24 fps、720×1280 或 1080×1920，可横竖互换。AI 模式填写 `model=ltx-2-3-fast` 和布尔值 `generateAudio`。文生 `TEXT` 和单图 `IMAGE` 可选 6 到 20 秒，每 2 秒一档。首尾帧 `FRAMES` 和 AI 相册 `GALLERY_AI` 每镜可选 6、8 或 10 秒。要把成片加到已有草稿时，同时给 `targetContentId,expectedContentVersion`。
-3. **提交前先持久化请求键**。可把请求键及原商户、目标版本写入本次任务专用的工作区文件，或使用持久任务执行编号派生稳定的键并在交办说明中留存。提交超时先在原商户按原键找回，得到 `jobId` 后通过任务汇报交还。用户可稍后用历史或作业 ID 查看进度。生成结果不明时避免新建第二次外部生成。
-4. `SUCCEEDED` 读取产物的 `contentId/revisionId`。遇到 `READY_TO_APPLY`，展示草稿冲突及可选目标；等用户明确选择新建草稿（空对象）或应用到当前 `targetContentId,expectedContentVersion` 后再执行 apply。成片进入草稿后按发布流程单独发卡。
+1. 先查 `cms-video capabilities`。仅当 `ltxEnabled=true` 且用户确认生成意图后才能提交。文生视频用 `TEXT` 和 `fileId=null`。单图生视频用 `IMAGE` 和原商户的一张已上传图片。用户提供多图时请用户选择一张参考图，不能自动拆成多个收费任务。
+2. 提交 `requestKey,title,body,renderSpec`。在 `renderSpec` 中明确填写 `creationMode`、`model=ltx-2-3-fast` 和布尔值 `generateAudio`。`scenes` 只含一项，其中 `motion` 写画面描述，`durationSeconds` 取 6 到 20 之间的偶数。`output` 选 24 fps、720×1280 或 1080×1920，可横竖互换。
+3. 提交前保存请求键和原商户。提交超时用原键查询，拿到 `jobId` 后向用户汇报，通过历史或任务 ID 查看进度。结果不明时先核实是否已经受理，避免重复计费。
+4. `READY_TO_APPLY` 表示成片可供预览。用户确认保存后，用空对象执行 `apply` 新建草稿。`SUCCEEDED` 后读取 `contentId/revisionId`，再按发布流程单独发卡。历史任务只在 `canRetry=true` 且用户明确要求时重试。
 
 ## 确认和跟踪
 

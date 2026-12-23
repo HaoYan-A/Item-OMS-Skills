@@ -35,16 +35,15 @@ oms cms content-update <contentId> --data '{"title":"活动预告","body":"更�
 
 ## 第 3 节 活动视频渲染
 
-先用 `cms-video capabilities` 核实可用模式，按用户选定模式与素材提交异步渲染：
+先用 `cms-video capabilities` 核实 `ltxEnabled=true`，确认用户选定的模式、素材和生成意图。每次新创作使用独立的 `requestKey` 并在提交前保存。以下为单图请求示例，请替换请求键和真实图片 ID。文生视频改用 `creationMode=TEXT` 与 `fileId=null`。两种方式均只传一段画面描述，时长为 6 至 20 秒的偶数。
 
 ```bash
-oms cms-video create --data '{"title":"日出活动","body":"活动文案","renderSpec":{"scenes":[{"fileId":"2071234567890123459","durationSeconds":4,"caption":"开场字幕"}],"output":{"width":1080,"height":1920,"fps":30,"bitrateKbps":6000}}}'
+oms cms-video create --data '{"requestKey":"sunrise-demo-1","title":"日出活动","body":"活动文案","renderSpec":{"creationMode":"IMAGE","model":"ltx-2-3-fast","generateAudio":false,"scenes":[{"fileId":"2071234567890123459","durationSeconds":6,"motion":"镜头向海平面推进，太阳缓缓升起"}],"output":{"width":1080,"height":1920,"fps":24,"bitrateKbps":6000}}}'
 ```
 
-- 创建立即返回 `id/status=QUEUED`。用 `cms-video status <jobId>` 查询进度；`PREPARING/RENDERING/UPLOADING` 为正常中间态，不在单回合持续轮询到超时。
-- `SUCCEEDED` 返回 `contentId/revisionId/videoFileId/posterFileId/projectFileId`，此时仍只是草稿，发布前须走确认流程。
-- `READY_TO_APPLY` 表示渲染期间原草稿版本已变化：按用户选择执行 `cms-video apply <jobId> --data '{}' --yes` 新建草稿，或传 `targetContentId/expectedContentVersion` 应用到当前版本，不自动覆盖。
-- 服务端返回 `canRetry` 且用户要求继续时，执行 `cms-video retry <jobId> --yes`；超时先用 `cms-video by-request-key --request-key <原渲染键>` 找回，避免重复提交。
+- 创建立即返回 `id/status=QUEUED`。用 `cms-video status <jobId>` 查询进度。`PREPARING/RENDERING/UPLOADING` 均为正常中间态。
+- `READY_TO_APPLY` 表示成片已就绪。经用户确认后执行 `cms-video apply <jobId> --data '{}' --yes` 新建草稿。`SUCCEEDED` 后读取 `contentId/revisionId/videoFileId/posterFileId`。发布前仍须走确认流程。
+- 仅在服务端返回 `canRetry=true` 且用户要求继续时执行 `cms-video retry <jobId> --yes`。请求超时先用 `cms-video by-request-key --request-key <原渲染键>` 找回，避免重复提交。
 
 ## 第 4 节 发布与任务动作
 
