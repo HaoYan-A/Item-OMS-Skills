@@ -408,8 +408,8 @@
 | `total_volume_uom` | character varying | 总体积单位（如 CF 立方英尺 / CBM 立方米） |
 | `raw_payload_digest` | character varying | 本笔发货凭证来源报文的 SHA-256 摘要（64 位小写十六进制），取自受理该报文的回写信封。同票号判重以 content_digest 为准，只有 content_digest 为空的存量凭证才退回比这一列；两侧摘要缺任一则按行数量合计判断 |
 | `fulfillment_metadata` | jsonb | 履约回写元数据：carrierCode 原始承运商代码 / trackingUrl 追踪链接 / remark 备注；空表示历史凭证未保存 |
-| `ship_notice_no` | character varying | 发货通知编号（出库单号 + -S + 批次序号，如 OB-20260906-00001-S1），只对挂零售商的出库单编号；仓库重述同一张票时沿用旧票的编号，贸易伙伴单据台账按它记版本 |
-| `notice_revision` | integer | 实际发货内容的业务修订号；仓库重述或人工变更装箱时递增，消息重试不递增 |
+| `ship_notice_no` | character varying | 发货通知编号（出库单号 + -S + 批次序号，如 OB-20260906-00001-S1），历史批次可能为空；仓库重述同一张票、撤销发货后重新发货，都沿用已作废那票的编号，通知单和对接方按编号加修订号认内容 |
+| `notice_revision` | integer | 同一发货通知编号下的内容修订号，从 1 开始；仓库重述、人工变更装箱、撤销后重新发货时递增，消息重试不递增 |
 | `content_digest` | character varying | 本笔发货凭证业务内容的 SHA-256 摘要（64 位小写十六进制）：发货行、数量、包裹内容、承运与装载信息、发货时间，不含来源原始报文、备注与包裹 SSCC 箱码（WMS 每次查询现生成）。入账时与同票号已有凭证比对：一致视为重复推送走幂等，不一致视为仓库重述了这张票，作废旧笔按新内容重记。空值为该列上线前入账的存量凭证，比对退回 raw_payload_digest |
 | `custom_fields` | jsonb | 发货表头动态字段，保留来源键名和值；NULL 表示未启用动态字段记录的旧票，空对象表示已启用但无字段 |
 | `delivery_service` | character varying | 实际配送服务（仓库发货确认原值），例：GRND 地面 / UPS_2DA 两日达 / USG 经济件 / GHME 家庭派送；整车零担单仓库常报 unknown |
