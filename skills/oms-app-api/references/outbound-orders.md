@@ -958,6 +958,8 @@ A PDF attached to an outbound order
 - `orderQty` (`int32`): 订单数量（按 uomCode 计量）
 - `shippedQty` (`int32`): 实际发货数量（按 uomCode 计量）
 - `differenceQty` (`int32`): 差异数量 = 订单数量 − 实际发货数量，正数短发 / 负数超发 / 0 完全匹配
+- `shippedBaseQty` (`number`): 基础单位实发量（仓库报的，没报由 OMS 折算），折不出或旧凭证为空。例：24（发 2 箱、每箱 12 件）
+- `baseUom` (`string`): shippedBaseQty 的单位名，例：EA
 
 #### `OutboundShipmentPackageResponse`
 发货包裹响应对象（托盘 / 箱嵌套树节点）。

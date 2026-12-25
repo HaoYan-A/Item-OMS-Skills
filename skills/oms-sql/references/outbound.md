@@ -442,6 +442,8 @@
 | `outbound_order_line_id` | bigint | 关联的出库单行主键；发货入账时由行归一结果写入，是按行汇总已发量的唯一依据。历史行按（出库单号，商品编码）回填，商品编码在单内不唯一时留空 |
 | `uom_name` | character varying | 发货明细行单位展示名（Name，仅显示，不参与匹配/判定；仓库回报原样落库） |
 | `custom_fields` | jsonb | 发货商品行动态字段，保留来源键名和值；旧票为空，新票无字段时保存空对象 |
+| `shipped_base_qty` | numeric | 基础单位实发量，例 发 2 箱、每箱 12 件时为 24；仓库报了用仓库的，没报由 OMS 折算，折不出为空 |
+| `base_uom` | character varying | shipped_base_qty 的单位名，例 EA；仓库没报且单位字典没标基础单位时为空 |
 
 ## outbound_shipment_package
 
