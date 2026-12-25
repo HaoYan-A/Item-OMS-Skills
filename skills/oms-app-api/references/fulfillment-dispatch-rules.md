@@ -421,7 +421,7 @@ When 命中条件：`field op values`。 `values` 对 `IN/NOT_IN` 是集合，�
 - `steps*` (`StrategyStep[]`): 编辑器当前策略步链（至少一步）
 
 #### `DispatchSimulationResult`
-单个销售订单的分仓模拟结果（dry-run,不落库）。 字段是 `DispatchDecisionDetailView` 的子集,前端可复用同一套决策详情展示。 `error` 非空表示该订单无法试算（`SO_NOT_FOUND` 订单不存在 / `NO_DISPATCHABLE_LINE` 无可分配行——行未匹配主变体或数量为 0，按明细模拟时是没结束的履约单都已派完 / `UOM_MISSING` 有下单单位但缺换算映射——真实履约会阻断寻仓,模拟不给乐观预览 / `BUNDLE_SNAPSHOT_MISSING` 组套快照不全 / `DISPATCH_BLOCKED` 这张履约单在等取消回执或改单生效，真实分仓现在不会派它（按明细模拟，带履约单） / `SIMULATION_FAILED` 试算过程异常）,此时 decision / hitStepHow 为 null、各集合为空。
+单个销售订单的分仓模拟结果（dry-run,不落库）。 字段是 `DispatchDecisionDetailView` 的子集,前端可复用同一套决策详情展示。 `error` 非空表示该订单无法试算（`SO_NOT_FOUND` 订单不存在 / `NO_DISPATCHABLE_LINE` 无可分配行——行未匹配主变体或数量为 0，按明细模拟时是没结束的履约单都已派完 / `UOM_MISSING` 有下单单位但缺换算映射——真实履约会阻断寻仓,模拟不给乐观预览 / `BUNDLE_SNAPSHOT_MISSING` 组套快照不全 / `DISPATCH_BLOCKED` 这张履约单在等取消回执或改单生效，真实分仓现在不会派它（按明细模拟，带履约单） / `DISTANCE_UNAVAILABLE` 策略用到距离，但一个候选仓的距离都没拿到，真实分仓会挂起等重试 / `SIMULATION_FAILED` 试算过程异常）,此时 decision / hitStepHow 为 null、各集合为空。
 - `salesOrderId` (`string (int64)`): 销售订单 id
 - `salesOrderNo` (`string`): 销售订单号（订单不存在时 null）
 - `externalOrderNo` (`string`): 渠道外部单号，如 Shopify 的 #1001（订单不存在或手动建单时 null）
