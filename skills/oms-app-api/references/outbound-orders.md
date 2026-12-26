@@ -474,6 +474,7 @@ A PDF attached to an outbound order
 - `overdue` (`int64 (number | string)`): 超时未发
 - `onHold` (`int64 (number | string)`): 挂起
 - `exception` (`int64 (number | string)`): 异常
+- `attention` (`int64 (number | string)`): 挂起或异常，两样都占的只算一张
 - `shipped` (`int64 (number | string)`): 期间发货
 - `onTimeRate` (`number`): 准时发货率，无可比单为 null
 - `medianLeadHours` (`number`): 中位出库时长（小时），无发货为 null

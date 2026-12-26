@@ -121,7 +121,7 @@
   - `pageSize*` (`int32`): 范围: [1, 100]；每页条数，最大值为 100
   - `reportTypes` (`string[]`): repeat-key；回写轴多选：SHIPMENT / STATUS_EVENT / SNAPSHOT
   - `ingestStatuses` (`string[]`): repeat-key；处理状态多选：RECEIVED / PROCESSING / PROCESSED / DUPLICATE_IGNORED / STALE_IGNORED / PROCESS_FAILED / REJECTED / FORCE_RECORDED
-  - `keyword` (`string[]`): repeat-key；信封 DN、Reference No、OMS 出库单号或仓库 DN（前缀匹配）；可重复传或用逗号分隔，最多 200 个
+  - `keyword` (`string[]`): repeat-key；信封 DN、导入建单与变更请求的外部单号、Reference No、OMS 出库单号或仓库 DN（前缀匹配）；可重复传或用逗号分隔，最多 200 个
   - `installationCode` (`string`): 来源安装实例 code
   - `createFrom` (`string (date-time)`): 受理时间范围起（含，UTC）
   - `createTo` (`string (date-time)`): 受理时间范围止（含，UTC）
