@@ -669,6 +669,7 @@ OMS SKU 单位换算保存请求。
 #### `ProductPairingDetailResponse.MasterVariantSummary`
 - `id` (`string (int64)`)
 - `bundle` (`boolean`)
+- `enabled` (`boolean`): 商品与 SKU 都启用。没启用的不能新增渠道映射，已有的保留
 - `productId` (`string (int64)`)
 - `sku` (`string`): 主商品规格 SKU
 - `name` (`string`): 主商品规格名称

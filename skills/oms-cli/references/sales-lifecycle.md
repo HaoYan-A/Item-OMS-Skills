@@ -33,7 +33,7 @@ oms sales-orders create --data @prepared-order.json
 
 只有预检结果中无候选的新增 SKU 才能使用 `--create-sku <sku>`。每个 SKU 都要显式重复给出，`--yes` 不代表允许快建商品。`plannedQuickCreates` 和预备文件明确保存 SKU、名称、原价、币种、下单单位和对应行号。重新提交时任一身份字段变化都会被拒绝。同一个新 SKU 出现多行时，定义完全相同才合并为一次快建，名称、价格、币种或单位不同会阻断。
 
-商品快建接口固定创建基础单位 `EA`，不配置换算。新 SKU 的 `orderedUomCode` 只能为空或 `EA`。`BOX` 等其他单位会在无写入的预检阶段阻断。先在商品目录建品并配置单位换算，再将现有 `masterVariantId` 写入订单输入。
+商品快建接口固定创建基础单位 `EA`，不配置换算，建好就是启用状态。新 SKU 的 `orderedUomCode` 只能为空或 `EA`。`BOX` 等其他单位会在无写入的预检阶段阻断。先在商品目录建品并配置单位换算，再将现有 `masterVariantId` 写入订单输入。
 
 ```bash
 oms sales-orders create --data @prepared-order.json --create-sku NEW-SKU --yes

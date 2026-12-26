@@ -68,6 +68,6 @@ oms catalog location-uom-upsert --data '{"variantLocationId":"207000000000000006
 oms product-pairings auto-pairing-setting-update --data '{"channelEnabled":true,"locationEnabled":false}'
 ```
 
-示例 ID 与换算数量仅展示输入形状，须来自本轮查询/用户明确提供。渠道 upsert 两形态二选一：`channelListingId`，或 `salesChannelId+channelSku`；不能一起传，也不能偷偷解绑已归属其他 SKU 的 listing。仓绑定改绑用 update，不用再次 upsert。UOM 是真实包装关系，不能凭单位名称猜换算；兼容字段 `quantityInOmsUom/isDefaultInventoryUom/isDefaultOutboundUom` 保存时被后端忽略，默认出库用专门命令。
+示例 ID 与换算数量仅展示输入形状，须来自本轮查询/用户明确提供。渠道 upsert 两形态二选一：`channelListingId`，或 `salesChannelId+channelSku`；不能一起传，也不能偷偷解绑已归属其他 SKU 的 listing。新建渠道映射或换到别的商品时，目标商品和 SKU 都要启用，否则会被拒绝；已有映射只改单位不受影响。仓绑定改绑用 update，不用再次 upsert。UOM 是真实包装关系，不能凭单位名称猜换算；兼容字段 `quantityInOmsUom/isDefaultInventoryUom/isDefaultOutboundUom` 保存时被后端忽略，默认出库用专门命令。
 
 本次发布可用 publishDraft.channelFields 按用户选择覆盖规格和属性，不必先创建共享映射。先查询 field-schema；合法 sourceOptionName/sourceAttributeId 仅豁免对应缺映射。详见 [图片与渠道发布](catalog-publish-media.md)。

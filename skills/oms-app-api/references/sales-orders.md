@@ -1,6 +1,6 @@
 # 销售订单（核心单据、选品、附件与看板）
 
-> 涵盖：销售订单 CRUD、预检/确认/取消/恢复、支付与退款台账、选品、附件与面单、销售仪表盘。共 **37** 个端点、**68** 个本域 DTO。
+> 涵盖：销售订单 CRUD、预检/确认/取消/恢复、支付与退款台账、选品、附件与面单、销售仪表盘。共 **37** 个端点、**69** 个本域 DTO。
 > 认证、公共请求头、`RespData<T>` / `RespPage<T>` 响应壳与数据类型约定见 `../SKILL.md`；跨多域共用 DTO 见 [common-schemas.md](common-schemas.md)。
 
 ## 接口目录
@@ -928,7 +928,7 @@ coveredQty counts original units. qty counts substitute units after applying the
 #### `SalesOrderItemRequest`
 订单行项
 - `id` (`string (int64)`): 现有行项 ID —— update 路径透传, create 路径不传。 传入时仓储层按 ID 做"原地 update"匹配, 保证 sales_order_item.id 在编辑前后保持稳定, 让 fulfillment_order_line.salesOrderLineId 反向指针不失效, diff 能正确派出 UPDATE_LINE_QTY 而不是 SOURCE_LINE_REMOVED + SOURCE_LINE_ADDED 噪音。 三种取值含义: 非 null 且匹配现存行 → 原地 update 该行字段(行级 @Version 乐观锁回填校验)；非 null 但不在现存行中 → 视为请求伪造, 仓储层兜底当作新增(不抛错, 老前端误传过期 id 时不影响业务)；null → 新增行(分配新雪花 ID) CONFIRMED 状态下, DomainService 会按 (id, sku) 做守卫: 同 id 不允许换 SKU(必须取消行 + 新增行), 见 `ERR_CONFIRMED_SKU_IMMUTABLE`。
-- `masterVariantId` (`string (int64)`): 商品主数据 SKU（master_variant）的内部 ID。 手动建单路径推荐由前端 picker 传入；插件导入路径不传，由后端按 channel_listing resolve 后自动填充。传入时应用层会校验该 ID 存在且属于当前 merchant，否则抛 `400_100_004`。
+- `masterVariantId` (`string (int64)`): 商品主数据 SKU（master_variant）的内部 ID。 手动建单路径推荐由前端 picker 传入；插件导入路径不传，由后端按 channel_listing resolve 后自动填充。传入时应用层会校验该 ID 存在且属于当前 merchant，否则抛 `400_100_004`；新加的行、换了商品的行还要求商品已启用，否则抛 `400_100_152`。
 - `sku*` (`string`): SKU 编码
 - `productName` (`string`): 商品名称
 - `variantName` (`string`): 规格名称
@@ -990,7 +990,16 @@ coveredQty counts original units. qty counts substitute units after applying the
 - `warehouseSkus` (`string[]`): 仓库 SKU 列表（详情接口回填）：该变体在各仓的货号去重后合并。空列表=主变体存在但无仓库货号映射；字段为 null=未关联主变体（masterVariantId 为空）
 - `masterSku` (`string`): OMS 主数据 SKU（详情接口回填）：masterVariantId 对应的主变体 SKU；未关联主变体时为 null
 - `channelListingId` (`string (int64)`): 渠道商品刊登 ID（详情接口回填）：即 channel_listing.id，前端据此直接调 catalog 配对端点；listing 不存在时为 null
+- `unavailableProduct` (`SalesOrderItemResponse.UnavailableProduct`): 没关联商品的原因（详情接口回填）：OMS 有这件商品，但它是草稿、停用或已归档。已关联的行、OMS 真的没有这件商品、订单已取消或已关闭时为 null
 - `extraAttributes` (`map<string, object>`): 扩展属性
+
+#### `SalesOrderItemResponse.UnavailableProduct`
+有这件商品，但它现在不能用。
+- `masterProductId` (`string (int64)`): OMS 主数据 master_product.id
+- `masterVariantId` (`string (int64)`): OMS 主数据 master_variant.id
+- `sku` (`string`): OMS SKU
+- `status` (`string`): 商品状态：DRAFT 草稿 / INACTIVE 停用 / ARCHIVED 已归档
+- `linksWhenEnabled` (`boolean`): 为 true 时，商品启用或恢复后这一行会自动关联；为 false 时只是 SKU 相同、没有映射，可能要人工关联
 
 #### `SalesOrderLabelsRequest`
 在销售订单上挂一套面单：面单文件先经 `POST /app-api/v1/files/upload?isNonExpire=true` 逐张上传拿到文件 id。

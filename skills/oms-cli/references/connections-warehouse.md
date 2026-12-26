@@ -69,7 +69,7 @@ oms connections warehouses product-push-variant <installationCode> <variantId> -
 oms connections warehouses product-push-by-product <productId>
 ```
 
-只推在售单品、规格与实物组套；OMS 停用/归档会推成停用，不删除仓库商品。
+只推启用的单品、规格与实物组套。商品停用或归档后不再推送，也不通知仓库，仓库里的商品保持原样；重新启用后自动重新推送。
 
 ## 第 4 节 仓库开关（OMS 本地能力控制）
 

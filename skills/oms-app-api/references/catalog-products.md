@@ -1,6 +1,6 @@
 # 商品主数据、耗材、尺码表与缺货替代
 
-> 涵盖：主商品(SPU)、主 SKU(Variant)、商品/仓库商品导入、商品视角库存、耗材、尺码表、图片代理、缺货替代规则。共 **57** 个端点、**84** 个本域 DTO。
+> 涵盖：主商品(SPU)、主 SKU(Variant)、商品/仓库商品导入、商品视角库存、耗材、尺码表、图片代理、缺货替代规则。共 **64** 个端点、**93** 个本域 DTO。
 > 认证、公共请求头、`RespData<T>` / `RespPage<T>` 响应壳与数据类型约定见 `../SKILL.md`；跨多域共用 DTO 见 [common-schemas.md](common-schemas.md)。
 
 ## 接口目录
@@ -61,17 +61,24 @@
   - `POST /app-api/v1/catalog/variants/{id}/archive` — 归档 variant
   - `PATCH /app-api/v1/catalog/variants/{id}/locked-fields` — 锁/解锁 variant 字段
   - `POST /app-api/v1/catalog/variants/{id}/sync` — OUTBOUND 手动同步 —— MVP 禁用，Phase 2 开启
-- **Catalog 主商品**（11）
+- **Catalog 主商品**（18）
   - `GET /app-api/v1/catalog/products` — 分页查询主商品
   - `POST /app-api/v1/catalog/products` — 创建主商品（含 N variants）
   - `GET /app-api/v1/catalog/products/{id}` — 主商品详情（含 variants 聚合）
   - `PUT /app-api/v1/catalog/products/{id}` — 更新主商品（乐观锁）
-  - `POST /app-api/v1/catalog/products/{id}/archive` — 归档主商品（级联归档 variants）
+  - `DELETE /app-api/v1/catalog/products/{id}` — 删除商品与全部 SKU，不能恢复；启用中、有过单据、有库存或被引用时拒绝（乐观锁）
+  - `POST /app-api/v1/catalog/products/{id}/archive` — 归档主商品与全部 SKU（解除渠道映射，保留仓库映射与单位）
   - `PUT /app-api/v1/catalog/products/{id}/bundle` — 原子更新组套商品、组套 SKU 与 BOM（乐观锁）
+  - `GET /app-api/v1/catalog/products/{id}/deletion-check` — 商品能不能删除、被什么挡住，以及删除时会一起清掉什么
+  - `POST /app-api/v1/catalog/products/{id}/disable` — 停用主商品与未归档的 SKU（乐观锁）
+  - `POST /app-api/v1/catalog/products/{id}/enable` — 启用主商品与未归档的 SKU（草稿会检查必填项，乐观锁）
   - `PATCH /app-api/v1/catalog/products/{id}/locked-fields` — 锁/解锁主商品字段（乐观锁）
+  - `POST /app-api/v1/catalog/products/{id}/restore` — 恢复归档商品与选中的 SKU，变为启用（乐观锁）
+  - `GET /app-api/v1/catalog/products/{id}/restore-options` — 已归档的 SKU 哪些能恢复、不能恢复的原因
+  - `GET /app-api/v1/catalog/products/{id}/status-impact` — 停用、归档前要提示的情况：在手库存、把它当组件的组套
   - `PUT /app-api/v1/catalog/products/{id}/variant-matrix` — 同步主商品与 SKU 矩阵（乐观锁）
   - `GET /app-api/v1/catalog/products/management-summary` — 商品管理列表统计
-  - `POST /app-api/v1/catalog/products/quick-create-variant` — 快建商品（SIMPLE + DRAFT，供销售订单手填商品流程使用）
+  - `POST /app-api/v1/catalog/products/quick-create-variant` — 快建商品（SIMPLE，直接启用，供销售订单手填商品流程使用）
   - `POST /app-api/v1/catalog/products/quick-create-variants` — 批量快建商品（单事务 N 条，任一失败全回滚，省 N × HTTP RTT）
 
 ## 接口详情
@@ -348,7 +355,12 @@
 - **Body** (`application/json`, 必填): `MasterProductUpdateRequest`
 - **Response** (`RespData.data`): `boolean`
 
-#### `POST /app-api/v1/catalog/products/{id}/archive` — 归档主商品（级联归档 variants）
+#### `DELETE /app-api/v1/catalog/products/{id}` — 删除商品与全部 SKU，不能恢复；启用中、有过单据、有库存或被引用时拒绝（乐观锁）
+- **Path 参数**: `id*` (`string (int64)`)
+- **Query 参数**: `version*` (`int32`)
+- **Response** (`RespData.data`): `boolean`
+
+#### `POST /app-api/v1/catalog/products/{id}/archive` — 归档主商品与全部 SKU（解除渠道映射，保留仓库映射与单位）
 - **Path 参数**: `id*` (`string (int64)`)
 - **Response** (`RespData.data`): `boolean`
 
@@ -357,10 +369,37 @@
 - **Body** (`application/json`, 必填): `MasterProductBundleUpdateRequest`
 - **Response** (`RespData.data`): `MasterProductDetailResponse`
 
+#### `GET /app-api/v1/catalog/products/{id}/deletion-check` — 商品能不能删除、被什么挡住，以及删除时会一起清掉什么
+- **Path 参数**: `id*` (`string (int64)`)
+- **Response** (`RespData.data`): `ProductDeletionCheckResult`
+
+#### `POST /app-api/v1/catalog/products/{id}/disable` — 停用主商品与未归档的 SKU（乐观锁）
+- **Path 参数**: `id*` (`string (int64)`)
+- **Body** (`application/json`, 必填): `MasterProductVersionRequest`
+- **Response** (`RespData.data`): `boolean`
+
+#### `POST /app-api/v1/catalog/products/{id}/enable` — 启用主商品与未归档的 SKU（草稿会检查必填项，乐观锁）
+- **Path 参数**: `id*` (`string (int64)`)
+- **Body** (`application/json`, 必填): `MasterProductVersionRequest`
+- **Response** (`RespData.data`): `boolean`
+
 #### `PATCH /app-api/v1/catalog/products/{id}/locked-fields` — 锁/解锁主商品字段（乐观锁）
 - **Path 参数**: `id*` (`string (int64)`)
 - **Body** (`application/json`, 必填): `LockedFieldsPatchRequest`
 - **Response** (`RespData.data`): `boolean`
+
+#### `POST /app-api/v1/catalog/products/{id}/restore` — 恢复归档商品与选中的 SKU，变为启用（乐观锁）
+- **Path 参数**: `id*` (`string (int64)`)
+- **Body** (`application/json`, 必填): `MasterProductRestoreRequest`
+- **Response** (`RespData.data`): `boolean`
+
+#### `GET /app-api/v1/catalog/products/{id}/restore-options` — 已归档的 SKU 哪些能恢复、不能恢复的原因
+- **Path 参数**: `id*` (`string (int64)`)
+- **Response** (`RespData.data`): `ProductRestoreOptionsResult`
+
+#### `GET /app-api/v1/catalog/products/{id}/status-impact` — 停用、归档前要提示的情况：在手库存、把它当组件的组套
+- **Path 参数**: `id*` (`string (int64)`)
+- **Response** (`RespData.data`): `ProductStatusImpactResult`
 
 #### `PUT /app-api/v1/catalog/products/{id}/variant-matrix` — 同步主商品与 SKU 矩阵（乐观锁）
 - **Path 参数**: `id*` (`string (int64)`)
@@ -370,7 +409,7 @@
 #### `GET /app-api/v1/catalog/products/management-summary` — 商品管理列表统计
 - **Response** (`RespData.data`): `MasterProductManagementSummaryResponse`
 
-#### `POST /app-api/v1/catalog/products/quick-create-variant` — 快建商品（SIMPLE + DRAFT，供销售订单手填商品流程使用）
+#### `POST /app-api/v1/catalog/products/quick-create-variant` — 快建商品（SIMPLE，直接启用，供销售订单手填商品流程使用）
 - **Body** (`application/json`, 必填): `CatalogQuickCreateRequest`
 - **Response** (`RespData.data`): `CatalogQuickCreateResult`
 
@@ -509,7 +548,7 @@ BOM 配置
 - `typeCount` (`int64 (number | string)`)
 
 #### `CatalogQuickCreateRequest`
-销售订单"手填商品"快建入参。 前端在用户提交订单前，对每个未绑定 master_variant 的行单独调一次本端点 拿到 master_variant_id 再带进 SO 创建请求。落地的商品状态为 DRAFT， 用户后续可在商品页激活。
+销售订单"手填商品"快建入参。 前端在用户提交订单前，对每个未绑定 master_variant 的行单独调一次本端点 拿到 master_variant_id 再带进 SO 创建请求。建好的商品直接启用。
 - `sku*` (`string`): 长度: [0, 128]；SKU——variant.sku 与 product.code 都取此值
 - `name*` (`string`): 长度: [0, 255]；商品名——同时用作 product.name 与 variant.name
 - `basePrice` (`number`): 默认价格
@@ -647,7 +686,7 @@ locked_fields 字段锁补丁请求（master_product / master_variant 共用）�
 - `categoryId` (`string (int64)`)
 - `categoryName` (`string`): 类目冗余名称，仅兼容随 ID 传入；不能单独用自由文本归类
 - `clearCategory` (`boolean`): 仅 true 表示主动清空类目；不可与 categoryId 同时传入
-- `status` (`string`): 状态：DRAFT / ACTIVE / INACTIVE；ARCHIVED 只能通过归档按钮进入
+- `status` (`string`): 状态：DRAFT / ACTIVE / INACTIVE；启用过的不能退回 DRAFT，草稿不能直接改成 INACTIVE；归档、恢复走单独的接口
 - `productType` (`string`): 产品类型：PHYSICAL_PRODUCT / VIRTUAL_PRODUCT / SERVICE_PRODUCT / GIFT_PRODUCT / SAMPLE_PRODUCT / MATERIAL_PRODUCT / OTHER
 - `customProductType` (`string`): 自定义产品类型名称，仅 productType=OTHER 时填写
 - `keywords` (`string[]`): 商品关键词/标签数组
@@ -703,7 +742,7 @@ locked_fields 字段锁补丁请求（master_product / master_variant 共用）�
 - `categoryId` (`string (int64)`): 有效系统类目 ID，可空；不默认归入其他
 - `categoryName` (`string`): 类目冗余名称，仅兼容随 ID 传入；名称以后端标准类目为准
 - `familyId` (`string (int64)`): 商品类型 ID；为空表示不使用模板的自由模式
-- `status` (`string`): 状态：DRAFT / ACTIVE / INACTIVE；ARCHIVED 只能通过归档按钮进入
+- `status` (`string`): 状态：DRAFT / ACTIVE，为空默认 DRAFT；新建不能直接停用
 - `options` (`map<string, object>[]`): options 维度定义（≤ 3 个），SIMPLE 商品可空
 - `attributes` (`map<string, object>[]`): 商品级通用属性数组，不用于 SKU 变体轴
 - `customAttributes` (`map<string, object>`): 扁平扩展属性（插件扩展字段汇总）
@@ -779,6 +818,11 @@ MasterProduct 详情响应。 包含 variants 聚合 + locked_fields 全量回�
 - `productCount` (`int64 (number | string)`): 未归档商品数
 - `variantCount` (`int64 (number | string)`): 未归档 SKU 数
 - `channelMountCount` (`int64 (number | string)`): 未归档 SKU 的渠道挂载数
+
+#### `MasterProductRestoreRequest`
+恢复归档商品：必须写明恢复哪些 SKU，不传不会默认全部恢复。
+- `version*` (`int32`): 乐观锁版本号
+- `variantIds*` (`string (int64)[]`): 要恢复的 SKU ID，不能为空；能恢复哪些先查 restore-options
 
 #### `MasterProductSizeChartCellRequest`
 测量单元格列表
@@ -856,7 +900,7 @@ MasterProduct 详情响应。 包含 variants 聚合 + locked_fields 全量回�
 - `categoryId` (`string (int64)`): 有效系统类目 ID；null 表示不修改，原 ID 回传也视为未修改
 - `categoryName` (`string`): 类目冗余名称，仅兼容随 ID 传入；不能单独用自由文本归类
 - `clearCategory` (`boolean`): 仅 true 表示主动清空类目；不可与 categoryId 同时传入
-- `status` (`string`): 状态：DRAFT / ACTIVE / INACTIVE；ARCHIVED 只能通过归档按钮进入
+- `status` (`string`): 状态：DRAFT / ACTIVE / INACTIVE；启用过的不能退回 DRAFT，草稿不能直接改成 INACTIVE；归档、恢复走单独的接口
 - `productType` (`string`): 产品类型：PHYSICAL_PRODUCT / VIRTUAL_PRODUCT / SERVICE_PRODUCT / GIFT_PRODUCT / SAMPLE_PRODUCT / MATERIAL_PRODUCT / OTHER
 - `customProductType` (`string`): 自定义产品类型名称，仅 productType=OTHER 时填写
 - `keywords` (`string[]`): 商品关键词/标签数组
@@ -918,7 +962,7 @@ MasterProduct 详情响应。 包含 variants 聚合 + locked_fields 全量回�
 - `categoryId` (`string (int64)`)
 - `categoryName` (`string`): 类目冗余名称，仅兼容随 ID 传入；不能单独用自由文本归类
 - `clearCategory` (`boolean`): 仅 true 表示主动清空类目；不可与 categoryId 同时传入
-- `status` (`string`): 状态：DRAFT / ACTIVE / INACTIVE；ARCHIVED 只能通过归档按钮进入
+- `status` (`string`): 状态：DRAFT / ACTIVE / INACTIVE；启用过的不能退回 DRAFT，草稿不能直接改成 INACTIVE；归档、恢复走单独的接口
 - `productType` (`string`): 产品类型：PHYSICAL_PRODUCT / VIRTUAL_PRODUCT / SERVICE_PRODUCT / GIFT_PRODUCT / SAMPLE_PRODUCT / MATERIAL_PRODUCT / OTHER
 - `customProductType` (`string`): 自定义产品类型名称，仅 productType=OTHER 时填写
 - `keywords` (`string[]`): 商品关键词/标签数组
@@ -936,6 +980,10 @@ MasterProduct 详情响应。 包含 variants 聚合 + locked_fields 全量回�
 - `productClass` (`string`): 商品分类：SIMPLE / VARIATION_PARENT；两者可互相转换，不支持与 BUNDLE 互转
 - `knownVariantVersions*` (`VariantVersionRequest[]`): 进入编辑页时全部非归档 SKU 的 id/version 快照
 - `variants*` (`MasterProductVariantMatrixItemRequest[]`): 目标 SKU 矩阵行集合
+
+#### `MasterProductVersionRequest`
+启用、停用商品：只带版本号，和当前不一致就拦（防止覆盖别人刚做的改动）。
+- `version*` (`int32`): 乐观锁版本号
 
 #### `MasterVariantCreateRequest`
 variants 集合（至少 1 个）
@@ -969,7 +1017,7 @@ variants 集合（至少 1 个）
 - `customAttributes` (`map<string, object>`): 扁平扩展属性
 - `extraAttributes` (`map<string, object>`): 扩展 JSON
 - `dynamicFields` (`map<string, object>`): 动态字段，只保存通用 SKU 结构之外的渠道特殊要求
-- `status` (`string`): 状态：ACTIVE / INACTIVE；为空默认 ACTIVE
+- `status` (`string`): 状态：ACTIVE / INACTIVE；为空时，停用商品下默认 INACTIVE，其余默认 ACTIVE
 - `warehouseAttributes` (`VariantWarehouseAttributesRequest`): 仓储属性；不传则全部未设置
 
 #### `MasterVariantDetailResponse`
@@ -1097,7 +1145,7 @@ MasterVariant 详情响应（端点 #8）。 Stage 2 暂不返回 channelListing
 - `costPrice` (`number`): 成本价
 - `currency` (`string`): 币种
 - `defaultImageUrl` (`string`): 默认主图
-- `status` (`string`): 状态：ACTIVE / INACTIVE
+- `status` (`string`): 状态：ACTIVE / INACTIVE；全部 SKU 停用时商品随之停用，有一个启用商品就是启用
 - `sortOrder` (`int32`): 排序权重
 - `customAttributes` (`map<string, object>`): 扁平扩展属性
 - `extraAttributes` (`map<string, object>`): 扩展 JSON
@@ -1117,6 +1165,31 @@ MasterVariant 详情响应（端点 #8）。 Stage 2 暂不返回 channelListing
 - `schemaJson` (`string`): JSON Schema 字符串
 - `uiHint` (`string`): UI 提示 JSON 字符串
 - `status` (`string`): 状态：ACTIVE / DEPRECATED / DISABLED
+
+#### `ProductDeletionCheckResult`
+商品现在能不能删除、被什么挡住，以及删除时会一起清掉什么。
+- `productId` (`string (int64)`): 商品 ID
+- `version` (`int32`): 商品当前版本号，删除时原样带回
+- `deletable` (`boolean`): 现在能不能删除
+- `blockedReason` (`string`): 不能删除的原因；能删除时为空
+- `documents` (`ProductDeletionDocument[]`): 用过这件商品的单据，每类一项；没有为空列表
+- `hasStock` (`boolean`): 任一仓库还有在手、占用或在途库存
+- `bundles` (`ProductStatusImpactBundle[]`): 把它当组件的组套，含已归档的
+- `substitutionRuleSkus` (`string[]`): 用到它的替代规则，给的是规则里原商品的 SKU
+- `cleanup` (`ProductDeletionCleanup`): 删除时会一起清掉的设置条数
+
+#### `ProductDeletionCleanup`
+删除时会一起清掉的设置条数
+- `channelMappings` (`int32`): 渠道映射
+- `warehouseMappings` (`int32`): 仓库映射
+- `retailerSkuMappings` (`int32`): 零售商货号映射
+- `retailerOwnerRules` (`int32`): 含这件商品的零售商货主规则
+- `supplierRelations` (`int32`): 供货关系
+
+#### `ProductDeletionDocument`
+用过这件商品的单据，每类一项；没有为空列表
+- `type` (`string`): 枚举: `SALES_ORDER | FULFILLMENT_ORDER | OUTBOUND_ORDER | INBOUND_ORDER | PURCHASE_ORDER | TRANSFER_ORDER | INVENTORY_COST`；单据类型
+- `documentNos` (`string[]`): 单号，最多 3 个；库存成本流水没有单号，为空列表
 
 #### `ProductImportPreviewResponse`
 Product Excel import preview
@@ -1142,6 +1215,37 @@ Errors that block the import, ordered by row
 - `rowNumber` (`int32`): Excel row number; the header is row 1
 - `column` (`string`): Column header; empty when the error is not about one column
 - `message` (`string`): Localized reason
+
+#### `ProductRestoreOptionSku`
+全部已归档的 SKU，最近归档的在前
+- `id` (`string (int64)`): SKU ID
+- `sku` (`string`): SKU
+- `name` (`string`): SKU 名称
+- `selectedOptions` (`map<string, object>`): 规格取值
+- `archivedAt` (`string (date-time)`): 归档时间
+- `restorable` (`boolean`): 这个 SKU 现在能不能恢复
+- `blockedReason` (`string`): 不能恢复的原因；能恢复时为空
+- `selectedByDefault` (`boolean`): 建议默认勾选
+- `conflictsWith` (`string (int64)[]`): 不能和它一起恢复的 SKU ID（规格组合或 SKU 相同）
+
+#### `ProductRestoreOptionsResult`
+归档商品能恢复哪些 SKU，以及不能恢复的原因。
+- `productId` (`string (int64)`): 商品 ID
+- `version` (`int32`): 商品当前版本号，恢复时原样带回
+- `restorable` (`boolean`): 整件商品现在能不能恢复
+- `blockedReason` (`string`): 整件不能恢复的原因；能恢复时为空
+- `skus` (`ProductRestoreOptionSku[]`): 全部已归档的 SKU，最近归档的在前
+
+#### `ProductStatusImpactBundle`
+把它当组件的组套，不含已归档的组套
+- `productId` (`string (int64)`): 组套商品 ID
+- `sku` (`string`): 组套 SKU
+- `name` (`string`): 组套商品名称
+
+#### `ProductStatusImpactResult`
+停用、归档之前要让用户知道的情况，只提示不拦。
+- `onHandQuantity` (`number`): 全部 SKU 在各仓的在手总量
+- `bundles` (`ProductStatusImpactBundle[]`): 把它当组件的组套，不含已归档的组套
 
 #### `SubstituteView`
 原商品下的一个替代商品。

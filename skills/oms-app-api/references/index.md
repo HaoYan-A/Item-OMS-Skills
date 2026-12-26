@@ -1,6 +1,6 @@
 # Item OMS `/app-api` 与 `/gtm-api` 接口速查索引
 
-> 共 **982** 个端点，覆盖 **28** 个业务分册。不确定归属分册时，可用关键词或路径前缀直接检索本文件，再打开对应分册查看参数与 DTO 定义。
+> 共 **989** 个端点，覆盖 **28** 个业务分册。不确定归属分册时，可用关键词或路径前缀直接检索本文件，再打开对应分册查看参数与 DTO 定义。
 
 ## 账号、IAM 与商户管理 — [account-merchant.md](account-merchant.md)（45）
 
@@ -50,7 +50,7 @@
 - `PUT /app-api/v1/account/preference` — 写入当前用户偏好
 - `PUT /app-api/v1/account/profile` — 账户页合并保存：本地偏好 + IAM 改姓名（IAM 失败回滚偏好）
 
-## 商品主数据、耗材、尺码表与缺货替代 — [catalog-products.md](catalog-products.md)（57）
+## 商品主数据、耗材、尺码表与缺货替代 — [catalog-products.md](catalog-products.md)（64）
 
 - `GET /app-api/v1/catalog/agent/images/proxy` — 代理拉取 DI 图片并按检测到的 Content-Type 输出（公开端点，免认证）
 - `GET /app-api/v1/catalog/consumables` — 分页查询耗材
@@ -68,16 +68,23 @@
 - `POST /app-api/v1/catalog/products` — 创建主商品（含 N variants）
 - `GET /app-api/v1/catalog/products/{id}` — 主商品详情（含 variants 聚合）
 - `PUT /app-api/v1/catalog/products/{id}` — 更新主商品（乐观锁）
-- `POST /app-api/v1/catalog/products/{id}/archive` — 归档主商品（级联归档 variants）
+- `DELETE /app-api/v1/catalog/products/{id}` — 删除商品与全部 SKU，不能恢复；启用中、有过单据、有库存或被引用时拒绝（乐观锁）
+- `POST /app-api/v1/catalog/products/{id}/archive` — 归档主商品与全部 SKU（解除渠道映射，保留仓库映射与单位）
 - `PUT /app-api/v1/catalog/products/{id}/bundle` — 原子更新组套商品、组套 SKU 与 BOM（乐观锁）
+- `GET /app-api/v1/catalog/products/{id}/deletion-check` — 商品能不能删除、被什么挡住，以及删除时会一起清掉什么
+- `POST /app-api/v1/catalog/products/{id}/disable` — 停用主商品与未归档的 SKU（乐观锁）
+- `POST /app-api/v1/catalog/products/{id}/enable` — 启用主商品与未归档的 SKU（草稿会检查必填项，乐观锁）
 - `PATCH /app-api/v1/catalog/products/{id}/locked-fields` — 锁/解锁主商品字段（乐观锁）
+- `POST /app-api/v1/catalog/products/{id}/restore` — 恢复归档商品与选中的 SKU，变为启用（乐观锁）
+- `GET /app-api/v1/catalog/products/{id}/restore-options` — 已归档的 SKU 哪些能恢复、不能恢复的原因
+- `GET /app-api/v1/catalog/products/{id}/status-impact` — 停用、归档前要提示的情况：在手库存、把它当组件的组套
 - `PUT /app-api/v1/catalog/products/{id}/variant-matrix` — 同步主商品与 SKU 矩阵（乐观锁）
 - `GET /app-api/v1/catalog/products/{productId}/size-chart` — 获取商品尺码表
 - `PUT /app-api/v1/catalog/products/{productId}/size-chart` — 保存商品尺码表
 - `DELETE /app-api/v1/catalog/products/{productId}/size-chart` — 删除商品尺码表
 - `POST /app-api/v1/catalog/products/{productId}/variants` — 在指定 product 下追加 variant
 - `GET /app-api/v1/catalog/products/management-summary` — 商品管理列表统计
-- `POST /app-api/v1/catalog/products/quick-create-variant` — 快建商品（SIMPLE + DRAFT，供销售订单手填商品流程使用）
+- `POST /app-api/v1/catalog/products/quick-create-variant` — 快建商品（SIMPLE，直接启用，供销售订单手填商品流程使用）
 - `POST /app-api/v1/catalog/products/quick-create-variants` — 批量快建商品（单事务 N 条，任一失败全回滚，省 N × HTTP RTT）
 - `GET /app-api/v1/catalog/size-chart-templates` — 分页查询尺码表模板
 - `POST /app-api/v1/catalog/size-chart-templates` — 创建尺码表模板

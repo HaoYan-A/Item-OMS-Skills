@@ -553,7 +553,7 @@ The upstream response, passed through unchanged
 - `bodyBase64` (`string`): Response body when it is binary, base64-encoded
 
 #### `RequiredScopeView`
-「插件装进来后能对你 OMS 数据做什么」的单条权限展示项。 marketplace 安装授权弹框 / 详情页「权限声明」给商户看的「知情同意」用它渲染。 `code` 是插件 manifest 声明的 OMS INBOUND scope（如 `sales.order.import.v1`），`description` 是**平台权威**的 中英描述——取自 `OmsApiScopeCatalog`，不是插件自己写的文案，杜绝插件把 「删除你的商品」粉饰成「优化目录」骗授权。 样例： { "code": "catalog.product.delete.v1", "description": { "zh-CN": "删除 OMS 商品目录中的商品", "en": "Delete products from the OMS catalog" } }
+「插件装进来后能对你 OMS 数据做什么」的单条权限展示项。 marketplace 安装授权弹框 / 详情页「权限声明」给商户看的「知情同意」用它渲染。 `code` 是插件 manifest 声明的 OMS INBOUND scope（如 `sales.order.import.v1`），`description` 是**平台权威**的 中英描述——取自 `OmsApiScopeCatalog`，不是插件自己写的文案，杜绝插件把 「删除你的商品」粉饰成「优化目录」骗授权。 样例： { "code": "catalog.product.delete.v1", "description": { "zh-CN": "通知 OMS 渠道上的商品已经删除", "en": "Tell OMS that a sales channel product was deleted" } }
 - `code` (`string`): 插件 manifest 声明的 OMS INBOUND scope 码，例：sales.order.import.v1
 - `description` (`map<string, string>`): 平台权威的中英文权限描述（取自 scope 目录，不用插件自述文案）；scope 未登记时为 null
 

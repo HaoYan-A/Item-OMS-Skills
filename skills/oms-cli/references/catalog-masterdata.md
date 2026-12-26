@@ -17,7 +17,7 @@
 | variant-create <productId>, variant-update <id> | 添加 SKU / 修改 SKU；更新带最新 version |
 | variant-matrix-update <productId> | `--data --yes` 全量矩阵；带商品 version、全部非归档 SKU 的 knownVariantVersions 及目标 variants，未保留 SKU 可能被归档 |
 | bundle-update <productId> | `--data --yes` 原子更新商品、bundleVariant、bundleBom；各版本取详情，不能用普通矩阵代替 |
-| archive <productId>, variant-archive <id> | `--yes` 归档；商品归档影响其 SKU，不是物理删除 |
+| archive <productId>, variant-archive <id> | `--yes` 归档；商品归档会连同全部 SKU，解除渠道映射，保留仓库映射和单位，不是物理删除，以后可以恢复 |
 | product-locked-fields-update <productId>, variant-locked-fields-update <id> | `--data` 的 add/remove 字段锁；按详情携带 version，不能猜锁字段 |
 | consumables, consumable <id> | 耗材分页列表/详情；列表支持 `--type`、`--status`、`--keyword`、`--page`、`--size`，仅查询无耗材写命令 |
 | brands, brand <id>, brands-active | 品牌列表/详情/有效候选 |
@@ -62,13 +62,15 @@ oms catalog archive 2070000000000000001 --yes
 
 ## 第 3 节 可发布状态的逐 SKU 检查
 
-当前 `MasterProductApplicationService.validatePublishableVariant` 对 ACTIVE/INACTIVE 商品的每个 SKU 检查下列11项。Agent 应一次展示缺项清单；后端只报首个缺项，不能为探测而反复尝试真实创建。下面是当前创建/状态校验契约，不代表渠道全部要求；规则变化以对应接口为准。
+保存后状态是 ACTIVE 的商品，每个 SKU 检查下列11项；DRAFT、INACTIVE 不检查。Agent 应一次展示缺项清单；后端只报首个缺项，不能为探测而反复尝试真实创建。下面是当前创建/状态校验契约，不代表渠道全部要求；规则变化以对应接口为准。
 
 | 类别 | 必填字段 |
 |---|---|
 | 基本（3项） | `sku`、`name`、`uomCode` |
 | 价格（2项） | `basePrice`、`currency` |
 | 重量尺寸（6项） | `weight`、`weightUom`、`length`、`width`、`height`、`dimensionUom` |
+
+状态只能这样变：DRAFT → ACTIVE，ACTIVE ↔ INACTIVE，ACTIVE/INACTIVE → 归档，归档 → 恢复成 ACTIVE；启用过的不能退回 DRAFT，新建只能是 DRAFT 或 ACTIVE。停用用 `product-update` 传 `status:"INACTIVE"`，全部未归档 SKU 一起停用；传 `status:"ACTIVE"` 改回启用时照样检查这11项。资料不全的停用商品、恢复已归档商品、永久删除商品，CLI 没有对应命令，引导用户到 OMS 商品详情页操作，不为了启用编造缺项。
 
 顶层另需 code/name/productClass 和非空 variants；SIMPLE 恰好一个 SKU、selectedOptions 省略或为空。商品未传 status 默认 DRAFT，不将用户要求 ACTIVE 自动降级。不再询问或提交商品 `defaultWeight/defaultLength/...`、`defaultPackage*` 或 SKU `package*`；这些主数据字段已移除，仍须填写 SKU 自重和本体尺寸。品牌、类目、图片、条码、HS Code、产地不在这组通用11项内，但特定渠道可能要求。所有单位带明确数值口径，币种使用真实有效代码。
 

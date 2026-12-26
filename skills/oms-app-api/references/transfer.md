@@ -176,6 +176,7 @@ Variant and stock context for a transfer. Bundles cannot be transferred.
 - `imageUrl` (`string`): 商品图，没有为 null
 - `barcode` (`string`): 条码，没有为 null
 - `bundle` (`boolean`): 组套：没有自己的实物，不能调拨
+- `inactive` (`boolean`): 商品已停用：照样能调拨
 - `omsBaseUomCode` (`string`): OMS 基础单位编码，例 EA
 - `origin` (`TransferItemCandidateResult.Origin`): 调出仓库存与单位
 - `destination` (`TransferItemCandidateResult.Destination`): 调入仓参考在仓量；没选调入仓为 null

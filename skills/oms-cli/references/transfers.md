@@ -40,7 +40,7 @@ oms transfer-orders input-schema create --summary
 oms transfer-orders input-schema create --field 'lines[].quantity'
 ```
 
-搜索最多返回 50 个启用变体。选择调出仓后，默认 `AVAILABLE` 限定该仓有可用量，`ALL` 也显示缺货商品。`truncated=true` 时缩小关键词范围。`lookup` 是只读操作，一次最多精确查 200 个 SKU、条码或调出仓货号，忽略大小写。逐个检查 `candidates`，空数组表示未找到，多条时请先消除歧义。组套不可调拨。库存为空表示未知。
+搜索最多返回 50 个变体。停用的商品也会列出并标 `inactive: true`，照样能调拨。草稿和已归档的搜不到，也不能新加到调拨单。选择调出仓后，默认 `AVAILABLE` 限定该仓有可用量，`ALL` 也显示缺货商品。`truncated=true` 时缩小关键词范围。`lookup` 是只读操作，一次最多精确查 200 个 SKU、条码或调出仓货号，忽略大小写。逐个检查 `candidates`，空数组表示未找到，多条时请先消除歧义。组套不可调拨。库存为空表示未知。
 
 从候选复制 `masterVariantId`，并在 `origin.units` 中核对调出仓单位和实际货号。数量按选定单位原样提交，省略 `uomCode` 时由后端在确认时选定调出仓默认单位。同一变体同一单位只能有一行。两仓必须不同，`shippingMethod` 支持 `SP`、`LTL`、`TL`、`WILL_CALL`。调拨数量为 1 至 2147483647 的整数。
 
