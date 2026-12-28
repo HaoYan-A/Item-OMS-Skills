@@ -641,7 +641,7 @@ A PDF attached to an outbound order
 - `expirationDate` (`string (date)`): 指定到期日，纯日历日期；可空，与最低效期要求和实际发货效期独立。
 - `isGift` (`int32`): 是否赠品：0 否 / 1 是
 - `shortReasonCode` (`string`): 短装原因码，短装关闭动作按行回写，取仓库侧上报原值
-- `lineSource` (`string`): 行来源：null 订单原生 / SHIPMENT_DISCOVERED 发货回报夹带订单外商品时补建
+- `lineSource` (`string`): 行来源：null 订单原生 / SHIPMENT_DISCOVERED 发货回报夹带订单外商品时补建 / WAREHOUSE_ADDED 仓库在单上加的行
 - `unitPrice` (`number`): 单价（按 uomCode 计量单位计），币种见 unitPriceCurrency
 - `unitPriceCurrency` (`string`): 单价币种（ISO 4217）
 - `weight` (`number`): 行重量，与 weightUom 配对
@@ -661,10 +661,10 @@ A PDF attached to an outbound order
 - `externalOwnerName` (`string`): 行级货主在仓库侧的外部名称，与 externalOwnerCode 成对（派单回写映射展示标签），无标签来源为 null
 - `ownerRuleId` (`string (int64)`): 行货主由零售商货主规则定出时的规则 id；不是规则定的为 null
 - `ownerRuleScope` (`string`): 定出行货主的规则范围：ALL_PRODUCTS 全部商品 / SELECTED_PRODUCTS 指定商品；不是规则定的为 null
-- `substitutedFromVariantId` (`string (int64)`): 缺货替代：这行发的是替代商品时，顶替的原商品变体 id；不是替代行为 null
-- `substitutedFromSku` (`string`): 顶替的原商品 SKU；不是替代行为 null
-- `substitutedFromQty` (`int32`): 本行折合的原商品数量；不是替代行为 null
-- `substitutionRatio` (`int32`): 倍率：1 个原商品单位 = N 个本行单位；不是替代行为 null
+- `substitutedFromVariantId` (`string (int64)`): 原商品变体 id：这行发的不是原来要的商品时有值（自动分仓用替代商品补，或仓库换了商品）；原来的行没挂 OMS 商品时为 null
+- `substitutedFromSku` (`string`): 原商品 SKU；没换过商品的行为 null
+- `substitutedFromQty` (`int32`): 本行折合的原商品数量；没换过商品的行为 null
+- `substitutionRatio` (`int32`): 自动分仓用替代商品补时的倍率：1 个原商品单位 = N 个本行单位；没换过商品的行、仓库换了商品的行（1 换 1）为 null
 - `externalSupplierCode` (`string`): 行级供应商在仓库侧的外部编码（导入原值 / 快照带回 / 派单回写，末次交换为准）；supplierId 为空即这行没认出 OMS 供应商
 - `externalSupplierName` (`string`): 行级供应商在仓库侧的外部名称，与 externalSupplierCode 成对（派单回写映射展示标签），无标签来源为 null
 - `palletQty` (`int32`): 行级计划托盘数
@@ -919,12 +919,14 @@ A PDF attached to an outbound order
 - `eventType` (`string`): 标准作业事件（OutboundStandardEventEnum 取值），空表示纯 raw 台账
 - `reasonCode` (`string`): 异常 / 短装 / 挂起原因码
 - `reason` (`string`): 原因描述
+- `reasonMissing` (`boolean`): 仓库改了 OMS 下发单的行但没有原因，此时为 true；其他记录为 null
 - `source` (`string`): 事件来源：PLUGIN 插件上报 / OMS 本端动作
 - `creator` (`string`): 操作人（框架审计 creator，用户 id；插件上报行为系统身份或空）
 - `creatorName` (`string`): 操作人姓名：creator 是真人用户 id 时反查 IAM 得到，反查不到为 null（前端回落「手工」）
 - `creatorEmail` (`string`): 操作人邮箱：与 creatorName 同源，前端挂 hover 提示区分重名；反查不到为 null
+- `warehouseOperator` (`string`): 仓库里的操作人：只有仓库改行记录有，例 wise；客户在仓库的客户门户里改的是 Client Portal；仓库没给为 null
 - `linesPayload` (`map<string, object>[]`): 行级明细（omsLineId / quantity），空表示事件不携带行明细
-- `changedFields` (`map<string, object>[]`): 变更字段明细（field / old / new），仅 CONTENT_UPDATED 事件携带，时间线展示字段级变更
+- `changedFields` (`map<string, object>[]`): 变更字段明细（field / old / new），内容更新、行修订事件携带，时间线展示字段级变更
 - `occurredAt` (`string (date-time)`): 事件实际发生时间（UTC）
 - `createTime` (`string (date-time)`): 记录创建时间
 

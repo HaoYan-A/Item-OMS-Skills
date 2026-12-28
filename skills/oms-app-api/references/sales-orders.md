@@ -407,7 +407,7 @@
 - `uomCode` (`string`): 数量单位（来自 FO 行的销售/下单单位；可空）
 
 #### `OutboundSubstituteLineView`
-缺货替代发货（详情接口回填）：这一行因原商品缺货改发的替代商品，按出库行列出，已取消的出库单不计；没有替代为空列表
+替代发货（详情接口回填）：这一行改发了别的商品的（自动分仓用替代商品补，或仓库换了商品），按出库行列出，已取消的出库单不计；没有替代为空列表
 - `salesOrderLineId` (`string (int64)`): 销售订单行 id
 - `outboundOrderId` (`string (int64)`): 出库单 id
 - `outboundOrderNo` (`string`): 出库单号
@@ -417,7 +417,7 @@
 - `quantity` (`int32`): 替代商品数量（仓库单位）
 - `shippedQuantity` (`int32`): 替代商品已发数量（仓库单位）
 - `originalQty` (`int32`): 折合的原商品数量
-- `ratio` (`int32`): 倍率：1 个原商品单位 = N 个替代商品单位
+- `ratio` (`int32`): 自动分仓用替代商品补时的倍率：1 个原商品单位 = N 个替代商品单位；仓库换商品是 1 换 1，为空
 - `originalSku` (`string`): 被替代的原商品 SKU；销售订单行是组套时，它是组套里被替代的那个组件
 - `omsUomCode` (`string`): 替代商品的 OMS 基础单位，例 EA；仓库单位在该仓查不到换算时为空，页面退回仓库单位
 - `omsQuantity` (`number`): 替代商品数量折成 OMS 基础单位；omsUomCode 为空时为空
@@ -986,7 +986,7 @@ coveredQty counts original units. qty counts substitute units after applying the
 - `forceReleasedAt` (`string (date-time)`): 最近一次行级强制放行时间(UTC)；未强制为空
 - `forceReleasedReason` (`string`): 行级强制放行原因；撤销后为空
 - `dispatchedQuantity` (`int32`): 该行已派/占用额度（dispatched，派单覆盖量、非实发量）= Σ(非 CANCELLED/REJECTED 的 FO 行 quantity)；订单确认即占满。实发量见 FO 行 fulfilledQty / OB shippedQuantity。由 ApplicationService 调用 FulfillmentOrderQueryApi 实时聚合写入
-- `substitutions` (`OutboundSubstituteLineView[]`): 缺货替代发货（详情接口回填）：这一行因原商品缺货改发的替代商品，按出库行列出，已取消的出库单不计；没有替代为空列表
+- `substitutions` (`OutboundSubstituteLineView[]`): 替代发货（详情接口回填）：这一行改发了别的商品的（自动分仓用替代商品补，或仓库换了商品），按出库行列出，已取消的出库单不计；没有替代为空列表
 - `warehouseSkus` (`string[]`): 仓库 SKU 列表（详情接口回填）：该变体在各仓的货号去重后合并。空列表=主变体存在但无仓库货号映射；字段为 null=未关联主变体（masterVariantId 为空）
 - `masterSku` (`string`): OMS 主数据 SKU（详情接口回填）：masterVariantId 对应的主变体 SKU；未关联主变体时为 null
 - `channelListingId` (`string (int64)`): 渠道商品刊登 ID（详情接口回填）：即 channel_listing.id，前端据此直接调 catalog 配对端点；listing 不存在时为 null

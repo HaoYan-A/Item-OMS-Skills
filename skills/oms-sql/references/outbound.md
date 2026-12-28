@@ -219,7 +219,7 @@
 | `product_name` | character varying | 商品名称，快照自来源行 |
 | `variant_name` | character varying | 规格名称，快照自来源行 |
 | `uom_code` | character varying | 仓库出库单位编码（Code，权威，下发以此为准；SALES 行换轨后落仓库 UOM 映射编码）。可空：仓库回传只给单位名、反查不到对应标识时留空，不塞兜底值冒充 |
-| `quantity` | integer | 需求数量，创建时确定 |
+| `quantity` | integer | 需求数量（仓库单位），建单时确定，仓库改单后跟着变；仓库删了的行是 0，删之前发过货的是已发数量。原来订了多少看 ordered_quantity |
 | `allocated_quantity` | integer | 已分配数量，WMS 插件锁定库存后回写 |
 | `picked_quantity` | integer | 已拣货数量，WMS 插件拣货后回写 |
 | `shipped_quantity` | integer | 已发货数量，WMS 插件发货后回写 |
@@ -255,7 +255,7 @@
 | `merged_from_order_id` | bigint | 合并前所属出库单 id（原单）。行被合并挪到主单时写入，解散时按此挪回；未参与合并的行为空 |
 | `merged_from_line_no` | character varying | 合并前在原单内的行号（与 line_no 同型的字符串），解散还原行号用；未参与合并的行为空 |
 | `external_item_id` | character varying | 仓库系统的商品主键（= location_item.external_item_id，如 ITEM-10079941），库存占用认领的第一取键；仅由仓库快照回写填充，缺失时认领回落 warehouse_sku、再回落 sku |
-| `line_source` | character varying | 行来源：NULL=订单原生（建单/快照补建）；SHIPMENT_DISCOVERED=发货回报夹带订单外商品（如仓库赠品/超发）时由发货消化段补建。补建行由发货域管理，快照比对与关短覆盖校验排除 |
+| `line_source` | character varying | 行来源：NULL=订单原生；SHIPMENT_DISCOVERED=发货回报夹带订单外商品（如仓库赠品/超发）时由发货消化段补建；WAREHOUSE_ADDED=仓库在 OMS 下发的单上加的行。后两种不是下单方要的货，不属于任何履约单和销售订单 |
 | `secondary_qty` | integer | 第二计量单位数量（如按箱下单同时按件跟踪），纯透传展示轴，不参与任何量纲换算与账本计算 |
 | `secondary_uom_code` | character varying | 第二计量单位编码，与 secondary_qty 配对 |
 | `supplier_code` | character varying | 行级供应商编码快照，供应商直发场景各行可指向不同供应商；挂了 supplier_id 时以供应商主数据编码为准，未挂时是不接主数据的自由文本 |
@@ -286,9 +286,9 @@
 | `expiration_date` | date | 指定到期日（纯日历日期，不作时区转换）；空表示未指定，与 expire_date_after 最低效期要求及实发批次效期独立 |
 | `retailer_sku` | character varying | 零售商货号快照：建单当刻按零售商 SKU 映射冻结的零售商侧货号，对外发货 webhook 行 sku 优先取它；导入命中映射时为命中的报文原值，由履约单生成时为按零售商与规格反查的映射值；未命中映射为空 |
 | `owner_rule` | jsonb | 行货主由零售商货主规则定出时的规则来源（JSONB），为空表示行货主不是规则定的（手填、导入或仓库回报）。结构：ruleId 规则 id；scope 规则范围 ALL_PRODUCTS 全部商品 / SELECTED_PRODUCTS 指定商品。建单时定下，改规则不影响已建的单；换仓、自动分仓重落时按新仓重新挑；行货主改了（页面改单或仓库改绑）时清空 |
-| `substituted_from_variant_id` | bigint | 原商品 master_variant.id：本行是用替代商品补这个原商品时有值，例 5001；普通行为空 |
-| `substituted_from_sku` | character varying | 原商品 SKU 快照，例 FULL-PACK-01；普通行为空 |
-| `substitution_ratio` | integer | 建单时的倍率快照：1 个原商品订单单位 = 几个替代商品单位，例 2；普通行为空 |
+| `substituted_from_variant_id` | bigint | 原商品 master_variant.id，例 5001：本行发的不是原来要的商品时有值（自动分仓用替代商品补，或仓库换了行上的商品）；普通行为空 |
+| `substituted_from_sku` | character varying | 原商品 SKU 快照，例 FULL-PACK-01；普通行为空。原来的行没挂 OMS 商品时只有它，没有 substituted_from_variant_id |
+| `substitution_ratio` | integer | 自动分仓用替代商品补时的倍率：1 个原商品订单单位 = 几个替代商品单位，例 2；普通行为空，仓库换了商品的行也为空（1 换 1） |
 | `demand_variant_id` | bigint | 本行下沉到哪个商品的需求预留（master_variant.id），例 5001。来自履约单的行建行时写入：普通行、按承诺明细建的替代行取本行商品，没有明细编号的旧替代行取原商品；手工行、仓库直建行为空 |
 | `demand_frozen_base_qty` | numeric | 冻结换算的基准量：demand_frozen_qty 个本行仓库单位折合多少下沉商品基准量，例 24（2 箱，每箱 12 件）。建行时取行基准量；按承诺明细建的替代行取替代商品的基准量（这种行的行基准量按原商品记）。仓库改了本行单位时按改前的总量重新冻结；不随仓库回写的行基准量变化 |
 | `demand_frozen_qty` | integer | 冻结换算的仓库数量，与 demand_frozen_base_qty 配对，建行时取行数量，例 2 |
