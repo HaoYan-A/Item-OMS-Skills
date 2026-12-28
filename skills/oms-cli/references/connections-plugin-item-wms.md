@@ -17,16 +17,16 @@
 |---|---|---|
 | `locations` | 固定每日 1 次 | 无专属参数；全量快照（`FULL_SNAPSHOT`），CRM 移除的仓在 OMS 标为已脱离（`DETACHED`），重新出现后自动接回，支持随时 `sync-run` |
 | `items` | 关 / `1800` 秒 | `onlySellableItems`（`boolean`，默认 `false`）：仅同步任一绑定仓有可售库存的商品；库存同步会补建新到货商品，库存归零时保留档案。**切换此项会自动清空水位并触发全量重扫** |
-| `inventory` | 关 / `900` 秒 | 无专属参数；按仓按创建时间窗口原子拉取并分批推送全量快照（每批 5000 行，末批核对总行数收尾）。前置：`locations` 已成功；且 `onlySellableItems=false` 时需至少完成一轮 `items` 同步，否则跳过 |
+| `inventory` | 关 / `86400` 秒 | 无专属参数；开着就实时推：仓库库存一变几秒内推到 OMS，周期只管兜底的全量（按仓按创建时间窗口原子拉取并分批推送，每批 5000 行，末批核对总行数收尾）。前置：`locations` 已成功；且 `onlySellableItems=false` 时需至少完成一轮 `items` 同步，否则跳过 |
 | `outbound_orders` | 关 / `900` 秒 | 无专属参数；实时通道走 Kafka 脏信号（`wms_order_status` / `wms_order_confirmation` / `wms_order`），定时轮询为兜底（逐仓水位 + 5 分钟重叠窗），支持 `sync-reset-full` |
 | `inbound_receipts` | 关 / `900` 秒 | 无专属参数；实时 Kafka 脏信号（`wms_receipt_status` / `wms_receipt_confirmation`）与定时按仓水位轮询互补（同步收货快照、质量历史与收货确认）；不用 OMS 管入库可保持关闭 |
 
-- `intervalSeconds` 接口校验区间为 `60–86400` 秒，**配置时请使用可整除小时/天的标准档**（`300` / `900` / `1800` / `3600` / `21600` / `86400`），避免换算 cron 后末尾周期不均。
+- `intervalSeconds` 接口校验区间为 `60–86400` 秒，**配置时请使用可整除小时/天的标准档**（`300` / `900` / `1800` / `3600` / `21600` / `86400`），避免换算 cron 后末尾周期不均。例外：`inventory` 只接受 `10800` / `21600` / `86400`，其他值报 `VALIDATION_ERROR`；`sync-list` 里 `inventory` 的 `paramsSchema` 带 `x-interval-options` 列出这几档。
 
 ## 第 3 节 专属规则、回写与能力边界
 
 - **仓库覆盖口径（`itemLocationCoverage='ALL'`）**：Item WMS 商品归属客户而非单仓；新同步入库的仓库会自动并入该实例全部已有仓库商品的覆盖范围，无需重置商品同步。
-- **库存过账口径（`EVENTUAL`）**：在仓量由定时全量快照最终一致；发货回报先由 OMS 做离场预测冲减，迟到发货还会通过 `inventory.sync.trigger.v1` 触发加急同步。
+- **库存过账口径（`EVENTUAL`）**：同一批货的库存数量和收发货回报谁先到都只算一次，按仓库出库单号 / 收货单号认：库存先到，回报来了不再加减；回报先到，OMS 先按回报预估，库存来了按绝对值覆盖。库存先到时，库存流水里这次变化记成库存调整、不带单号。迟到发货还会通过 `inventory.sync.trigger.v1` 触发加急全量。
 - **收货确认来源（`receiptConfirmationSource='WAREHOUSE'`）**：由 Item WMS 关单或按收货任务产出收货确认，插件回报后 OMS 据此生成 EDI 944。
 - **商品推送（`fulfillment.item.upsert.v1`）**：支持 OMS → WMS 新建/更新商品档案并自动回灌 OMS 仓库商品与全量单位（摘要一致则跳过，单批失败自动退回逐条写）。
   - 单位名仅允许英文字母（否则报 `ITEM_UOM_CODE_INVALID`）；与 WMS 已有商品基准单位名不一致时拒推（`ITEM_BASE_UOM_MISMATCH`）。

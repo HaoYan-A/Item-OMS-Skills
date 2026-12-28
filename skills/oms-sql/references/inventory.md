@@ -176,7 +176,7 @@
 | `doc_type` | character varying | 单据类型：STOCKTAKE 盘点 / INVENTORY_FLOW 流水 / INBOUND 仓库收货入库 / OUTBOUND 仓库发货出库 / ALLOCATION 分配 / RELEASE 释放 / ADJUSTMENT 调整 / DEMAND_RESERVE 需求预留 / DEMAND_RELEASE 需求预留释放 |
 | `posting_mode` | character varying | 过账语义：DELTA 每行直接一条分录 / PARTIAL_SET 局部绝对值校正 / FULL_SET 全量绝对值校正（作用域内未出现归零） |
 | `doc_no` | character varying | 业务单据号，幂等键之一（来源单号 / 同步批次号） |
-| `status` | character varying | 单据状态：RECEIVED 已收单未过账 / POSTED 已过账 / FAILED 过账失败待重试 / SKIPPED 有意跳过（同仓有单据在过账，本单让位，余额由下轮快照兜底） |
+| `status` | character varying | 单据状态：RECEIVED 已收单未过账 / POSTED 已过账 / FAILED 过账失败待重试 / SKIPPED 不用再过（这个仓已有更新一轮的全量明细，由那一轮过账） |
 | `received_at` | timestamp without time zone | OMS 收到本单据的时间，按 UTC 存储 |
 | `posted_at` | timestamp without time zone | 过账完成时间，按 UTC 存储，未过账为空 |
 | `sync_run_id` | bigint | 同步批次 ID（来自插件 plugin DB 的 sync_run.id），溯源用 |
@@ -185,7 +185,8 @@
 | `create_time` | timestamp without time zone |  |
 | `update_time` | timestamp without time zone |  |
 | `deleted` | smallint |  |
-| `scope_facility_codes` | ARRAY | FULL_SET 快照声明覆盖的 facility code 集合（外部仓库编码），过账按此确定消失桶归零作用域，含本批无 line 的整仓清空 facility；未声明或 PARTIAL_SET DELTA 为空 |
+| `scope_facility_codes` | ARRAY | 单据涉及的外部仓库编码。FULL_SET 为快照声明覆盖的仓，过账按此确定消失归零的范围，含本批一行都没有、要整仓清空的仓，未声明为空；PARTIAL_SET 为本批出现过的仓；DELTA 为空 |
+| `external_item_ids` | ARRAY | PARTIAL_SET 单据涉及的外部商品编号，补算时和仓库编码一起用来重取明细；FULL_SET 与 DELTA 为空 |
 
 ## wms_order_reserved_balance
 
@@ -240,6 +241,7 @@ WMS 占用桶按单分布镜像。一行 = 某 (仓, 商品) 下某三方单号�
 | `external_title_id` | character varying | 仓库侧货权归属方组织号原文（如 ORG-16201），为空表示该行在仓库侧未指定货主 |
 | `owner_id` | bigint | 货主主数据 id，引用 owner.id；由 external_title_id 判定：先按手工映射认，再按编码、名称认，都认不出按插件识别出的编码自动建货主；仍认不出时，title 与上次相同则保留原值，否则为空 |
 | `mfg_date` | date | 生产日期（仅对管生产日期的商品），可空 |
+| `external_receipt_no` | character varying | 这行货是哪张仓库收货单收进来的，例 RN-254121，插件透传原文；空 = 来源没报。收货回报到达时据此判断这批货在仓量里是否已经有了 |
 
 ## plugin_inventory_movement_log
 

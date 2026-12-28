@@ -334,13 +334,15 @@
 | `external_order_no` | character varying | 该单三方单号（DN，可空）。建单入场时为空、随快照回填单调更新；仅用于按单连接已拣镜像 wms_order_reserved_balance。 |
 | `ordered_qty` | numeric | 该单该商品订购量（base UOM），来自 outbound 行 quantity |
 | `shipped_qty` | numeric | 该单该商品已发量（base UOM），来自 outbound 行 shipped_quantity |
-| `contribution` | numeric | 上次计入 wms_direct_unpicked 桶的派生贡献量 = max(ordered_qty − shipped_qty − 该单已拣占用量, 0)，逐单差额分录以此为基准 |
+| `contribution` | numeric | 上次计入 oms_allocated 桶的派生贡献量，逐单差额分录以此为基准。仓库没报过已发量时 = max(ordered_qty − shipped_qty − picked_qty, 0)；报过时 = max(ordered_qty − max(shipped_qty, warehouse_shipped_qty + picked_qty), 0) |
 | `create_time` | timestamp without time zone |  |
 | `update_time` | timestamp without time zone |  |
 | `deleted` | smallint |  |
 | `outbound_order_id` | bigint | OMS 出库单主键（占用归因键，维度之一）。下发单 / 手工单 / 原生镜像单统一以主键归因。 |
 | `picked_qty` | numeric | 该单该 key 已拣量快照（base UOM，取 wms_order_reserved_balance 镜像）。贡献量 = max(ordered_qty − shipped_qty − picked_qty, 0) 的已拣分量；支持 key 级增量收敛与按分量差拆账本分录。 |
 | `order_no` | character varying | OMS 出库单号（冗余自 outbound_order.order_no）。账本分录归因兜底：external_order_no 未回填时分录按它归因。 |
+| `warehouse_shipped_qty` | numeric | 仓库说的该单该商品累计已发量（base UOM），已和在仓量一起入账；空 = 仓库没报过这张单 |
+| `warehouse_reported_shipped_qty` | numeric | 仓库最近一次报来的累计已发量（base UOM），收下库存推送时写，入账时抄进 warehouse_shipped_qty；两列不同 = 收下了还没入账 |
 
 ## outbound_order_attachment
 
