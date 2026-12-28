@@ -673,7 +673,7 @@ coveredQty counts original units. qty counts substitute units after applying the
 - `country` (`string`): 国家（展示名，例：中国 / United States）
 - `countryCode` (`string`): ISO 国家码
 - `province` (`string`): 省 / 州
-- `provinceCode` (`string`): ISO 省 / 州码
+- `provinceCode` (`string`): ISO 省 / 州码，例：US-CA。不传时按 province 查，CA、US-CA、California 都认，查不到留空
 - `city` (`string`): 城市
 - `district` (`string`): 区县
 - `street1` (`string`): 街道 / 详细地址

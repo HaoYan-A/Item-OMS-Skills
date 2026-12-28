@@ -679,7 +679,7 @@ Multi-address snapshot, supporting BILL_TO / SOLD_TO / STORE / REQUESTED_SHIP_FR
 - `country` (`string`): 长度: [0, 64]；Country
 - `countryCode` (`string`): 长度: [0, 16]；Country code (ISO 3166-1 alpha-2 expected, such as US; alpha-3 values or full names are normalized against the geo dictionary on write, and the code is left empty when normalization fails)
 - `province` (`string`): 长度: [0, 64]；Province / state
-- `provinceCode` (`string`): 长度: [0, 32]；Province / state code (ISO 3166-2 expected, such as US-CA, or a bare abbreviation such as CA; a bare abbreviation is normalized on write by prefixing the country code)
+- `provinceCode` (`string`): 长度: [0, 32]；Province / state code (ISO 3166-2 expected, such as US-CA, or a bare abbreviation such as CA; a bare abbreviation is normalized on write by prefixing the country code; when omitted, it is looked up by province, where CA, US-CA and California all match, and left empty when nothing matches)
 - `city` (`string`): 长度: [0, 64]；City
 - `district` (`string`): 长度: [0, 64]；District
 - `street1` (`string`): 长度: [0, 256]；Address line 1
@@ -888,7 +888,7 @@ Shipping address (may be empty for digital goods or pickup orders)
 - `country*` (`string`): 长度: [0, 64]；Destination country
 - `countryCode` (`string`): 长度: [0, 16]；Country code (ISO 3166-1 alpha-2 expected, such as US; alpha-3 values or full names are normalized against the geo dictionary on write, and the code is left empty when normalization fails)
 - `province` (`string`): 长度: [0, 64]；Province / state
-- `provinceCode` (`string`): 长度: [0, 32]；Province / state code (ISO 3166-2 expected, such as US-CA, or a bare abbreviation such as CA; a bare abbreviation is normalized on write by prefixing the country code)
+- `provinceCode` (`string`): 长度: [0, 32]；Province / state code (ISO 3166-2 expected, such as US-CA, or a bare abbreviation such as CA; a bare abbreviation is normalized on write by prefixing the country code; when omitted, it is looked up by province, where CA, US-CA and California all match, and left empty when nothing matches)
 - `city` (`string`): 长度: [0, 64]；City
 - `district` (`string`): 长度: [0, 64]；District
 - `street*` (`string`): 长度: [0, 256]；Street / detailed address
