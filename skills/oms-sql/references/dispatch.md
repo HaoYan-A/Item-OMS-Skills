@@ -63,3 +63,4 @@
 | `name` | character varying | 规则组名称：运营可读，同商户内不重名 |
 | `display_order` | integer | 规则组显示顺序：升序，值越小越先匹配（组间整单互斥首命中按此遍历） |
 | `group_when` | jsonb | 规则组级 When 条件：JSONB 数组 [{field,op,values}]，整单匹配（AND）；空数组或 NULL 表示全命中兜底组 |
+| `automation_rule_id` | bigint | 代码规则组对应的自动化规则（automation_rule.id）：命中条件和选仓步骤由代码返回，steps、group_when 是空的，名称和启停跟着自动化规则走；页面上配的规则组为空 |

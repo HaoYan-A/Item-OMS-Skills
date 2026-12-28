@@ -32,7 +32,7 @@
   - `PATCH /app-api/v1/dispatch/policies/{id}/enabled` — 启用 / 停用分仓规则组
   - `PUT /app-api/v1/dispatch/policies/reorder` — 重排分仓规则组顺序（传入完整有序 id 列表）
   - `GET /app-api/v1/dispatch/presets` — 列出系统推荐预设模板
-  - `POST /app-api/v1/dispatch/simulate` — 用编辑器当前规则对选中销售订单试跑分仓（不建单、不占库存、不落库）
+  - `POST /app-api/v1/dispatch/simulate` — 用编辑器当前规则、或一个保存过的规则组，对选中销售订单试跑分仓（不建单、不占库存、不落库）
   - `GET /app-api/v1/dispatch/summary` — 规则中心汇总：策略启用数 + 时间窗内决策活动（days 仅接受 7/30，缺省 7；tz 为账号时区，按它切自然日，缺省 UTC）
 - **FulfillmentRule 履约准入规则**（9）
   - `POST /app-api/v1/fulfillment/decision/force-fulfill` — 强制履约：对被搁置(HELD)订单跳过准入规则强制进入履约；给 itemIds 时只强制放行这些行
@@ -165,7 +165,7 @@
 #### `GET /app-api/v1/dispatch/presets` — 列出系统推荐预设模板
 - **Response** (`RespData.data`): `DispatchPresetView[]`
 
-#### `POST /app-api/v1/dispatch/simulate` — 用编辑器当前规则对选中销售订单试跑分仓（不建单、不占库存、不落库）
+#### `POST /app-api/v1/dispatch/simulate` — 用编辑器当前规则、或一个保存过的规则组，对选中销售订单试跑分仓（不建单、不占库存、不落库）
 - **Body** (`application/json`, 必填): `DispatchSimulateRequest`
 - **Response** (`RespData.data`): `DispatchSimulationResult[]`
 
@@ -254,6 +254,8 @@
 - `availableQty` (`number`): 该仓对本行的可用量（OMS 基础单位）
 - `effectiveAvailableQty` (`number`): 共享池扣减后的行级有效可用量：同仓库 SKU 多行共享一份库存池时， 本行有效可用 = 池值 − 同 SKU 其他行需求之和；过占仓可为负
 - `diagnostic` (`string`): 行级不可发诊断码：UOM_MAPPING_MISSING / UOM_RATE_INVALID / HAZMAT_NOT_QUALIFIED / LOCATION_SKU_MISSING；无诊断为 null
+- `warehousePhysicalQty` (`number`): 仓库物理量（OMS 基础单位）；早先的记录没有
+- `onHandQty` (`number`): 在仓总量（OMS 基础单位）；早先的记录没有
 
 #### `CandidateSnapshotEntry`
 轻量候选快照（DispatchDecisionRecordDO.candidateSnapshot 的元素）
@@ -347,6 +349,7 @@ When 命中条件：`field op values`。 `values` 对 `IN/NOT_IN` 是集合，�
 - `updateTime` (`string (date-time)`): 决策记录最后更新时间（落账回填时刷新）
 - `demands` (`DemandLineSnapshot[]`)
 - `wholeOrderRescue` (`WholeOrderRescueView`)
+- `automationRule` (`string`): 命中的是代码规则组时，规则的名称；不是的为空
 
 #### `DispatchDecisionListView`
 - `id` (`string (int64)`): 决策记录 ID
@@ -405,6 +408,7 @@ When 命中条件：`field op values`。 `values` 对 `IN/NOT_IN` 是集合，�
 - `presetCode` (`string`): 套用的预设模板 code；自定义策略为 null
 - `steps` (`StrategyStep[]`): 有序策略步骤链（组内瀑布）
 - `enabled` (`int32`): 是否启用：1 启用 / 0 停用
+- `automationRuleId` (`string (int64)`): 代码规则组对应的自动化规则，命中条件和步骤由代码返回，groupWhen、steps 是空的；页面上配的规则组为空
 - `version` (`int32`): 乐观锁版本号
 - `createTime` (`string (date-time)`): 创建时间
 - `updateTime` (`string (date-time)`): 最后更新时间
@@ -418,10 +422,11 @@ When 命中条件：`field op values`。 `values` 对 `IN/NOT_IN` 是集合，�
 #### `DispatchSimulateRequest`
 分仓模拟入参：选中的销售订单 + 编辑器当前策略步,试跑分仓（不建单、不占库存、不落库）。 steps 与策略保存共用同一套 Jackson 映射（字段类型直接是 domain record `StrategyStep`）, 无需手写转换。salesOrderIds 前端传字符串雪花 id,框架反序列化为 Long。
 - `salesOrderIds*` (`string (int64)[]`): 被测销售订单 id（人工多选,至多 20 个一批）
-- `steps*` (`StrategyStep[]`): 编辑器当前策略步链（至少一步）
+- `steps` (`StrategyStep[]`): 编辑器当前策略步链（至少一步）；传了 policyId 时不用传
+- `policyId` (`string (int64)`): 试哪个保存过的规则组，代码规则组只能这样试
 
 #### `DispatchSimulationResult`
-单个销售订单的分仓模拟结果（dry-run,不落库）。 字段是 `DispatchDecisionDetailView` 的子集,前端可复用同一套决策详情展示。 `error` 非空表示该订单无法试算（`SO_NOT_FOUND` 订单不存在 / `NO_DISPATCHABLE_LINE` 无可分配行——行未匹配主变体或数量为 0，按明细模拟时是没结束的履约单都已派完 / `UOM_MISSING` 有下单单位但缺换算映射——真实履约会阻断寻仓,模拟不给乐观预览 / `BUNDLE_SNAPSHOT_MISSING` 组套快照不全 / `DISPATCH_BLOCKED` 这张履约单在等取消回执或改单生效，真实分仓现在不会派它（按明细模拟，带履约单） / `DISTANCE_UNAVAILABLE` 策略用到距离，但一个候选仓的距离都没拿到，真实分仓会挂起等重试 / `SIMULATION_FAILED` 试算过程异常）,此时 decision / hitStepHow 为 null、各集合为空。
+单个销售订单的分仓模拟结果（dry-run,不落库）。 字段是 `DispatchDecisionDetailView` 的子集,前端可复用同一套决策详情展示。 `error` 非空表示该订单无法试算（`SO_NOT_FOUND` 订单不存在 / `NO_DISPATCHABLE_LINE` 无可分配行——行未匹配主变体或数量为 0，按明细模拟时是没结束的履约单都已派完 / `UOM_MISSING` 有下单单位但缺换算映射——真实履约会阻断寻仓,模拟不给乐观预览 / `BUNDLE_SNAPSHOT_MISSING` 组套快照不全 / `DISPATCH_BLOCKED` 这张履约单在等取消回执或改单生效，真实分仓现在不会派它（按明细模拟，带履约单） / `DISTANCE_UNAVAILABLE` 策略用到距离，但一个候选仓的距离都没拿到，真实分仓会挂起等重试 / `RULE_SKIPPED` 代码规则组跳过了这张单 / `RULE_FAILED` 代码规则组执行失败，原因见 `errorDetail` / `SIMULATION_FAILED` 试算过程异常）,此时 decision / hitStepHow 为 null、各集合为空。
 - `salesOrderId` (`string (int64)`): 销售订单 id
 - `salesOrderNo` (`string`): 销售订单号（订单不存在时 null）
 - `externalOrderNo` (`string`): 渠道外部单号，如 Shopify 的 #1001（订单不存在或手动建单时 null）
@@ -439,6 +444,7 @@ When 命中条件：`field op values`。 `values` 对 `IN/NOT_IN` 是集合，�
 - `fulfillmentOrderId` (`string (int64)`): 按明细模拟时这份结果是哪张履约单（没结束的履约单逐张各出一份）；只模拟原商品、或没有能派的履约单时为空
 - `fulfillmentOrderNo` (`string`): 同上，履约单号
 - `wholeOrderRescue` (`WholeOrderRescueView`)
+- `errorDetail` (`string`): `RULE_FAILED` 时是哪条规则、为什么失败；其余为空
 
 #### `DispatchStockBinding`
 单个仓库货号的实物池、三档库存和按出库优先级排列的单位。
@@ -760,6 +766,7 @@ OMS 物流购买的选价设置：过滤条件可叠加、同时满足，排序�
 - `scoringFactors` (`ScoringFactor[]`): 评分因子列表（扁平，每个因子自带权重，方向由因子内置）
 - `allowSplit` (`boolean`): 是否允许跨仓拆量
 - `maxSplitWarehouses` (`int32`): 最多拆几个仓
+- `inListedOrder` (`boolean`): EXPLICIT 来源按 sourceLocationIds 的先后当仓库优先级，不看仓库自己的；页面上配的步骤没有这一项
 
 #### `SubstituteOption`
 某个仓里一条订单行能用的一个替代品：1 个原商品订单单位 = `ratio` 个替代商品单位，从 `binding` 的实物池按 `unit`（规则里替代商品单位对应的仓库出库单位）出货。列表顺序就是替代优先级。
