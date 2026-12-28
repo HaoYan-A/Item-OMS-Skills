@@ -169,6 +169,7 @@
 - **Response**: 视频二进制流（文件下载）（非 `RespData` 信封）
 
 #### `POST /gtm-api/v1/cms/video-render-jobs/{id}/retry` — 重试失败的视频渲染任务
+- `canRetry=true` 提交 `{}` 继续处理。仅当 `retryAction=REGENERATE` 且用户确认再次消耗额度时提交 `{"action":"REGENERATE","expectedGenerationNo":1}`，轮次取自原任务。
 - **Path 参数**: `id*` (`string (int64)`)
 - **Response** (`RespData.data`): `CmsVideoRenderModels.Job`
 
@@ -177,7 +178,7 @@
 - **Response** (`RespData.data`): `CmsVideoRenderModels.Job`
 
 #### `GET /gtm-api/v1/cms/video-render-jobs/capabilities` — 查询视频渲染引擎支持的能力配置
-- **请求说明**: 免 `x-merchant-id`（建议不传，避免带入跨租户残留值）
+- 传入当前租户和商户上下文，按模式查询服务。
 - **Response** (`RespData.data`): `CmsVideoRenderModels.Capabilities`
 
 ## 数据模型（Schemas）
@@ -355,7 +356,8 @@
 - `expectedContentVersion` (`int32`)
 
 #### `CmsVideoRenderModels.Capabilities`
-- `ltxEnabled` (`boolean`)
+- `ltxEnabled` (`boolean`)，兼容旧版 LTX 客户端
+- `modes.TEXT`、`modes.IMAGE` 均包含 `enabled`、`model`、`audioMode`、`ratios`、`resolutions` 和 `durations`
 
 #### `CmsVideoRenderModels.Create`
 - `requestKey*` (`string`): 长度: [0, 64]
@@ -390,10 +392,13 @@
 - `totalShots` (`int32`)
 - `failedShotIndex` (`int32`)
 - `canRetry` (`boolean`)
+- `retryAction`（`RESUME` 继续、`RETRY` 原模式重试、`REGENERATE` 需确认、`NONE` 暂停）与 `generationNo`（AIOP 生成轮次）
+- `phase`、`currentSegment`、`totalSegments`（生成阶段与分段进度）
 - `videoFile` (`CmsVideoRenderModels.VideoFile`)
 
 #### `CmsVideoRenderModels.Output`
-- `width`、`height` 取 720×1280 或 1080×1920，可横竖互换
+- AIOP 使用 `ratio`（auto、16:9、9:16、1:1、4:3、3:4）和 `resolution`（auto、480p、720p、1080p）。自动模式按首帧决定，处理前任务详情中的像素可能尚未确定。原片和成片最大 50 MiB。
+- LTX 和旧请求使用 `width`、`height`，取 720×1280 或 1080×1920，可横竖互换。不要和档位参数混传。
 - `fps` 固定 24
 - `bitrateKbps` 为 500 至 8000 的整数
 
@@ -401,14 +406,14 @@
 - `scenes*` (`CmsVideoRenderModels.Scene[]`) 仅一项
 - `output*` (`CmsVideoRenderModels.Output`)
 - `creationMode*` 仅允许 `TEXT`、`IMAGE`，其他模式仅用于读取历史任务
-- `model*` 固定为 `ltx-2-3-fast`
+- `model*` 取当前模式返回的 `model`。`ltx-2-3-fast` 支持 TEXT 和 IMAGE，`aiop-local-video` 仅支持 IMAGE。AIOP 的 `generateAudio` 表示保留成片声音。
 - `generateAudio*` (`boolean`)
 
 #### `CmsVideoRenderModels.Scene`
 - 文生视频的 `fileId` 为 `null`，图生视频须提供当前商户的一张图片 ID 字符串
-- `durationSeconds*` 取 6 至 20 之间的偶数
+- `durationSeconds*` 在 AIOP 下为 1 至 60 的整数，推荐 15。LTX 取 6 至 20 之间的偶数。
 - `caption` 可选，最多 500 字符
-- `motion*` 必填，最多 5000 字符
+- `motion*` 必填，AIOP 最多 20000 字符，LTX 最多 5000 字符。
 
 #### `CmsVideoRenderModels.VideoFile`
 - `name` (`string`)

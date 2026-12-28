@@ -44,8 +44,8 @@
 ## 视频生成
 
 1. 查询 `cms-video capabilities`。仅在支持生成且用户明确同意后保存独立渲染请求键，并调用一次 `cms-video create --data <json>`。
-2. 提交 `requestKey`、`title`、`body`、`renderSpec`。规格含 `creationMode`、`model=ltx-2-3-fast`、布尔值 `generateAudio` 和一个场景的 `scenes`。场景填写 `motion`、`durationSeconds`（6 到 20 的偶数）和 `fileId`。文生视频用 `TEXT` 和 `null`，单图用 `IMAGE` 和原商户一张图片的 ID。`output` 支持横竖两种方向的 720×1280 或 1080×1920、24 fps。
-3. 用 `cms-video status <jobId>` 查进度，或用 `cms-video history` 查历史。创建超时用 `cms-video by-request-key --request-key <渲染键>` 找回，不使用发布键。仅在用户明确要求且 `canRetry=true` 时重试渲染。
+2. 提交 `requestKey`、`title`、`body`、`renderSpec`。规格含 `creationMode`、当前商户对应 `modes[creationMode].model`、布尔值 `generateAudio`（AIOP 表示保留成片声音） 和一个场景的 `scenes`。场景填写 `motion`、`durationSeconds`和 `fileId`。文生视频用 `TEXT` 和 `null`，单图用 `IMAGE` 和原商户一张图片的 ID。`output` 固定 24 fps。LTX 取 6 至 20 秒偶数、描述最多 5000 字符，按横竖方向传 720×1280 或 1080×1920 的像素。AIOP 取 1 至 60 秒整数、描述最多 20000 字符，按 `output.ratio`（auto、16:9、9:16、1:1、4:3、3:4）和 `output.resolution`（auto、480p、720p、1080p）传参。用户未指定时用 auto、auto、15 秒。超过 15 秒自动分段，原片及成片仍各限 50 MiB。
+3. 用 `cms-video status <jobId>` 查进度，或用 `cms-video history` 查历史。创建超时用 `cms-video by-request-key --request-key <渲染键>` 找回，不使用发布键。`canRetry=true` 且用户同意时可用 `cms-video retry <jobId> --yes`。`retryAction=REGENERATE` 需告知会消耗额度，明确确认后执行 `cms-video retry <jobId> --regenerate <generationNo> --yes`。申请重开超时先回查轮次，提交未知时禁止重发。
 4. `READY_TO_APPLY` 时先预览，用户同意后用 `cms-video apply <jobId> --data '{}' --yes` 新建草稿。回读成功保存的版本后另走 [确认与结果流程](confirmation-flow.md)。
 
 ## 查发布结果
