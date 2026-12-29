@@ -209,21 +209,3 @@
 | `deleted` | smallint |  |
 | `report_type` | character varying | 报文类型：RECEIPT_SNAPSHOT 仓库收货快照回写 / ORDER_IMPORT 外部系统入库单导入 / RECEIPT_CONFIRMATION 仓库收货确认回写 |
 | `raw_payload_ref` | character varying | 超过 5MB 的原始报文在对象存储上的 key（bucket 内相对路径，按信封 id + 报文摘要命名，一个对象只归一行）；报文直存在 raw_payload 时为空 |
-
-## inbound_arrival_claim
-
-入库到场预测锚点：一行 = 某入库单行上次评估时观察到的实收量（base UOM），增量补进在仓量后锚前移
-
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| `id` | bigint |  |
-| `inbound_order_line_id` | bigint | 入库单行主键 inbound_order_line.id，锚点身份键 |
-| `location_id` | bigint | 上次预加落到的仓库 location.id |
-| `external_item_id` | character varying | 上次预加落到的仓库商品档案号；行改绑商品时与最新键不一致，只重置锚不出账 |
-| `uom_id` | character varying | 上次折算采用的申报单位（实收单位，缺席回落预期单位）；与最新事件不一致视为口径漂移，只重置锚不出账 |
-| `uom_base_qty` | numeric | 上次折算采用的 base UOM 换算系数；单位码相同但商品档案重导致系数变化时同样视为口径漂移，只重置锚不出账 |
-| `predicted_qty` | numeric | 上次评估时观察到的行实收量（base UOM）。观测值而非已落账值：负向差额被在仓余量钳位截断时本列仍落观测值，截断量不补记；镜像建单等不出账场景锚照常前移 |
-| `source_version` | bigint | 锚水位：上次评估事件携带的入库单聚合乐观锁版本。发件箱重投可致同聚合事件乱序，早于水位的事件整行忽略（锚也不动），防旧观察覆盖新观察产生反向错账 |
-| `create_time` | timestamp without time zone |  |
-| `update_time` | timestamp without time zone |  |
-| `deleted` | smallint |  |
