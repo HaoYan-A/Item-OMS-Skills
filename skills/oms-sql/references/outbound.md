@@ -418,6 +418,8 @@
 | `external_load_id` | character varying | 仓库侧装载单 ID 原值（发货票所在的车），例 LOAD-17；小包、仓库未给装载单的为空 |
 | `load_id` | bigint | 所属装载单 ID（outbound_load.id）：零担、整车、带装载单的客户自提等按车发运的批次入账时挂上；小包与仓库未给装载单的为空 |
 | `origin` | character varying | 批次来源：WMS 仓库回报 / MANUAL 运营人工补录或修正（以人工为准，仓库再回报同一票号不覆盖） |
+| `package_qty` | integer | 包装数量，与 package_qty_uom 配对，不计入商品实发量。取仓库报值，人工重建装箱后按托盘数或箱数重算 |
+| `package_qty_uom` | character varying | 包装数量单位，例如 PLT 托盘、CTN 箱 |
 
 ## outbound_shipment_line
 
@@ -475,6 +477,11 @@
 | `origin` | character varying | 包裹来源：WMS 仓库回传 / MANUAL 运营人工补录（发货通知缺托盘时补录的托盘） |
 | `shipping_cost` | numeric | 包裹运费（仓库发货确认原值，小包裹买面单的费用），与 shipping_cost_currency 配对；未产生或仓库未报时为空 |
 | `shipping_cost_currency` | character varying | 包裹运费币种（ISO 4217，例：USD）；仓库未报币种时为空，表示币种未知 |
+| `pallet_type` | character varying | 仓库声明的托盘类型，例如 Slip Sheet |
+| `stack` | integer | 托盘堆码层数，保留仓库回报的零值 |
+| `carton_qty` | integer | 仓库声明的托盘内箱数，包括 0。仓库未报时为空，页面和通知按实际子箱数派生 |
+| `volume` | numeric | 包装体积，保留仓库精度，与 volume_uom 配对 |
+| `volume_uom` | character varying | 包装体积单位，例如 cu in、CBM |
 
 ## outbound_shipment_package_line
 

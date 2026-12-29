@@ -971,7 +971,7 @@ A PDF attached to an outbound order
 - `type` (`string`): 容器类型：PALLET 托盘 / CARTON 箱
 - `packageNo` (`string`): 仓库容器号，例：CLP-9011250 / CTN-0001
 - `packageLp` (`string`): 容器 License Plate 编码
-- `sscc` (`string`): SSCC-18 序列货运容器代码（GS1，18 位数字）
+- `sscc` (`string`): 包装 SSCC，保留前导零及仓库可能随附的 00 应用标识符。
 - `trackingNumber` (`string`): 包裹级运单号（B2C 一箱一单场景）；整票运单号在发货通知主表
 - `weight` (`number`): 容器重量，与 weightUom 配对
 - `weightUom` (`string`): 重量单位，例：LBS / KG
@@ -979,8 +979,14 @@ A PDF attached to an outbound order
 - `width` (`number`): 容器宽度，与 dimensionUom 配对
 - `height` (`number`): 容器高度，与 dimensionUom 配对
 - `dimensionUom` (`string`): 尺寸单位，例：IN / CM
+- `palletType` (`string`): 托盘类型，保留仓库原值。
+- `stack` (`int32`): 堆码层数。
+- `cartonQty` (`int32`): 托盘声明箱数，缺失且有实际子箱时按子箱数派生。
+- `volume` (`number`): 包装体积，与 volumeUom 配对。
+- `volumeUom` (`string`): 包装体积单位。
 - `origin` (`string`): 包裹来源：WMS 仓库回报 / MANUAL 人工补录
 - `itemLines` (`OutboundShipmentPackageResponse.ItemLine[]`): 本容器直挂的货物明细
+- `children` (`OutboundShipmentPackageResponse[]`): 嵌套子容器
 
 #### `OutboundShipmentPackageResponse.ItemLine`
 包裹明细行。
@@ -1026,11 +1032,13 @@ A PDF attached to an outbound order
 - `loadId` (`string (int64)`): 所属装载单主键，按车发运的批次才有
 - `orderType` (`string`): 仓库侧订单类型，例：RG 常规 / TR 调拨 / RT 退货
 - `subOrderType` (`string`): 仓库侧子订单类型
-- `totalQty` (`int32`): 总数量，与 totalQtyUomCode 配对
-- `totalQtyUomCode` (`string`): 总数量单位，例：PLT / EA
+- `totalQty` (`int32`): 商品实发总量，与 totalQtyUomCode 配对
+- `totalQtyUomCode` (`string`): 商品实发单位，例：EA
 - `totalWeight` (`number`): 总重量，与 totalWeightUom 配对
 - `totalWeightUom` (`string`): 总重量单位，例：pound / KG
 - `totalCartonQty` (`int32`): 总纸箱数量
+- `packageQty` (`int32`): 仓库声明的包装数量，与商品实发量分开。
+- `packageQtyUom` (`string`): 包装单位，例如 PLT、CTN。
 - `shippedAt` (`string (date-time)`): 实际发货时间（UTC）
 - `shipNoticeNo` (`string`): 发货通知单号（出库单号 + -S + 序号）；不挂零售商的出库单为空
 - `origin` (`string`): 批次来源：WMS 仓库回报 / MANUAL 运营人工补录或修正（人工维护过的票，仓库再回报同一票号不覆盖）
