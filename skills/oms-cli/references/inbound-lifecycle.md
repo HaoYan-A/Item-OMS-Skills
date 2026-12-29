@@ -43,7 +43,7 @@ oms inbound-orders create --data @prepared.json
 
 `quantity` 为正数，`quantity` 和 `purchasePrice` 均接受 JSON number 或十进制字符串；高精度输入优先写成 `"12345678901234.123456"`。入库 CLI 在解析原始输入和 API 回包前，也会把可能被 JavaScript Number 舍入的数字保留为字符串。仅改备注时，原行的数量、单价按该精确原值构造 PUT；回读字段同样可能是 decimal string。行还支持货主/供应商主数据 ID、批次、生产日期、效期和备注。给 `ownerId` / `supplierId` 时编码由后端主数据覆盖。币种一致性、仓库商品配对和业务可建条件由后端校验。时间采用 UTC、不带偏移；日期为 `YYYY-MM-DD`。
 
-手工收货分类仅 `PURCHASE / TRANSFER / RETURN`，省略按采购；`OTHER` 是仓库回报分类兜底。选择 `TRANSFER` 只表达收货用途，不会创建调拨单，调拨流程生成的入库腿来源为 `TRANSFER_ORDER`。
+手工建单可选的收货分类为 `PURCHASE`、`TRANSFER`、`RETURN`、`DIRECT_SHIP_TO_RETAILER`、`DIRECT_SHIP_TO_FACILITY`。省略时默认为 `PURCHASE`，`OTHER` 仅作仓库回报分类兜底。选择 `TRANSFER` 只表达收货用途，不会创建调拨单，调拨流程生成的入库腿来源为 `TRANSFER_ORDER`。
 
 保存立即尝试下发。返回的 `status` / `dispatchStatus` 是建单接口的下发结果，`persistedStatus` 和 `inboundOrder` 来自后续详情回读；不要把二者混为一谈。`PENDING` 可能表示 OMS 已建单、仓库拒单或下发失败；保留 ID 后修正并重试同一张单。`DISPATCHED_PENDING_CONFIRM` 表示仓库已建单而 OMS 回写失败，持久状态仍为 `PENDING`，RN 在 `pendingExternalCode`，应走补写入口，不能重新建单。
 
