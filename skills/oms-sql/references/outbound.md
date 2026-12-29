@@ -420,6 +420,17 @@
 | `origin` | character varying | 批次来源：WMS 仓库回报 / MANUAL 运营人工补录或修正（以人工为准，仓库再回报同一票号不覆盖） |
 | `package_qty` | integer | 包装数量，与 package_qty_uom 配对，不计入商品实发量。取仓库报值，人工重建装箱后按托盘数或箱数重算 |
 | `package_qty_uom` | character varying | 包装数量单位，例如 PLT 托盘、CTN 箱 |
+| `seal_no` | text | 本票封条号，多封条保留仓库原文及分隔符 |
+| `equipment_description_code` | character varying | 运输设备描述码，按仓库回传的设备分类记录 |
+| `container_type` | character varying | 集装箱箱型，例如 40HQ |
+| `booking_no` | character varying | 承运人订舱号 |
+| `eta_at` | timestamp without time zone | 预计到达时刻（UTC） |
+| `etd_at` | timestamp without time zone | 预计离港时刻（UTC） |
+| `packing_code` | character varying | 包装形式代码，独立于商品和包装计量单位 |
+| `transport_terms` | character varying | 运输条款，按实际发运约定记录 |
+| `transportation_method` | character varying | 运输方式，保留仓库回传的代码 |
+| `trade_mode` | character varying | 贸易方式，保留仓库回传的代码 |
+| `customs_information` | jsonb | 本票清关信息，含进口商、预计卸货时刻（UTC）、船舶、航次、港口及海关编码 |
 
 ## outbound_shipment_line
 

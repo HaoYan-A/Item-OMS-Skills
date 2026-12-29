@@ -1,6 +1,6 @@
 # 出库单核心执行、附件与导入
 
-> 涵盖：出库单 CRUD/下发/撤单/挂起/发运/托盘、出库附件、Excel 导入与出库概览看板。共 **32** 个端点、**60** 个本域 DTO。
+> 涵盖：出库单 CRUD/下发/撤单/挂起/发运/托盘、出库附件、Excel 导入与出库概览看板。共 **32** 个端点、**62** 个本域 DTO。
 > 认证、公共请求头、`RespData<T>` / `RespPage<T>` 响应壳与数据类型约定见 `../SKILL.md`；跨多域共用 DTO 见 [common-schemas.md](common-schemas.md)。
 
 ## 接口目录
@@ -1027,6 +1027,18 @@ A PDF attached to an outbound order
 - `proNo` (`string`): LTL 运单号；仓库未回报时会用整票运单号替补
 - `bolNo` (`string`): 提单号（Bill of Lading）
 - `masterBolNo` (`string`): 主提单号
+- `equipmentNo` (`string`) 集装箱号或装载设备号
+- `sealNo` (`string`) 封条原串，可含多个封条
+- `equipmentDescriptionCode` (`string`) 设备描述码
+- `containerType` (`string`) 箱型
+- `bookingNo` (`string`) 订舱号
+- `eta` (`string (date-time)`) 预计到达时间（UTC）
+- `etd` (`string (date-time)`) 预计离港时间（UTC）
+- `packingCode` (`string`) 包装码
+- `transportTerms` (`string`) 运输条款
+- `transportationMethod` (`string`) 运输方式
+- `tradeMode` (`string`) 贸易模式
+- `customsInformation` (`ShipmentOceanInfo.CustomsInformation`) 本票清关信息
 - `loadNo` (`string`): 装载批次号
 - `externalLoadId` (`string`): 仓库侧装载单 ID（发货票所在的车），例：LOAD-17；小包与仓库未给装载单的为空
 - `loadId` (`string (int64)`): 所属装载单主键，按车发运的批次才有
@@ -1102,6 +1114,24 @@ A PDF attached to an outbound order
 保留的既有行
 - `lineId*` (`string`): 出库单行 ID
 - `quantity*` (`int32`): 目标数量（仓库单位；销售派单行不得超过原行量）
+
+#### `ShipmentOceanInfo.CustomsInformation`
+
+- `importerName` (`string`) 进口商
+- `estimatedPointOfDisch` (`string (date-time)`) 预计卸货时间（UTC）
+- `vesselInformation` (`ShipmentOceanInfo.VesselInformation`) 船务信息
+
+#### `ShipmentOceanInfo.VesselInformation`
+
+- `vesselCode` (`string`) 船舶代码
+- `vesselName` (`string`) 船名
+- `countryOfRegistration` (`string`) 船籍国
+- `voyageNumber` (`string`) 航次
+- `originalPort` (`string`) 始发港
+- `entryPort` (`string`) 入境港
+- `dischargePort` (`string`) 卸货港
+- `loadingPort` (`string`) 装货港
+- `hsCode` (`string`) 海关编码，保留前导零
 
 #### `UpdateOutboundDispatchInfoRequest`
 修改出库单下发信息请求（PUT 全量，null = 清空）
