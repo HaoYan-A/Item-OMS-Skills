@@ -22,7 +22,7 @@ oms inbound-orders list --fields id,orderNo,externalCode,locationCode,status --p
 | 收货仓、收货分类 | `--location-id`、`--receipt-category`，均可重复 |
 | 行级货主 | `--owner-id`，命中该单任意一行的货主 |
 | 未清异常 | `--has-exception true`；`false` 关闭异常筛选 |
-| 预计到货范围 | `--arrival-from`、`--arrival-to`，ISO datetime、UTC 语义 |
+| 预计到货范围 | `--arrival-from`、`--arrival-to`，带时区的 ISO datetime（如 `2026-12-01T00:00:00Z`），不带时区会被拒绝 |
 | 输出列与分页 | `--fields`、`--page`、`--size`；字段只在 CLI 裁剪 |
 
 `page.total` 是本次筛选命中的单数。`--counts` 另外读取当前商户的 `counts.total`、`counts.byStatus` 和 `counts.exceptionCount`，不套用本次列表筛选。异常与主状态正交；待接单数量看 `byStatus.PENDING`，未清异常数看 `exceptionCount`。页面“已结束”计数是 `CLOSED_SHORT + CANCELLED`，缺失状态按零；`RECEIVED` 单独计数，不混进“已结束”。旧 `pending-count` 保持可调用，返回的也是未清异常数。
