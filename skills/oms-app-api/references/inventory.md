@@ -710,7 +710,7 @@ Item 维度库存详情响应（独立详情页）。 装配自 location_item �
 - `uomName` (`string`): 该行数量所用的 UOM 展示名
 - `qty` (`number`): 行级数量（uomName 单位）
 - `baseQty` (`number`): 行级数量（基本计量单位）。库存桶按本列累加，桶下钻对数时看这个而非 qty
-- `status` (`string`): OPEN / PICKED / PACKED / SHIPPED / HOLD 等
+- `status` (`string`): OPEN / ALLOCATED / PICKED / PACKED / LOADED / SHIPPED / HOLD 等
 - `invType` (`string`): GOOD / DAMAGE / RETURN / QUARANTINE 等（来源 plugin_inventory.invType）
 - `externalOrderNo` (`string`): 占着这行货的仓库单号（DN），占用类行才有值；是「仓库占用为什么是这个数」的答案所在
 - `receivedAt` (`string (date-time)`): 入库时间（来自 receivedTime）

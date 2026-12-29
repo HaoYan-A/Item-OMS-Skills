@@ -58,7 +58,7 @@
 | `create_time` | timestamp without time zone |  |
 | `update_time` | timestamp without time zone |  |
 | `deleted` | smallint |  |
-| `wms_reserved` | numeric | WMS 报告的物理占用（base UOM）。承接旧 reserved 口径：status 属于 PICKED PACKED LOADED 且 type=GOOD 的累加 |
+| `wms_reserved` | numeric | WMS 报告的物理占用（base UOM）：plugin_inventory 里 status 属于 ALLOCATED PICKED PACKED LOADED 且 type=GOOD 的累加 |
 | `oms_allocated` | numeric | OMS 派生占用量（base UOM）。全类型开放出库单（下发 / 手工 / 原生镜像）认领贡献之和，由收敛引擎按 max(ordered − shipped − picked, 0) 派生维护。 |
 | `in_transit` | numeric | 预计入库在途（base UOM）：开放入库单 Σ max(预计量−实收量,0)，入库单事件收敛维护；不参与 available 物化公式，计入可售由 SELLABLE 口径的 IN_TRANSIT 加项决定 |
 
@@ -198,7 +198,7 @@ WMS 占用桶按单分布镜像。一行 = 某 (仓, 商品) 下某三方单号�
 | `location_id` | bigint | OMS location.id（维度之一） |
 | `external_item_id` | character varying | WMS 侧商品编号（= warehouseSku，维度之一），例 ITEM-10079941 |
 | `external_order_no` | character varying | 三方来源单号（维度之一），例仓库出库单 DN-4021940007。插件透传原文、OMS 不判归属 |
-| `reserved_qty` | numeric | 该单当前占用量（base UOM）。= 该单在最近一轮快照占用行（PICKED/PACKED/LOADED × GOOD）的 Σ baseQty |
+| `reserved_qty` | numeric | 该单当前占用量（base UOM）。= 该单在最近一轮快照占用行（ALLOCATED/PICKED/PACKED/LOADED × GOOD）的 Σ baseQty |
 | `source_app_installation_id` | character varying | 数据来源插件安装实例 code，便于追溯 |
 | `create_time` | timestamp without time zone |  |
 | `update_time` | timestamp without time zone |  |
@@ -221,7 +221,7 @@ WMS 占用桶按单分布镜像。一行 = 某 (仓, 商品) 下某三方单号�
 | `lp_id` | character varying | License Plate ID（托盘/容器标识），可空 |
 | `lot_no` | character varying | 批次号，可空 |
 | `sn` | character varying | 序列号，可空 |
-| `status` | character varying | 库存状态：OPEN / PICKED / PACKED / SHIPPED / HOLD / ... |
+| `status` | character varying | 库存状态：OPEN 可用 / ALLOCATED 仓库已分配给出库单、还没发运 / PICKED 已拣货 / PACKED 已打包 / LOADED 已装车 / HOLD 冻结 / SHIPPED 已发运 / ...，仓库给的其他值原样保存 |
 | `inv_type` | character varying | 库存类型：GOOD / DAMAGE / RETURN / QUARANTINE / ...（可空） |
 | `mode` | character varying | 来源系统：WMS / OMS / RMS（可空） |
 | `qty` | numeric | 当前可用数量（以 uom_id 为单位） |
