@@ -1,6 +1,6 @@
 # 入库单、同步信封与 Excel 导入
 
-> 涵盖：入库单 CRUD/下发/撤单/收货、入库回写信封、Excel 导入与入库概览。共 **26** 个端点、**24** 个本域 DTO。
+> 涵盖：入库单 CRUD/下发/撤单/收货、入库回写信封、Excel 导入与入库概览。共 **27** 个端点、**27** 个本域 DTO。
 > 认证、公共请求头、`RespData<T>` / `RespPage<T>` 响应壳与数据类型约定见 `../SKILL.md`；跨多域共用 DTO 见 [common-schemas.md](common-schemas.md)。
 
 ## 接口目录
@@ -27,9 +27,10 @@
 - **InboundOrder Excel Import 入库单 Excel 导入**（2）
   - `POST /app-api/v1/inbound-orders/excel-import/preview` — 试算
   - `GET /app-api/v1/inbound-orders/excel-import/template` — 下载导入模板
-- **InboundReceiptEnvelope 入库同步记录**（7）
+- **InboundReceiptEnvelope 入库同步记录**（8）
   - `GET /app-api/v1/inbound-receipt-envelopes` — 同步记录分页列表
   - `GET /app-api/v1/inbound-receipt-envelopes/{id}` — 同步记录详情（含原始报文）
+  - `POST /app-api/v1/inbound-receipt-envelopes/reprocess-batch` — 批量重放入库导入记录
   - `POST /app-api/v1/inbound-receipt-envelopes/{id}/reprocess` — 重新处理（仅已拒绝 / 处理失败的记录）
   - `POST /app-api/v1/inbound-receipt-envelopes/{id}/resolve-location` — 补写仓库编码后重放（仅因仓库未解析被拒的记录）
   - `GET /app-api/v1/inbound-receipt-envelopes/by-external-code` — 按仓库系统入库单号反查同步记录（入库单详情页同步记录区）
@@ -171,8 +172,14 @@
 - **Path 参数**: `id*` (`string (int64)`)
 - **Response** (`RespData.data`): `InboundReceiptEnvelopeResponse`
 
+#### `POST /app-api/v1/inbound-receipt-envelopes/reprocess-batch` — 批量重放入库导入记录
+> 仅处理具备完整原文、仓库和外部单号的 `ORDER_IMPORT`，状态须为 `REJECTED` 或 `PROCESS_FAILED`。请求按首次出现顺序去重，逐条同步执行。
+
+- **请求体**用 `InboundReceiptBatchReprocessRequest`，例如 `{"ids":["9007199254740993","9007199254740994"]}`。
+- **响应**的 `RespData.data` 为 `InboundReceiptBatchReprocessResponse`。按 `results[].outcome` 判断本次操作，不能仅凭信封现状判断成功。若未收到完整响应，先查同步记录和关联单，再决定是否重试。
+
 #### `POST /app-api/v1/inbound-receipt-envelopes/{id}/reprocess` — 重新处理（仅已拒绝 / 处理失败的记录）
-> 走与自动消化完全相同的路径，返回真实终态而不是「已提交」。reprocessed=false 表示记录已被队列或他人抢先认领，返回的是抢先方处理后的现状
+> 与自动消化共用处理路径。未认领、记录变更或租约失效时返回 `reprocessed=false` 和记录现状。
 - **Path 参数**: `id*` (`string (int64)`)
 - **Response** (`RespData.data`): `InboundReceiptReprocessResponse`
 
@@ -504,15 +511,32 @@ The business action and its availability at the time the document was read.
 - `occurredAt` (`string (date-time)`): 发生时刻（UTC），取仓库系统真实时刻，缺失则取同步时刻
 - `envelopeId` (`string (int64)`): 产生本条流水的信封 id，可追溯到具体报文
 
+#### `InboundReceiptBatchReprocessRequest`
+
+- `ids*` (`string[]`) 为 1–20 个信封 ID。按原始列表长度校验上限，每个 ID 使用正整数的十进制字符串，最大值为 `9223372036854775807`。
+
+#### `InboundReceiptBatchReprocessResponse`
+
+- `total`、`succeeded`、`skipped`、`failed` (`int32`) 分别为去重后的总数、导入成功数、跳过数和失败数。
+- `results` (`InboundReceiptBatchItem[]`) 与去重后的输入逐条对应。
+
+#### `InboundReceiptBatchItem`
+
+- `id` (`string (int64)`) 为信封 ID。`externalOrderNo` (`string`) 为可见的导入外部单号。
+- `outcome` (`string`) 取 `SUCCEEDED`、`SKIPPED` 或 `FAILED`。不可重放、重复来源、未认领或失去租约均会跳过。
+- `ingestStatus` (`string`) 为信封状态，跳过时可能是其他任务处理后的状态。无权访问或无法确认时可为空。
+- `reason` (`string`) 说明跳过或失败的原因。`warningDetail` (`string[]`) 包含商品、下发等警告。
+- `inboundOrderId` (`string (int64)`) 指向关联入库单。`dispatchStatus` (`string`) 只在本次建单后返回。`IN_TRANSIT` 表示仓库已接收，`PENDING` 表示下发未成功，`DISPATCHED_PENDING_CONFIRM` 表示仓库已接收但单号待补写，切勿再次下发。
+
 #### `InboundReceiptReprocessResponse`
-人工重新处理的结果响应 —— 走的是与自动消化完全相同的路径，因此返回的是真实终态而非「已提交」。
+人工重新处理的结果响应。只有本次成功写入处理结论，才标为已重放。
 - `envelopeId` (`string (int64)`)
-- `ingestStatus` (`string`): 重放后的真实终态：PROCESSED / DUPLICATE_IGNORED / STALE_IGNORED / PROCESS_FAILED / REJECTED
+- `ingestStatus` (`string`): 信封处理状态，未取得或失去租约时可能仍为 `PROCESSING`。
 - `rejectReasonCode` (`string`): 仍失败时的原因码
 - `rejectReasonMsg` (`string`): 仍失败时的原因描述
 - `warningDetail` (`string[]`): 成功但有告警时的明细
 - `inboundOrderId` (`string (int64)`): 消化命中的入库单 id
-- `reprocessed` (`boolean`): 本次调用是否真的执行了重放。false = 记录已被队列或他人抢先认领， 上面的状态是抢先方处理后的现状，不是本次调用的产物。
+- `reprocessed` (`boolean`): 本次重放是否成功写入处理结论。值为 false 时，记录现状可能来自其他任务。
 
 #### `ResolveInboundEnvelopeLocationRequest`
 补写同步记录的仓库编码请求。
