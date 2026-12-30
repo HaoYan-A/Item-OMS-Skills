@@ -187,7 +187,7 @@
 | `unattributed_shipped_sns` | jsonb | 归不了行的实发序列号，按仓库商品档案号分组，例 {"ITEM-10238741":["SN0001","SN0002"]}。同一商品分在几行且同在一个托盘或箱里时分不清属于哪一行，放这里；发货回报只增不减，某个号后来归到了行上就从这里去掉；NULL 表示没有 |
 | `hold_type` | character varying | 挂起类型，仅挂起中（status=ON_HOLD）有值：MANUAL 人工挂起（含仓库上报的挂起）/ AWAITING_LABEL 等待面单（面单规则要求先拿面单，拿到面单后再下发）；解除挂起或进入终态时清空 |
 | `previous_hold_type` | character varying | 人工挂起前的挂起类型：等待面单期间又被人工挂起时记 AWAITING_LABEL，恢复后回到等待面单；其余为空，解除挂起或进入终态时清空 |
-| `label_method` | character varying | 面单方式：WAREHOUSE 仓库出面单 / CHANNEL 渠道面单（系统自动在销售渠道买）/ LOGISTICS OMS 物流购买（系统经物流连接询价后自动买）/ MANUAL 手动（由人决定上传、买渠道、买 OMS 或交仓库）；合并主单由原单推出：原单都不用等面单按仓库出面单，命中同一条规则沿用，其余转人工；为空表示未经面单规则求值，按仓库出面单处理 |
+| `label_method` | character varying | 面单方式：WAREHOUSE 仓库出面单 / CHANNEL 渠道面单（系统自动在销售渠道买）/ LOGISTICS OMS 物流购买（系统经物流连接询价后自动买）/ MANUAL 手动（由人决定上传、买渠道、买 OMS 或交仓库）；合并主单由原单推出：原单都不用等面单按仓库出面单，命中同一条规则且面单参数相同的沿用，其余转人工；为空表示未经面单规则求值，按仓库出面单处理 |
 | `label_method_rule_id` | bigint | 命中的面单规则 label_method_rule.id（逻辑外键）；没有规则命中时为空 |
 | `label_method_rule_name` | character varying | 命中的面单规则名称快照，之后规则改名不影响；没有规则命中时为空 |
 | `label_params` | jsonb | 命中规则的面单参数快照，例：{"boxLength":12,"boxWidth":8,"boxHeight":4,"dimensionUnit":"IN","boxWeight":0.3,"weightUnit":"LB","carrierCode":null,"serviceCode":null,"logistics":{"shippingAccountIds":[],"carrierIds":[101],"deliveryServiceIds":[],"followBuyerDeliveryService":false,"sort":"PRICE","signatureType":"NONE","maxAmount":15,"maxAmountCurrency":"USD"},"onFailure":"MANUAL"}。carrierCode / serviceCode 为渠道面单指定的渠道侧承运商与服务；logistics 为 OMS 物流购买的过滤（发货账户、OMS 承运商、OMS 运输档位、跟随买家所选档位）与排序（PRICE 价格优先 / TRANSIT_TIME 时效优先）、签收要求、价格上限；onFailure 为自动获取没成时的去向：MANUAL 转人工 / WAREHOUSE 交给仓库出面单。仓库出面单为空 |

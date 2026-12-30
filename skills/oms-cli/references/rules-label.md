@@ -1,6 +1,6 @@
 # 面单规则
 
-命令挂在 `oms rules label`。规则是商户级全局有序列表，不按仓库分副本；发货仓只是可用于条件。每张履约来源出库单取第一条启用且所有条件命中的规则；没有命中时由 `WAREHOUSE` 出面单。已创建的出库单保留原方案。等待面单的履约来源单重试时会按最新规则重新匹配。换仓新建出库单时，如果原面单无法携带，也会按新仓重新求值。
+命令挂在 `oms rules label`。规则是商户级全局有序列表，不按仓库分副本；发货仓只是可用于条件。每张履约来源出库单取第一条启用且命中的规则；没有命中时由 `WAREHOUSE` 出面单。已创建的出库单保留原方案。等待面单的履约来源单重试时会按最新规则重新匹配。换仓新建出库单时，如果原面单无法携带，也会按新仓重新求值。
 
 更新前读取现状。对象只覆盖显式提供的属性，数组（包括 applyWhen）整体替换。空数组用 `[]`，清除可空对象或标量用 `null`。例如切换为 WAREHOUSE 时显式传 `"labelParams":null`。空对象 `{}` 会保留现有子字段。提交之前用 `--preview` 读取现状和 `changes[]`；`--dry-run` 可离线检查输入。使用 `--yes` 提交。
 
@@ -15,6 +15,8 @@ oms rules label reorder --ids "$RULE_ID_1,$RULE_ID_2" --yes
 oms rules label reorder --move "$RULE_ID" --after "$TARGET_RULE_ID" --yes
 oms rules label delete "$RULE_ID" --yes
 ```
+
+`automationRuleId` 有值的是代码规则：命不命中、面单方式和参数由代码返回，`applyWhen`、`labelMethod`、`labelParams` 都是空的，不要把空条件理解成全部订单都命中。它可以 `reorder`、`set-enabled`（同时启停「自动化」里的那条规则），不能 `update`、`delete`。改代码、改名在网页端「自动化」中进行；不用时停用。首次发布时排在最前面。
 
 ## 第 1 节 条件与方式
 
@@ -77,14 +79,14 @@ oms rules label log "$LOG_ID"
 oms rules label summary --days 30 --tz America/Los_Angeles
 ```
 
-日志可按 `--keyword`（出库单号、销售订单号或渠道订单号）、`--location`、`--rule-id`、`--matched true|false`、`--label-method`、`--trigger-type CREATE|REASSIGN|RETRY`、`--evaluated-from`、`--evaluated-to` 筛选。详情给出本次 facts、命中规则参数、各启用规则的 outcome（MATCHED、NOT_MATCHED、SKIPPED）及其条件的 matched（true、false，跳过时为 null）；RETRY 额外有旧计划和 `planChanged`。规则已删除仍可用日志中的历史规则选项筛选。日志保留 90 天。
+日志可按 `--keyword`（出库单号、销售订单号或渠道订单号）、`--location`、`--rule-id`、`--matched true|false`、`--label-method`、`--trigger-type CREATE|REASSIGN|RETRY`、`--evaluated-from`、`--evaluated-to` 筛选。详情给出本次 facts、命中规则参数、各启用规则的 outcome（MATCHED、NOT_MATCHED、SKIPPED）及其条件的 matched（true、false，跳过时为 null），代码规则没有逐个条件；RETRY 额外有旧计划和 `planChanged`。规则已删除仍可用日志中的历史规则选项筛选。日志保留 90 天。
 
-一个重要例外：创建时商户没有任何启用规则，系统直接采用 WAREHOUSE 且不写 CREATE 日志；换仓时若原面单随单带过去，也不会重新匹配或记日志。RETRY 即使没有启用规则仍会记录空规则判断过程。
+一个重要例外：创建时商户没有任何启用规则，系统直接采用 WAREHOUSE 且不写 CREATE 日志；换仓时若原面单随单带过去，也不会重新匹配或记日志。RETRY 即使没有启用规则仍会记录空规则判断过程。代码规则执行失败的那次不写日志，原因在网页端「自动化 → 运行日志」。
 
 ## 第 3 节 等待面单、合并和核实
 
 CHANNEL、LOGISTICS、MANUAL 通常会使单据进入 `ON_HOLD` + `AWAITING_LABEL`，直到面单已到、失败策略交给仓库，或商户显式无需面单才下发。销售订单已经有上传面单、换仓携带面单、或仓库不接收文档时，系统会跳过等待并在时间线留下原因。
 
-合并主单不重新跑面单规则：来源都没有方案时主单快照留空，均为无需先取面单的方式时按 WAREHOUSE 处理；来源必须是同一个非 CHANNEL 规则和方式才会沿用最早来源单的计划；来源方式或规则混合、或任何来源是 CHANNEL 时主单改为 MANUAL。不要假设渠道面单能在多张来源销售订单合并后自动取得。
+合并主单不重新跑面单规则：来源都没有方案时主单快照留空，均为无需先取面单的方式时按 WAREHOUSE 处理；来源必须是同一个非 CHANNEL 规则、方式和面单参数都相同，才会沿用最早来源单的计划；来源的方式、规则或参数有不同，或任何来源是 CHANNEL 时，主单改为 MANUAL。不要假设渠道面单能在多张来源销售订单合并后自动取得。
 
-对等待面单的履约来源单可用既有危险命令 `oms outbound-orders label retry "$ORDER_ID" --yes`，它会按最新规则重匹配且自动购买可能产生费用。先读 `status,holdType,labelMethod,labelMethodRuleId,labelMethodRuleName,shippingOrders,exceptionCode`；请求受理不等于已取得面单。合并主单和独立非履约单不会由该重试重新匹配。
+对等待面单的履约来源单可用既有危险命令 `oms outbound-orders label retry "$ORDER_ID" --yes`，它会按最新规则重匹配且自动购买可能产生费用；轮到代码规则时重新执行代码，执行失败则命令报错，原来的方案不变。先读 `status,holdType,labelMethod,labelMethodRuleId,labelMethodRuleName,shippingOrders,exceptionCode`；请求受理不等于已取得面单。合并主单和独立非履约单不会由该重试重新匹配。

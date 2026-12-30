@@ -290,11 +290,12 @@
 | `display_order` | integer | 优先级，升序，值越小越先匹配 |
 | `enabled` | smallint | 是否启用：1 启用 / 0 停用 |
 | `apply_when` | jsonb | 条件数组，全部满足才命中，空数组表示全部订单。元素形如 {"field":"SALES_CHANNEL","op":"IN","values":["1930000000000101"]}。field 取值：SALES_CHANNEL 店铺 / CHANNEL_TYPE 渠道类型（插件编码）/ ORDER_TAG 订单标签 / SHIP_TO_COUNTRY 收货国家代码 / SHIP_TO_STATE 收货州省代码 / SHIP_TO_POSTAL_CODE 收货邮编 / ORDER_AMOUNT 订单金额（须带 currency，币种不同不命中）/ SHIP_METHOD OMS 运输方式 / CHANNEL_SHIP_METHOD 渠道原始运输方式 / CARRIER OMS 承运商 id / BUYER_DELIVERY_SERVICE 买家所选运输档位（OMS 运输档位 id）/ LOCATION 发货仓 id / PACKAGE_WEIGHT 包裹重量（须带 unit：LB / OZ / KG / G；按商品重量计算，不含空箱）/ 以 source. 开头的渠道原始字段（订单级 sourceFacts）。op 取值：EQ 等于 / NE 不等于 / IN 属于 / NOT_IN 不属于 / CONTAINS 包含 / STARTS_WITH 开头是（只用于收货邮编）/ IS_NULL 为空 / IS_NOT_NULL 不为空 / GTE 大于等于 / LTE 小于等于（后两种只用于订单金额与包裹重量） |
-| `label_method` | character varying | 面单方式：WAREHOUSE 仓库出面单 / CHANNEL 渠道面单（系统自动在销售渠道买）/ LOGISTICS OMS 物流购买（系统经物流连接询价后自动买）/ MANUAL 手动（由人决定上传、买渠道、买 OMS 或交仓库） |
+| `label_method` | character varying | 面单方式：WAREHOUSE 仓库出面单 / CHANNEL 渠道面单（系统自动在销售渠道买）/ LOGISTICS OMS 物流购买（系统经物流连接询价后自动买）/ MANUAL 手动（由人决定上传、买渠道、买 OMS 或交仓库）；代码规则每张单由代码决定，为空 |
 | `label_params` | jsonb | 面单参数，仓库出面单为空，例：{"boxLength":12,"boxWidth":8,"boxHeight":4,"dimensionUnit":"IN","boxWeight":0.3,"weightUnit":"LB","carrierCode":null,"serviceCode":null,"logistics":{"shippingAccountIds":[],"carrierIds":[101],"deliveryServiceIds":[],"followBuyerDeliveryService":false,"sort":"PRICE","signatureType":"NONE","maxAmount":15,"maxAmountCurrency":"USD"},"onFailure":"MANUAL"}。默认箱长宽高与尺寸单位（IN / CM）、空箱重量与重量单位（LB / OZ / KG / G）成组填写或都不填；carrierCode / serviceCode 只用于渠道面单，成对填写或都不填，不填由渠道选择；logistics 只用于 OMS 物流购买：发货账户、OMS 承运商、OMS 运输档位、跟随买家所选档位四项过滤可叠加，sort 为 PRICE 价格优先或 TRANSIT_TIME 时效优先，signatureType 为 NONE 无需签名 / SIGNATURE 签名 / ADULT_SIGNATURE 成人签名，maxAmount 与 maxAmountCurrency 成对；onFailure 只用于渠道面单与 OMS 物流购买，自动获取没成时 MANUAL 转人工 / WAREHOUSE 交给仓库出面单 |
 | `create_time` | timestamp without time zone |  |
 | `update_time` | timestamp without time zone |  |
 | `deleted` | smallint |  |
+| `automation_rule_id` | bigint | 代码规则对应的自动化规则（automation_rule.id）：命不命中、面单方式和面单参数由代码返回，apply_when、label_method、label_params 是空的，名称和启停跟着自动化规则走；页面上配的规则为空 |
 
 ## label_method_log
 
@@ -315,7 +316,7 @@
 | `rule_name` | character varying | 命中规则的名称快照，之后规则改名不影响；都不命中为空 |
 | `label_params` | jsonb | 命中规则的面单参数快照，结构同 outbound_order.label_params；都不命中或规则不带参数为空 |
 | `facts` | jsonb | 参与判断的订单信息快照，例：{"salesChannelId":11,"channelType":"shopify","orderTags":["vip"],"shipToCountryCode":"US","shipToStateCode":"US-HI","shipToPostalCode":"96813","orderAmount":120.50,"currency":"USD","shipMethod":"SP","channelShipMethod":"standard","carrierId":33,"buyerDeliveryServiceId":101,"locationId":3001,"packageWeightGrams":907.18,"sourceFacts":{"source.shopify.order.source_name":"web"}}。包裹重量按商品主数据算、单位克、不含空箱，有商品缺重量为空；渠道原始字段只含启用规则的条件引用到的 |
-| `rule_checks` | jsonb | 启用规则逐条的判断结果，按优先级，停用的规则不列；重试时商户没有启用的规则为空数组。例：[{"ruleId":1,"ruleName":"加拿大走仓库","position":1,"labelMethod":"WAREHOUSE","outcome":"NOT_MATCHED","conditions":[{"field":"SHIP_TO_COUNTRY","op":"EQ","values":["CA"],"currency":null,"unit":null,"matched":false}]}]。outcome：MATCHED 命中 / NOT_MATCHED 未命中 / SKIPPED 前面已命中、未参与；position 为判断当时这条规则在规则页上的序号，从 1 起，停用的规则也占位；matched 为该条件是否满足，未参与的规则为空 |
+| `rule_checks` | jsonb | 启用规则逐条的判断结果，按优先级，停用的规则不列；重试时商户没有启用的规则为空数组。例：[{"ruleId":1,"ruleName":"加拿大走仓库","position":1,"automationRuleId":null,"labelMethod":"WAREHOUSE","outcome":"NOT_MATCHED","conditions":[{"field":"SHIP_TO_COUNTRY","op":"EQ","values":["CA"],"currency":null,"unit":null,"matched":false}]}]。outcome：MATCHED 命中 / NOT_MATCHED 未命中 / SKIPPED 前面已命中、未参与；position 为判断当时这条规则在规则页上的序号，从 1 起，停用的规则也占位；matched 为该条件是否满足，未参与的规则为空；automationRuleId 为代码规则对应的自动化规则，页面上配的规则为空；代码规则由代码判断，conditions 为空数组，labelMethod 命中时是代码返回的方式，没命中、未参与时为空 |
 | `previous_plan` | jsonb | 重新匹配前出库单上的面单方式快照，例：{"method":"MANUAL","ruleId":2,"ruleName":"大件手动","params":null}；仅 RETRY 有值 |
 | `plan_changed` | smallint | 重新匹配出的面单方式、命中规则或参数与原来不同、已写回出库单：1 有变 / 0 没变；仅 RETRY 有值 |
 | `operator` | character varying | 触发求值的操作人：用户 id，自动分仓等后台任务为 system |

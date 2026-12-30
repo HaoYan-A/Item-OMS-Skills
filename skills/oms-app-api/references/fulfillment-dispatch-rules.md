@@ -594,8 +594,9 @@ When 命中条件：`field op values`。 `values` 对 `IN/NOT_IN` 是集合，�
 - `displayOrder` (`int32`): 优先级，升序
 - `enabled` (`boolean`): 是否启用
 - `applyWhen` (`LabelRuleCondition[]`): 条件数组
-- `labelMethod` (`string`): 面单方式：WAREHOUSE / CHANNEL / LOGISTICS / MANUAL
+- `labelMethod` (`string`): 面单方式：WAREHOUSE / CHANNEL / LOGISTICS / MANUAL；代码规则为空
 - `labelParams` (`OutboundLabelPlan.Params`): 面单参数，仓库出面单为空
+- `automationRuleId` (`string (int64)`): 代码规则对应的自动化规则，命不命中、面单方式和参数由代码返回，applyWhen、labelMethod、labelParams 是空的；页面上配的规则为空
 - `version` (`int32`): 乐观锁版本号，更新时带回
 
 #### `LabelRuleCheck`
@@ -603,9 +604,10 @@ When 命中条件：`field op values`。 `values` 对 `IN/NOT_IN` 是集合，�
 - `ruleId` (`string (int64)`): 规则主键
 - `ruleName` (`string`): 规则名称，例：Shopify 小包自动买
 - `position` (`int32`): 判断当时这条规则在规则页上的序号，从 1 起，停用的规则也占位，例：2
-- `labelMethod` (`string`): 这条规则定的面单方式：WAREHOUSE 仓库出面单 / CHANNEL 渠道面单 / LOGISTICS OMS 物流购买 / MANUAL 手动
+- `automationRuleId` (`string (int64)`): 代码规则对应的自动化规则；页面上配的规则为空
+- `labelMethod` (`string`): 这条规则定的面单方式：WAREHOUSE 仓库出面单 / CHANNEL 渠道面单 / LOGISTICS OMS 物流购买 / MANUAL 手动；代码规则命中时是代码返回的，没命中、未参与时为空
 - `outcome` (`string`): 判断结果：`LabelRuleCheckOutcomeEnum` 的取值，MATCHED 命中 / NOT_MATCHED 未命中 / SKIPPED 前面已命中、未参与
-- `conditions` (`LabelConditionCheck[]`): 各条件的判断结果，顺序同规则；为空列表表示这条规则不设条件、全部订单都命中
+- `conditions` (`LabelConditionCheck[]`): 各条件的判断结果，顺序同规则；为空列表表示这条规则不设条件、全部订单都命中，或者是由代码判断的代码规则
 
 #### `LabelRuleCondition`
 条件数组（field / op / values，订单金额另带 currency，包裹重量另带 unit），全部满足才命中；空表示全部订单。field：SALES_CHANNEL / CHANNEL_TYPE / ORDER_TAG / SHIP_TO_COUNTRY / SHIP_TO_STATE / SHIP_TO_POSTAL_CODE / ORDER_AMOUNT / SHIP_METHOD / CHANNEL_SHIP_METHOD / CARRIER / BUYER_DELIVERY_SERVICE / LOCATION / PACKAGE_WEIGHT，或以 source. 开头的渠道原始字段；op：EQ / NE / IN / NOT_IN / CONTAINS / STARTS_WITH（只用于收货邮编）/ IS_NULL / IS_NOT_NULL / GTE / LTE（后两种只用于订单金额与包裹重量）
