@@ -431,7 +431,7 @@
 
 #### `ReceiptConfirmationBackfillResult`
 人工补出收货确认的结果。
-- `outcome` (`string`): 枚举: `GENERATED | UP_TO_DATE | NOT_FINISHED | NO_WAREHOUSE_CONFIRMATION | DISABLED | SOURCE_NOT_ALLOWED | CATEGORY_NOT_ALLOWED`；这次的结果
+- `outcome` (`string`): 枚举: `GENERATED | UP_TO_DATE | NOT_FINISHED | NO_WAREHOUSE_CONFIRMATION | QUANTITY_MISMATCH | DISABLED | SOURCE_NOT_ALLOWED | CATEGORY_NOT_ALLOWED`；这次的结果
 - `noticeNo` (`string`): 这次新出的首张收货确认单号，例 SN-20261120-00003；没新出时为空
 - `noticeNos` (`string[]`): 这次新出的全部收货确认单号（增量模式下一次可能补出多张）；没新出时为空列表
 

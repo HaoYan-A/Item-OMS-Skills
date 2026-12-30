@@ -347,6 +347,7 @@ The business action and its availability at the time the document was read.
 - `purchasePriceCurrency` (`string`)
 - `note` (`string`)
 - `extraAttributes` (`map<string, object>`)
+- `mismatchedConfirmedQty` (`number`): 仓库收货确认上这行的数量，只在它和实收对不上时有值（仅详情）；数量对不上的收货确认不会发送
 
 #### `InboundOrderLineResponse.Quality`
 - `externalDetailId` (`string`)
