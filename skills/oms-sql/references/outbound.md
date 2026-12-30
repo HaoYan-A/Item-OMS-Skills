@@ -179,7 +179,7 @@
 | `bill_to_home` | smallint | 账单地址是否住宅：1 是 / 0 否 / NULL 上游未声明。快照自 sales_order_extension.bill_to_home， 建单时随销售订单事实一起带下来，下发时落仓库账单地址的住宅标记。渠道插件普遍不推这个标记， 实际多为 NULL——下发时压成 false 按商业地址，与收货地址 ship_to_home 同口径。例：1 |
 | `channel_order_source` | character varying | 渠道订单来源：快照自 sales_order_extension.channel_order_source，建单时随销售订单事实一起带下来， 下发时落仓库出库单的原始数据通道。例：shopify_draft_order |
 | `fulfillment_release_at` | timestamp without time zone | 履约单允许派发时间的快照，履约来源出库的实际下发与重试统一检查；非履约来源可空 |
-| `warehouse_dispatch_started` | boolean | 是否已开始向仓库发送建单请求；历史未知为空，新单 false，只能单调置 true |
+| `warehouse_dispatch_started` | boolean | 仓库有没有这张单：false 确定没有（没发过建单请求、请求发出前就被拒，或人工核实过） / true 发过建单请求，可能有 / 空 历史单，不确定 |
 | `cancellation_confirmed_at` | timestamp without time zone | 仓库明确取消或从未下发时本地取消的 UTC 时刻，人工强制关闭不写入 |
 | `dispatch_retry_at` | timestamp without time zone | 自动重新下发到期时间（UTC）；空值不参与，仅新发生的下发失败或拒单登记；挂起、取消及已有仓库单号时不执行 |
 | `cancel_after` | timestamp without time zone | 取消截止时刻（UTC），超过该时刻买方视为订单不可再履约；接口导入时由调用方给出，合并主单取各原单最早值；销售来源单与手工建单为空 |

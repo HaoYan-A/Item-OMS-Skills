@@ -1,13 +1,13 @@
 # 出库单核心执行、附件与导入
 
-> 涵盖：出库单 CRUD/下发/撤单/挂起/发运/托盘、出库附件、Excel 导入与出库概览看板。共 **32** 个端点、**62** 个本域 DTO。
+> 涵盖：出库单 CRUD/下发/撤单/挂起/发运/托盘、出库附件、Excel 导入与出库概览看板。共 **33** 个端点、**62** 个本域 DTO。
 > 认证、公共请求头、`RespData<T>` / `RespPage<T>` 响应壳与数据类型约定见 `../SKILL.md`；跨多域共用 DTO 见 [common-schemas.md](common-schemas.md)。
 
 ## 接口目录
 
 - **OutboundDashboard 出库概览**（1）
   - `GET /app-api/v1/outbound-dashboard/overview` — 出库概览（未结单快照 + 流水线 + 期间发货 / 准时率 / 时长 + 每日量 + 仓库对比）
-- **OutboundOrder 出库单**（25）
+- **OutboundOrder 出库单**（26）
   - `GET /app-api/v1/outbound-orders` — 分页查询出库单
   - `POST /app-api/v1/outbound-orders` — 创建出库单（OTHER 手工出库）
   - `GET /app-api/v1/outbound-orders/{id}` — 获取出库单详情（含行项与动作可用性清单）
@@ -16,6 +16,7 @@
   - `POST /app-api/v1/outbound-orders/{id}/close-short` — 人工短装关闭出库单
   - `POST /app-api/v1/outbound-orders/{id}/confirm-external-code` — 补写仓库单号
   - `POST /app-api/v1/outbound-orders/{id}/confirm-resumed` — 人工核实仓库已解除当前暂停
+  - `POST /app-api/v1/outbound-orders/{id}/confirm-warehouse-absent` — 人工核实仓库没有这张出库单
   - `PUT /app-api/v1/outbound-orders/{id}/dispatch-info` — 修改出库单下发信息
   - `POST /app-api/v1/outbound-orders/{id}/hold` — 挂起出库单
   - `POST /app-api/v1/outbound-orders/{id}/plugin-sync` — 手动同步仓库状态
@@ -114,6 +115,11 @@
 - **Path 参数**: `id*` (`string (int64)`)
 - **Body** (`application/json`, 必填): `ConfirmOutboundResumedRequest`
 - **Response** (`RespData.data`): `OutboundResumeResult`
+
+#### `POST /app-api/v1/outbound-orders/{id}/confirm-warehouse-absent` — 人工核实仓库没有这张出库单
+> 取消、修改、挂起、编辑行项返回「无法确认仓库是否已收到这张出库单」（业务码 `409200054`）时，人工核实仓库确实没有这张单后调用，再重做原来的操作。系统先再向仓库查一次：查到了以仓库的为准并补写仓库单号，查不到才按人工确认处理
+- **Path 参数**: `id*` (`string (int64)`)
+- **Response** (`RespData.data`): `boolean`
 
 #### `PUT /app-api/v1/outbound-orders/{id}/dispatch-info` — 修改出库单下发信息
 > 全量覆盖收件人 / 时间要求 / 运输要求 / 允许部分发货（字段 null = 清空）。未下发（待下发 / 已拒单 / 失败）仅本地保存；已下发在仓（拣货前）先下发改单到仓库、受理成功才回写。返回是否已下发改单（true 已修改并下发 / false 仅本地保存）

@@ -1,6 +1,6 @@
 # Item OMS `/app-api` 与 `/gtm-api` 接口速查索引
 
-> 共 **1045** 个端点，覆盖 **29** 个业务分册。不确定归属分册时，可用关键词或路径前缀直接检索本文件，再打开对应分册查看参数与 DTO 定义。
+> 共 **1046** 个端点，覆盖 **29** 个业务分册。不确定归属分册时，可用关键词或路径前缀直接检索本文件，再打开对应分册查看参数与 DTO 定义。
 
 ## 账号、IAM 与商户管理 — [account-merchant.md](account-merchant.md)（45）
 
@@ -436,7 +436,7 @@
 - `DELETE /app-api/v1/sales-channels/{channelId}/fulfillment-rules/{ruleCode}` — 软删销售渠道的某条履约规则
 - `GET /app-api/v1/sales-channels/{channelId}/fulfillment-rules/{ruleCode}/options` — 拉履约规则的下拉候选集（BUILTIN 标签规则取渠道历史标记 / PLUGIN 经通用字典能力转发插件）
 
-## 出库单核心执行、附件与导入 — [outbound-orders.md](outbound-orders.md)（32）
+## 出库单核心执行、附件与导入 — [outbound-orders.md](outbound-orders.md)（33）
 
 - `GET /app-api/v1/outbound-dashboard/overview` — 出库概览（未结单快照 + 流水线 + 期间发货 / 准时率 / 时长 + 每日量 + 仓库对比）
 - `GET /app-api/v1/outbound-orders` — 分页查询出库单
@@ -451,6 +451,7 @@
 - `POST /app-api/v1/outbound-orders/{id}/close-short` — 人工短装关闭出库单
 - `POST /app-api/v1/outbound-orders/{id}/confirm-external-code` — 补写仓库单号
 - `POST /app-api/v1/outbound-orders/{id}/confirm-resumed` — 人工核实仓库已解除当前暂停
+- `POST /app-api/v1/outbound-orders/{id}/confirm-warehouse-absent` — 人工核实仓库没有这张出库单
 - `PUT /app-api/v1/outbound-orders/{id}/dispatch-info` — 修改出库单下发信息
 - `POST /app-api/v1/outbound-orders/{id}/hold` — 挂起出库单
 - `POST /app-api/v1/outbound-orders/{id}/plugin-sync` — 手动同步仓库状态
