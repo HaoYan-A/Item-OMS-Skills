@@ -2,7 +2,7 @@
 
 命令均挂在 `oms inbound-orders`。ID 必须是字符串。先通过 `list --keyword`、详情和收货仓核对目标；仓库 RN 可能在不同仓重复。写入沿用商户接口，不新增权限。现有端点没有通用请求重放保护：CLI 不发送重放键，拒绝 `--idempotency-key`。超时或断网后先查当前单据，不能盲目重复建单、取消或下发。
 
-内置助手的 `--data` 接受内联 JSON 或 `@工作区文件.json`。在终端运行独立 CLI 时也可以用 `--data -` 从标准输入读取。`--dry-run` 给出离线请求计划 `data.steps`。读取原单或解析名称的步骤带有占位项。只读宿主允许 schema、dry-run、`create --prepare` 和 `edit --preview`。取消、重试下发、补 RN 需确认，无人值守传 `--yes`。
+内置助手的 `--data` 接受内联 JSON 或 `@工作区文件.json`。在终端运行独立 CLI 时也可以用 `--data -` 从标准输入读取。`--dry-run` 给出离线请求计划 `data.steps`。读取原单或解析名称的步骤带有占位项。只读宿主允许 schema、dry-run、`create --prepare` 和 `edit --preview`。取消、换仓、重试下发、补 RN 需确认，无人值守传 `--yes`。
 
 ## 第 1 节 准备与建单
 
@@ -66,7 +66,7 @@ oms inbound-orders edit "$IB_ID" --data @patch.json
 }
 ```
 
-后端 PUT 是全量替换，缺字段会清空、缺行会删除。CLI 先读原单再组完整 PUT：未提供单头字段与行保持原值；`null` 明确清空可空字段；`lines` 仅按已有 ID 改指定字段；加行和删行分别使用 `newLines`、`deleteLineIds`。未知、重复、同时改删的行 ID 均拒绝，至少保留一行。仓库和收货分类不在编辑输入中，换仓需通过相应业务流程。
+后端 PUT 是全量替换，缺字段会清空、缺行会删除。CLI 先读原单再组完整 PUT：未提供单头字段与行保持原值；`null` 明确清空可空字段；`lines` 仅按已有 ID 改指定字段；加行和删行分别使用 `newLines`、`deleteLineIds`。未知、重复、同时改删的行 ID 均拒绝，至少保留一行。仓库和收货分类不在编辑输入中，换仓见第 5 节。
 
 `--preview` 真实只读，给单头差异、修改/新增/删除行和完整目标请求；提交时仍会重新读单，不能把预览当作锁定快照。手工 `PENDING` 在本地保存；手工 `IN_TRANSIT` 须有 RN、仓库连接正常并支持改单，行变更还须支持行改单。仓库接受后才写 OMS；仓库拒绝或已收货则失败。返回 `true` 表示仓库已受理修改，`false` 同时可能是仅本地保存或无实际变化，输出标记为 `LOCAL_SAVE_OR_NO_CHANGE`。
 
@@ -96,6 +96,43 @@ oms inbound-orders get "$IB_ID"
 
 `sync` 调用仓库实时刷新能力，适用于有 RN 的手工单与仓库镜像单；仓库已脱离时不能调用。记着的连接已卸载而仓库当前连接能找到该 RN 时，后端可完成认领。返回 `result.status / lifecycleStatus / occurredAt / lineCount` 是本次仓库拉取摘要，`inboundOrder` 是 OMS 最新回读，快照消化可能仍在继续。若回读实收尚未变化，继续查询，不为等待收货回写重复执行写操作。历史回传查 `sync-records`。
 
-## 第 5 节 不确定结果
+## 第 5 节 换仓
+
+货要改到另一个仓收时用 `reassign`，不要自己取消再重建：OMS 撤掉原仓的单，按原单内容在目标仓建一张新单并下发，外部单号和导入记录跟到新单。
+
+```bash
+oms locations list --status active --enabled true --receivable-enabled true
+oms inbound-orders reassign "$IB_ID" --to-location "$TARGET_LOCATION_ID" --reason CAPACITY_LIMIT --yes
+oms inbound-orders reassign --ids "$IB_ID_1,$IB_ID_2" --to-location "$TARGET_LOCATION_ID" --reason BUSINESS_SCHEDULING --failure-policy AUTO_RETRY --yes
+```
+
+只换手工、Excel、接口来的，`PENDING` 或 `IN_TRANSIT` 且还没收货的单。采购、调拨、售后来的单到来源单据上换。原因可选 `CAPACITY_LIMIT` 原仓收不下、`LOCATION_DISABLED` 仓库停用、`WRONG_LOCATION` 仓库选错、`BUSINESS_SCHEDULING` 业务调度、`CUSTOMER_REQUEST` 客户要求、`OTHER`。`--failure-policy AUTO_RETRY` 只管目标仓下发失败，最多自动重试 3 次。
+
+命令返回成功只表示都处理过了，要逐张看：`created[]` 是发起了的换仓单，`status` 可能是 `FAILED`；`rejected[]` 是没换的，原单没动，`reasonCode` 和 `reason` 说明原因。`OUTCOME_UNKNOWN`（上次下发没有明确结果，原仓可能已有这张单）和 `WAREHOUSE_DISCONNECTED`（原仓已断开，没法通知它撤单）要先请用户和原仓核实它不会收，再逐张加 `--warehouse-not-received-confirmed`。CLI 不能代替线下核实。
+
+```bash
+oms inbound-reassignments list --status FAILED --size 20
+oms inbound-reassignments list --inbound-order-id "$IB_ID"
+oms inbound-reassignments get "$REASSIGNMENT_ID"
+oms inbound-reassignments retry "$REASSIGNMENT_ID" --preview
+oms inbound-reassignments retry "$REASSIGNMENT_ID" --yes
+oms inbound-reassignments redirect "$REASSIGNMENT_ID" --data '{"toLocationId":"<newLocationId>"}' --preview
+oms inbound-reassignments redirect "$REASSIGNMENT_ID" --data '{"toLocationId":"<newLocationId>"}' --yes
+oms inbound-reassignments void "$REASSIGNMENT_ID" --yes
+```
+
+| `failCode` | 含义 | 怎么继续 |
+|---|---|---|
+| `PRECHECK_FAILED` | 检查没通过，例如商品在目标仓没有对应货号。原单没动 | 按 `failReason` 处理后 `retry`，或 `redirect` 到别的仓 |
+| `SOURCE_CONFIRMATION_REQUIRED` | 说不清原仓有没有这张单，或原仓已断开 | 和原仓核实后 `retry --warehouse-not-received-confirmed`；`redirect` 在输入里写 `"warehouseNotReceivedConfirmed": true` |
+| `SOURCE_CANCEL_REJECTED` | 原仓不同意撤单，多半已开始收货。原单照旧 | 和仓库说好后 `retry`；不换了就不用处理 |
+| `SOURCE_CANCEL_UNKNOWN` | 不知道原仓撤没撤 | `retry` 会再通知原仓一次 |
+| `REPLACE_FAILED` | 原仓不会再收，新单没建出来 | `retry` |
+| `DISPATCH_FAILED` | 新单已建，目标仓没接单 | `retry` 只重新下发这张新单，不会再建；要换到别的仓，对新单重新 `reassign` |
+| `EXTERNAL_CODE_PENDING` | 目标仓已接单，只差仓库单号 | 对新单 `confirm-external-code` |
+
+`retry` 和 `redirect` 也一样：命令返回成功只表示处理过了，仍要看返回的 `status`，还是 `FAILED` 就按新的 `failCode` 继续。换仓进行中，原单不能修改、取消、重试下发。`redirect` 只在还没有 `newInboundOrderId` 时可用，`void` 只作废还没开始的换仓单。换仓要当场等两边仓库答复，超时后 OMS 仍会继续做完：先按原单查换仓单，不要重复发起。
+
+## 第 6 节 不确定结果
 
 回读失败不会丢掉原写入结果：响应保留资源 ID、`result`、`readbackError` 与 `nextCommand`。建单网络结果未知时错误保留 `submittedInput`、`creationStatus: UNKNOWN`，用采购/参考号查证是否已建单。其他动作失败保留 `inboundOrderId`；先读持久状态、异常、正式/暂存 RN 和时间线，再判断恢复步骤。HTTP 成功、仓库已受理和 OMS 已收货是不同事实，不能互相替代。

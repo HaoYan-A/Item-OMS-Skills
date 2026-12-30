@@ -2,7 +2,7 @@
 
 找单用 `list`，看一张单的状态、收货仓和各 SKU 应收实收用 `get`，查看仓库回传的处理结果用 `sync-records`。示例中的单号、ID、SKU 和日期均需替换。内置助手把 `oms` 后的参数按顺序放入 `oms_cli` 的 `args`，沿用当前租户和商户。
 
-建单、改单、取消和恢复下发见[入库生命周期](inbound-lifecycle.md)；导入导出、收货确认设置和按单补出通知见[入库运营操作](inbound-operations.md)。仓库镜像单的收货事实由仓库回传；这些查询命令不会确认收货或短收关单。
+建单、改单、取消、换仓和恢复下发见[入库生命周期](inbound-lifecycle.md)；导入导出、收货确认设置和按单补出通知见[入库运营操作](inbound-operations.md)。仓库镜像单的收货事实由仓库回传；这些查询命令不会确认收货或短收关单。
 
 ## 找单、筛选和计数
 
@@ -42,6 +42,7 @@ oms_cli({"args":["inbound-orders","get","2070000000000000101"]})
 | 到仓运输 | `transport` 给出运输方式、跟踪号、提单、箱号、拖车、铅封及承运商标识 |
 | 作业里程碑 | `milestones` 给出已到场、卸货、开始收货、结束和关单等实际时刻，以及 `arrived / receivingStarted / receiptFinished`。时刻可能乱序；有 `receivedAt` 不代表主状态已经完成 |
 | 原始行 | `lines` 保留行 ID、仓库档案号、预计数量/单位和实收累计量/单位。按已保存的主商品 ID 批量查 SKU，`identityStatus` 区分 `verified / unpaired / not_found / unavailable` |
+| 换仓 | `reassignment` 是把本单换到别的仓的换仓单：走到哪一步、失败原因、新单号。`reassignedFrom` 是换来本单的换仓单，带原单号。没有为 `null` |
 | 商品数量 | `skuQuantities` 按已核实的 OMS SKU 合并拆行；未配对时保留 `warehouseIdentity.locationId/externalItemId`。身份不明的原行单列 |
 
 仓库货号 `lines.warehouseSku` 只有经过收货仓、档案号复核后才补出。跨安装的查名接口只提供候选，不能据其显示货号认定为同一 OMS SKU。`warehouseLookupStatus=verified` 表示已复核，`not_found` 表示未能核实唯一档案，`unavailable` 表示查询失败。
@@ -74,7 +75,7 @@ oms inbound-orders get 2070000000000000101 --fields availableActions
 
 查询成功但没有记录返回 `[]`；获取失败返回 `null` 并在 `sectionErrors.<区块>` 说明原因。商品资料查询失败不抹掉原始行或仓库档案身份。`lines=null` 与 `lines=[]` 分别表示未提供行资料和已查到零行。
 
-`availableActions[]` 给出动作、判断依据和 `availability`：`available / unavailable / unknown`。判断使用本单来源、状态、异常、RN、连接状态及当前商户实际插件能力矩阵。能力读不到时，需要该能力的动作是 `unknown`，不能解读为仓库不支持；状态或来源已经不允许的动作仍为 `unavailable`。这只是查询时的资格判断，实际执行由商户接口裁决。仓库失联的在途手工单可能显示 `path=local-after-offline-verification`，实际取消仍须显式确认已线下核实未收货。
+`availableActions[]` 给出动作、判断依据和 `availability`：`available / unavailable / unknown`。判断使用本单来源、状态、异常、RN、连接状态及当前商户实际插件能力矩阵。能力读不到时，需要该能力的动作是 `unknown`，不能解读为仓库不支持；状态或来源已经不允许的动作仍为 `unavailable`。`reassign` 直接用后端给的结论，`reasonCode` 说明为什么不能换，或该到哪张来源单据上换。这只是查询时的资格判断，实际执行由商户接口裁决。仓库失联的在途手工单可能显示 `path=local-after-offline-verification`，实际取消仍须显式确认已线下核实未收货。
 
 ## 看本仓本 RN 的同步记录
 

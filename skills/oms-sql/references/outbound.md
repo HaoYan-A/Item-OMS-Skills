@@ -158,7 +158,7 @@
 | `ship_to_country_code` | character varying | 收货国家 ISO 3166-1 alpha-2 编码（如 US）；NULL=无可信编码（WMS 回流镜像单/渠道未给）。下发 WMS 优先取本列，展示用 ship_to_country |
 | `ship_to_province_code` | character varying | 收货省/州 ISO 3166-2 编码（如 US-CA）；NULL=无可信编码。下发 WMS 优先取本列（插件剥前缀成裸缩写），展示用 ship_to_province |
 | `business_type` | character varying | 业务类型：B2C 企业卖给终端消费者 / B2B 企业卖给企业或经销商。建单时从来源销售订单快照带入，非销售来源为空 |
-| `active_reassignment_id` | bigint | 进行中的换仓单 id（冗余展示列，权威在 outbound_reassignment）；无进行中换仓为空 |
+| `active_reassignment_id` | bigint | 进行中的换仓单 id（冗余展示列，权威在 reassignment）；无进行中换仓为空 |
 | `reassign_target_location_id` | bigint | 换仓目标仓 id（冗余展示列）；无进行中换仓为空 |
 | `pending_revision` | jsonb | 行编辑修改稿（JSONB）：目标行清单 + 操作人 + 请求时间。非空表示存在待应用的行修改（配合 CANCEL_REQUESTED 状态即「修改重下中」）；改道收口应用后清空，撤单被拒或用户取消时作废清空 |
 | `external_import_order_code` | character varying | 外部系统单号：接口导入时由外部系统提供，Excel 导入时取表格里的外部单号，是重复推送 / 重复上传的去重锚点；页面手工建单、履约派发等其余建单路径为空 |
@@ -645,29 +645,32 @@
 | `lifecycle_status` | character varying | 报文带的生命周期信号：OPEN 开放中 / ON_HOLD 挂起 / EXCEPTION 仓内作业异常 / COMPLETED 已全量发货 / CLOSED_SHORT 短装关闭 / CANCELLED 已取消；报文没带、认不出或本列上线前落库时为空。随报文一起刷新 |
 | `legacy_shipment_payload_digest` | character varying | 发货报文移除三层 customFields 后的接收时摘要，用于旧票判重；在 JSONB 重排键之前计算 |
 
-## outbound_reassignment
+## reassignment
 
-出库单换仓单：把一张出库单从原仓挪到目标仓的编排任务单，记录「撤回原仓」与「目标仓新下」两阶段的进度
+换仓单：把一张出库单或入库单从原仓换到目标仓，记录撤原仓、建新单、下发新仓的进度
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
 | `id` | bigint |  |
-| `reassignment_no` | character varying | 换仓单号，格式 RA-yyyyMMdd-NNNNN，同商户内唯一 |
-| `outbound_order_id` | bigint | 被换仓的原出库单 outbound_order.id |
-| `fulfillment_order_id` | bigint | 原出库单的来源履约单 fulfillment_order.id；手工出库单无上游来源，留空 |
-| `from_location_id` | bigint | 原发货仓 location.id，建单时从原出库单快照，之后不随改派变动 |
-| `to_location_id` | bigint | 目标发货仓 location.id，运营指定；改派（redirect）会改写本列 |
-| `new_outbound_order_id` | bigint | 目标仓新建出库单 outbound_order.id，建单成功即回填。新单建出来但下发被拒（换仓单落 FAILED）时照样保留——单据实际存在，必须可追溯 |
-| `batch_no` | character varying | 批次号，一次批量创建的多张换仓单共享同一值；单张创建也生成，便于按批查进度 |
-| `status` | character varying | 换仓单状态：PENDING 待执行 / CANCELLING 撤原仓单中 / DISPATCHING 新仓下发中 / COMPLETED 已完成 / FAILED 已失败（停住等重试）/ VOIDED 已作废 |
-| `reason` | character varying | 换仓原因：INSUFFICIENT_STOCK 原仓缺货 / LEAD_TIME 时效优化 / SHIPPING_COST 运费优化 / LOCATION_DISABLED 仓库停用 / CUSTOMER_REQUEST 客户要求 / OTHER 其他 |
+| `type` | character varying | 换仓类型：OUTBOUND 出库换仓 / INBOUND 入库换仓 |
+| `reassignment_no` | character varying | 换仓单号，同商户内唯一：出库 RA-yyyyMMdd-NNNNN，入库 RI-yyyyMMdd-NNNNN |
+| `source_order_id` | bigint | 被换仓的原单：出库为 outbound_order.id，入库为 inbound_order.id |
+| `fulfillment_order_id` | bigint | 原出库单的来源履约单 fulfillment_order.id；手工出库单和入库换仓为空 |
+| `from_location_id` | bigint | 原仓 location.id，建单时从原单取，之后不变 |
+| `to_location_id` | bigint | 目标仓 location.id，新单建出来之前可以改派 |
+| `new_order_id` | bigint | 目标仓的新单：出库为 outbound_order.id，入库为 inbound_order.id；建单成功即回填，下发失败时也保留 |
+| `batch_no` | character varying | 批次号，同一次发起的多张换仓单相同；单张发起也生成 |
+| `status` | character varying | 换仓单状态：PENDING 待执行 / CANCELLING 撤原仓中 / DISPATCHING 新仓下发中 / COMPLETED 已完成 / FAILED 已失败（停住等重试）/ VOIDED 已作废 |
+| `reason` | character varying | 换仓原因：LOCATION_DISABLED 仓库停用 / CUSTOMER_REQUEST 客户要求 / OTHER 其他；仅出库 INSUFFICIENT_STOCK 原仓缺货 / LEAD_TIME 时效优化 / SHIPPING_COST 运费优化；仅入库 CAPACITY_LIMIT 原仓收不下 / WRONG_LOCATION 仓库选错 / BUSINESS_SCHEDULING 业务调度 |
 | `remark` | character varying | 运营备注，自由文本 |
-| `failure_policy` | character varying | 失败处理规则：MANUAL 任何阶段失败都停住等人工 / AUTO_RETRY 新仓下发阶段失败自动重试（上限 3 次，撤单阶段失败不重试——仓库拒绝撤单说明已开工，重试无意义） |
-| `failed_phase` | character varying | 失败发生在哪个阶段，取值复用状态值 CANCELLING / DISPATCHING；重试从这个阶段断点续跑。未失败为空 |
-| `fail_reason` | character varying | 失败原因文案。英文字面量落库——本列可能由消息消费线程写入，那里语言环境固定回落中文、做不了多语言；一律经 UserFacingError.sanitize 脱敏后写入，不拼异常原文。未失败为空 |
-| `last_failed_at` | timestamp without time zone | 最近一次失败时刻，自动重试的退避判定按本列加递增间隔（5 / 15 / 60 分钟） |
-| `retry_count` | integer | 已重试次数，人工重试与自动重试共用一个计数；自动重试上限 3 次 |
-| `force_create` | smallint | 是否跳过目标仓可用库存预检强制创建：1 强制 / 0 不强制。仅单张创建可用，批量创建一律 0；留痕供事后追责 |
+| `source_cancelled_at` | timestamp without time zone | 仅入库：确认原仓不会再收这张单的时刻（UTC）；有值时重试不再通知原仓撤单，直接建新单 |
+| `failure_policy` | character varying | 失败处理规则：MANUAL 停住等人工 / AUTO_RETRY 新仓下发失败自动重试（上限 3 次），撤原仓失败不自动重试 |
+| `failed_phase` | character varying | 仅出库：失败发生在哪个阶段，CANCELLING 撤原仓 / DISPATCHING 新仓下发，重试从这个阶段接着走；未失败为空 |
+| `fail_code` | character varying | 仅入库，失败分类：PRECHECK_FAILED 检查没通过，原单没动 / SOURCE_CONFIRMATION_REQUIRED 要先确认原仓不会再收 / SOURCE_CANCEL_REJECTED 原仓拒绝撤单 / SOURCE_CANCEL_UNKNOWN 不知道原仓撤没撤 / REPLACE_FAILED 原仓不会再收，但新单没建出来 / DISPATCH_FAILED 新单已建好，新仓没接单 / EXTERNAL_CODE_PENDING 新仓已接单，仓库单号没记上；未失败为空 |
+| `fail_reason` | character varying | 失败原因，存受控消息键与参数，读取时按语言翻译；未失败为空 |
+| `last_failed_at` | timestamp without time zone | 最近一次失败时刻（UTC），自动重试按它加 5 / 15 / 60 分钟 |
+| `retry_count` | integer | 已重试次数，人工重试与自动重试共用，自动重试上限 3 次 |
+| `force_create` | smallint | 仅出库：是否跳过目标仓可用库存检查强制创建，1 强制 / 0 不强制；入库恒为 0 |
 | `create_time` | timestamp without time zone |  |
 | `update_time` | timestamp without time zone |  |
 | `deleted` | smallint |  |

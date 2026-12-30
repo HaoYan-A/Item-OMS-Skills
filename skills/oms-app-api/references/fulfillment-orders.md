@@ -1,6 +1,6 @@
 # 履约单、承诺、变更请求与换仓
 
-> 涵盖：履约单、履约承诺与明细、履约变更请求、发货台账、线下发货核实、出库换仓单、履约诊断与订单问题。共 **44** 个端点、**73** 个本域 DTO。
+> 涵盖：履约单、履约承诺与明细、履约变更请求、发货台账、线下发货核实、换仓单（出入库合并列表与出库换仓）、履约诊断与订单问题。共 **46** 个端点、**75** 个本域 DTO。
 > 认证、公共请求头、`RespData<T>` / `RespPage<T>` 响应壳与数据类型约定见 `../SKILL.md`；跨多域共用 DTO 见 [common-schemas.md](common-schemas.md)。
 
 ## 接口目录
@@ -56,6 +56,9 @@
   - `POST /app-api/v1/outbound-reassignments/{id}/retry` — 重试（按失败阶段断点续跑）
   - `POST /app-api/v1/outbound-reassignments/{id}/void` — 作废
   - `GET /app-api/v1/outbound-reassignments/tab-counts` — 换仓单列表页签计数
+- **Reassignment 换仓单**（2）
+  - `GET /app-api/v1/reassignments` — 出库、入库换仓单合并分页，可按类型、状态、批次号筛选
+  - `GET /app-api/v1/reassignments/tab-counts` — 出库、入库换仓单各状态的张数，可按类型筛选
 - **SalesOrderProblem 订单问题清单**（1）
   - `GET /app-api/v1/sales-orders/{salesOrderId}/problems` — 查询销售订单现在要处理的问题（红的在前、黄的在后，每条带涉及的商品与能点的按钮）
 
@@ -296,6 +299,22 @@
 #### `GET /app-api/v1/outbound-reassignments/tab-counts` — 换仓单列表页签计数
 > 一次返回本商户换仓单总数与各状态分布，各桶数字由前端按桶定义折叠
 - **Response** (`RespData.data`): `OutboundReassignmentTabCountsResponse`
+
+### Reassignment 换仓单
+
+#### `GET /app-api/v1/reassignments` — 出库、入库换仓单合并分页，可按类型、状态、批次号筛选
+- **Query 参数**:
+  - `pageNo*` (`int32`): 范围: >= 1；页码，从 1 开始
+  - `pageSize*` (`int32`): 范围: [1, 100]；每页条数，最大值为 100
+  - `types` (`string[]`): repeat-key；OUTBOUND / INBOUND，不传为全部
+  - `statuses` (`string[]`): repeat-key；PENDING / CANCELLING / DISPATCHING / COMPLETED / FAILED / VOIDED，不传为全部
+  - `batchNo` (`string`)
+- **Response** (`RespData.data`): `RespPage<ReassignmentResponse>`
+
+#### `GET /app-api/v1/reassignments/tab-counts` — 出库、入库换仓单各状态的张数，可按类型筛选
+- **Query 参数**:
+  - `types` (`string[]`): repeat-key；OUTBOUND / INBOUND，不传为全部
+- **Response** (`RespData.data`): `ReassignmentTabCountsResponse`
 
 ### SalesOrderProblem 订单问题清单
 
@@ -860,6 +879,30 @@ MANUAL_REQUIRED 变更请求「标为已手动处理」入参。
 - `revisedLines` (`int32`): 重算后改了承担方式、加了修订的行数
 - `unchangedLines` (`int32`): 重算结果和原承诺相同的行数
 - `redispatchSuggested` (`boolean`): 有待分仓或履约中的履约单改了行：页面提示去点「重新分仓」
+
+#### `ReassignmentResponse`
+换仓单列表的一行，出库、入库通用
+- `id` (`string (int64)`): 换仓单主键
+- `type` (`string`): 换仓类型：OUTBOUND 出库换仓 / INBOUND 入库换仓
+- `reassignmentNo` (`string`): 换仓单号，出库 RA- 开头，入库 RI- 开头
+- `sourceOrderId` (`string (int64)`): 原单主键：出库单或入库单，看换仓类型
+- `sourceOrderNo` (`string`): 原单单号；单据已删除为空
+- `newOrderId` (`string (int64)`): 目标仓的新单主键；还没建出来为空
+- `newOrderNo` (`string`): 目标仓的新单单号；还没建出来为空
+- `fromLocationId` (`string (int64)`): 原仓主键
+- `toLocationId` (`string (int64)`): 目标仓主键
+- `batchNo` (`string`): 批次号，同一次发起的多张相同
+- `status` (`string`): 状态：PENDING / CANCELLING / DISPATCHING / COMPLETED / FAILED / VOIDED
+- `reason` (`string`): 换仓原因，出库、入库各有一套取值
+- `failedPhase` (`string`): 仅出库：失败在哪个阶段，CANCELLING / DISPATCHING；未失败为空
+- `failCode` (`string`): 仅入库：失败分类；未失败为空
+- `retryCount` (`int32`): 已重试次数
+- `createTime` (`string (date-time)`): 创建时间
+
+#### `ReassignmentTabCountsResponse`
+换仓单各状态的张数
+- `total` (`int64 (number | string)`): 总数
+- `byStatus` (`map<string, int64 (number | string)>`): 状态 → 张数；一张都没有的状态不在里面
 
 #### `RemainingCancellationPreviewResult`
 取消剩余数量确认框要的事实。

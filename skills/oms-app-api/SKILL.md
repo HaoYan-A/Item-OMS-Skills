@@ -1,11 +1,11 @@
 ---
 name: oms-app-api
-description: Item OMS 全量用户端 HTTP API（/app-api/** 及 /gtm-api/v1/cms/**，共 1046 个端点）静态接口参考手册，涵盖请求基址、IAM Bearer 认证与租户/商户上下文头、幂等键、统一响应信封与数据类型约定，以及按 29 个业务域拆分的完整接口与数据模型分册。用于帮助外部 AI Agent 与开发者准确了解如何构造 Item OMS 用户端 HTTP 请求与解析响应。
+description: Item OMS 全量用户端 HTTP API（/app-api/** 及 /gtm-api/v1/cms/**，共 1055 个端点）静态接口参考手册，涵盖请求基址、IAM Bearer 认证与租户/商户上下文头、幂等键、统一响应信封与数据类型约定，以及按 29 个业务域拆分的完整接口与数据模型分册。用于帮助外部 AI Agent 与开发者准确了解如何构造 Item OMS 用户端 HTTP 请求与解析响应。
 ---
 
 # Item OMS 用户端 API（`/app-api` 与 `/gtm-api`）参考指南
 
-本 Skill 提供 Item OMS **全量用户端 HTTP 接口（`/app-api/**` 和 `/gtm-api/v1/cms/**`，共 1046 个端点）** 的静态参考文档，聚焦于「如何正确构造 HTTP 请求与解析响应数据」，不包含具体调用工具或鉴权凭证。
+本 Skill 提供 Item OMS **全量用户端 HTTP 接口（`/app-api/**` 和 `/gtm-api/v1/cms/**`，共 1055 个端点）** 的静态参考文档，聚焦于「如何正确构造 HTTP 请求与解析响应数据」，不包含具体调用工具或鉴权凭证。
 
 > 如果宿主已安装 `oms-cli` 且任务仅需完成常规业务查询或操作，可优先使用 `oms-cli`；当你需要编写 HTTP 客户端、集成脚本、自动化测试、查询完整入参/出参字段契约或了解 CLI 未封装的端点时，查阅本 Skill。
 
@@ -135,11 +135,11 @@ CMS 的内容、视频和社媒接口以及 GTM 的自有产品、推广活动�
 | [销售订单变更与订单审核](references/sales-order-changes-review.md) | 销售订单变更工作台（评估/接受/拒绝/重试/发货后处理）、审单规则配置与人工审核流水 | 17 |
 | [销售渠道、渠道同步与订单导入信封](references/sales-channels.md) | 销售渠道管理、渠道订单/商品/库存同步控制、销售订单导入信封记录与重试 | 37 |
 | [售后单（仅退款、退货退款与仅退货）](references/after-sales-orders.md) | 售后单草稿预检、建单、审批、取消、重生成退货入库单与红冲衔接 | 14 |
-| [履约单、承诺、变更请求与换仓](references/fulfillment-orders.md) | 履约单、履约承诺与明细、履约变更请求、发货台账、线下发货核实、出库换仓单、履约诊断与订单问题 | 44 |
+| [履约单、承诺、变更请求与换仓](references/fulfillment-orders.md) | 履约单、履约承诺与明细、履约变更请求、发货台账、线下发货核实、换仓单（出入库合并列表与出库换仓）、履约诊断与订单问题 | 46 |
 | [履约规则、自动分仓与面单规则](references/fulfillment-dispatch-rules.md) | 履约准入规则、自动分仓策略与决策记录、面单规则与面单日志 | 34 |
 | [出库单核心执行、附件与导入](references/outbound-orders.md) | 出库单 CRUD/下发/撤单/挂起/发运/托盘、出库附件、Excel 导入与出库概览看板 | 33 |
 | [出库合单规则与仓库回写信封](references/outbound-merge-writeback.md) | 出库单手动/自动合并、合单规则与尝试日志、仓库回写信封留痕与人工处置 | 24 |
-| [入库单、同步信封与 Excel 导入](references/inbound-orders.md) | 入库单 CRUD/下发/撤单/收货、入库回写信封、Excel 导入与入库概览 | 27 |
+| [入库单、换仓、同步信封与 Excel 导入](references/inbound-orders.md) | 入库单 CRUD/下发/撤单/收货、入库单换仓、入库回写信封、Excel 导入与入库概览 | 34 |
 | [库存、口径规则、低库存阈值与库存成本](references/inventory.md) | 库存查询与选品、可用/可售口径规则、低库存阈值、库存成本启用/台账/调整、库存看板 | 40 |
 | [采购订单、到货批次、验收与供货关系](references/purchase.md) | 采购单全生命周期、采购选品、到货批次、到货验收与对账、采购费用类型、商品供货关系 | 43 |
 | [仓间调拨单](references/transfer.md) | 调拨单 CRUD/审批/出入库执行/短收关闭、调拨选品 | 20 |
@@ -155,5 +155,5 @@ CMS 的内容、视频和社媒接口以及 GTM 的自有产品、推广活动�
 | [GTM 市场增长中心](references/gtm.md) | 自有产品、营销资料、活动计划、图文审核与分发、自动获客、落地页、线索与归因 | 55 |
 | [CMS 内容创作、视频渲染与社媒发布](references/cms.md) | CMS 图文/视频内容与修订、社媒发布/日历/重试/对账、社交账号与数据分析、视频渲染任务 | 26 |
 | [通知、任务中心、文件、变更日志与平台工具](references/platform-ops.md) | 站内通知/SSE/订阅/邮件收件人/推送设备、异步任务中心、审计变更记录、文件上传与下载、地区字典、映射概览、全局搜索、AI 只读 SQL | 35 |
-| [全量接口速查索引](references/index.md) | 全部 1046 个端点的单行速查表（按分册分组，便于关键词检索） | 1046 |
+| [全量接口速查索引](references/index.md) | 全部 1055 个端点的单行速查表（按分册分组，便于关键词检索） | 1055 |
 | [跨模块公共数据模型](references/common-schemas.md) | 被 3 个及以上分册复用的公共 DTO 定义 | — |

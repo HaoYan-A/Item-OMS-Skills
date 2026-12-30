@@ -1,6 +1,6 @@
 # Item OMS `/app-api` 与 `/gtm-api` 接口速查索引
 
-> 共 **1046** 个端点，覆盖 **29** 个业务分册。不确定归属分册时，可用关键词或路径前缀直接检索本文件，再打开对应分册查看参数与 DTO 定义。
+> 共 **1055** 个端点，覆盖 **29** 个业务分册。不确定归属分册时，可用关键词或路径前缀直接检索本文件，再打开对应分册查看参数与 DTO 定义。
 
 ## 账号、IAM 与商户管理 — [account-merchant.md](account-merchant.md)（45）
 
@@ -352,7 +352,7 @@
 - `GET /app-api/v1/after-sales-orders/draft` — 新建 / 编辑页数据：订单、能不能建与原因、默认退货仓库，每个订单行的已发货、可退货数量、可退金额、金额组成、退回商品建议；按订单 id 或订单号，编辑时带售后单 id（额度不算它自己）
 - `GET /app-api/v1/after-sales-orders/tab-counts` — 列表页签计数：总数和各状态张数，带和列表一样的类型、关键词、订单条件
 
-## 履约单、承诺、变更请求与换仓 — [fulfillment-orders.md](fulfillment-orders.md)（44）
+## 履约单、承诺、变更请求与换仓 — [fulfillment-orders.md](fulfillment-orders.md)（46）
 
 - `POST /app-api/fulfillments/{fulfillmentId}/cancel` — 撤销渠道发货（只撤渠道侧，OMS 发货记录、履约单、出库单不动；渠道导入的镜像发货一并作废镜像履约单）
 - `POST /app-api/fulfillments/{fulfillmentId}/resync` — 重新触发渠道同步（对已有台账重发 created 事件，走 webhook→插件链路）
@@ -388,6 +388,8 @@
 - `POST /app-api/v1/outbound-reassignments/{id}/retry` — 重试（按失败阶段断点续跑）
 - `POST /app-api/v1/outbound-reassignments/{id}/void` — 作废
 - `GET /app-api/v1/outbound-reassignments/tab-counts` — 换仓单列表页签计数
+- `GET /app-api/v1/reassignments` — 出库、入库换仓单合并分页，可按类型、状态、批次号筛选
+- `GET /app-api/v1/reassignments/tab-counts` — 出库、入库换仓单各状态的张数，可按类型筛选
 - `GET /app-api/v1/sales-orders/{salesOrderId}/fulfillment-commitments` — 读取销售订单的待确认需求与履约批次
 - `POST /app-api/v1/sales-orders/{salesOrderId}/fulfillment-commitments` — 按销售行、数量和批次确认履约
 - `GET /app-api/v1/sales-orders/{salesOrderId}/fulfillment-diagnosis` — 查询销售订单的履约诊断(为什么生成 / 为什么没生成履约单)
@@ -499,7 +501,7 @@
 - `POST /app-api/v1/outbound-orders/{id}/release-hold` — 手动放行等待池中的出库单（立即离池单发）
 - `POST /app-api/v1/outbound-orders/merge` — 手动合并出库单（校验不通过返回逐单原因，全通过建主单并下发）
 
-## 入库单、同步信封与 Excel 导入 — [inbound-orders.md](inbound-orders.md)（27）
+## 入库单、换仓、同步信封与 Excel 导入 — [inbound-orders.md](inbound-orders.md)（34）
 
 - `GET /app-api/v1/inbound-dashboard/overview` — 入库概览（在途 / 收货中快照 + 期间收货 + 仓库分布）
 - `GET /app-api/v1/inbound-orders` — 分页查询入库单
@@ -520,6 +522,13 @@
 - `GET /app-api/v1/inbound-orders/pending-count` — 本商户待处理入库单数（菜单徽标）
 - `GET /app-api/v1/inbound-orders/receipt-categories` — 本商户可选的收货分类
 - `GET /app-api/v1/inbound-orders/tab-counts` — 列表页签计数（一次返回各状态分布）
+- `GET /app-api/v1/inbound-reassignments` — 换仓单分页，可按状态、批次号、原入库单筛选
+- `POST /app-api/v1/inbound-reassignments` — 发起换仓，1 到 20 张
+- `GET /app-api/v1/inbound-reassignments/{id}` — 换仓单详情
+- `POST /app-api/v1/inbound-reassignments/{id}/redirect` — 改派目标仓并接着走
+- `POST /app-api/v1/inbound-reassignments/{id}/retry` — 重试失败的换仓单
+- `POST /app-api/v1/inbound-reassignments/{id}/void` — 作废
+- `GET /app-api/v1/inbound-reassignments/tab-counts` — 换仓单各状态的张数
 - `GET /app-api/v1/inbound-receipt-envelopes` — 同步记录分页列表
 - `GET /app-api/v1/inbound-receipt-envelopes/{id}` — 同步记录详情（含原始报文）
 - `POST /app-api/v1/inbound-receipt-envelopes/reprocess-batch` — 批量重放入库导入记录

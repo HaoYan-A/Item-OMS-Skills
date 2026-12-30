@@ -47,7 +47,7 @@ oms --profile <profile> whoami
 | 自营仓与插件仓的新建、编辑、分仓路由属性（优先级/区域/截单/危品）、单仓刷新与删除 | [仓库与地点管理](references/locations.md) |
 | Webhook 投递日志与死信重放、MCP 日志、异步任务中心、出入库回传信封全局处置、全市场插件及通知订阅 | [运维排障、任务中心与通知插件](references/ops-diagnostics.md) |
 | 查入库单、收货仓、各 SKU 应收实收、收货流水、仓库同步记录或跨单统计 | [入库单查询](references/inbound-orders.md) |
-| 手工建入库单、修改、撤单、重试下发、补写 RN 或主动同步仓库 | [入库执行](references/inbound-lifecycle.md) |
+| 手工建入库单、修改、撤单、重试下发、补写 RN、主动同步仓库，以及入库单换仓和换仓单的重试/改派/作废 | [入库执行](references/inbound-lifecycle.md) |
 | 入库 Excel 导入导出、商户收货确认设置或按单补出收货确认 | [入库文件任务与收货确认](references/inbound-operations.md) |
 | 找出库单，看从哪发到哪、各 SKU 应发/实发量、发运、面单和附件，核实仓库同步记录或按 SKU 跨单分析 | [出库单](references/outbound-orders.md) |
 | 建出库单、改行、撤单、挂起、换仓、合并、补录发货或托盘 | [出库执行](references/outbound-lifecycle.md) |
