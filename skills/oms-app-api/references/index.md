@@ -1,6 +1,6 @@
 # Item OMS `/app-api` 与 `/gtm-api` 接口速查索引
 
-> 共 **990** 个端点，覆盖 **28** 个业务分册。不确定归属分册时，可用关键词或路径前缀直接检索本文件，再打开对应分册查看参数与 DTO 定义。
+> 共 **1045** 个端点，覆盖 **29** 个业务分册。不确定归属分册时，可用关键词或路径前缀直接检索本文件，再打开对应分册查看参数与 DTO 定义。
 
 ## 账号、IAM 与商户管理 — [account-merchant.md](account-merchant.md)（45）
 
@@ -1008,6 +1008,64 @@
 - `POST /app-api/v1/connections/warehouses/{installationCode}/sync/{resourceType}/run-now` — 立即执行仓库连接某资源的同步
 - `GET /app-api/v1/connections/warehouses/{installationCode}/sync/{resourceType}/runs` — 查仓库连接某资源最近若干次同步的汇总行
 - `GET /app-api/v1/connections/warehouses/{installationCode}/sync/{resourceType}/runs/{runId}/items` — 查仓库连接某次同步的逐条明细
+
+## GTM 市场增长中心 — [gtm.md](gtm.md)（55）
+
+- `GET /gtm-api/v1/cms/campaign-workbench` — 按商户当天日期传 today，返回获授权的指标、进度、最近活动和状态。未授权指标不补零
+- `GET /gtm-api/v1/cms/campaign-access` — 仅用于诊断指定读取权限和启用状态，正常业务命令不先调用它
+- `GET /gtm-api/v1/cms/campaign-operations` — 分页查看活动操作记录
+- `GET /gtm-api/v1/cms/marketing-products` — 支持状态、关键词、关联和排序，限营销产品
+- `GET /gtm-api/v1/cms/marketing-products/{key}` — 按 productKey 查详情，支持 revisionNo
+- `POST /gtm-api/v1/cms/marketing-products` — 传 requestKey 和 profile，默认草稿
+- `POST /gtm-api/v1/cms/marketing-products/{key}/revisions` — 携带当前 version 保存新版本，冲突回读
+- `POST /gtm-api/v1/cms/marketing-products/{key}/actions` — 激活、停用、恢复，要求版本及确认
+- `DELETE /gtm-api/v1/cms/marketing-products/{key}` — 指定产品和版本，按服务端可删条件执行，强确认
+- `GET /gtm-api/v1/cms/evidence` — 按 productKey 查产品依据
+- `POST /gtm-api/v1/cms/evidence/preview` — 预览导入，保留摘要
+- `POST /gtm-api/v1/cms/evidence/confirm` — 携带原始输入和 previewDigest 确认
+- `POST /gtm-api/v1/cms/evidence/{id}/review` — 核实或撤销依据，检查 version
+- `GET /gtm-api/v1/cms/campaign-assets` — 按产品查素材及回收状态
+- `POST /gtm-api/v1/cms/campaign-assets` — 登记素材并校验来源、使用范围和文件
+- `PATCH /gtm-api/v1/cms/campaign-assets/{id}/rights` — 变更授权或回收状态，检查版本和确认
+- `GET /gtm-api/v1/cms/campaigns` — 产品、状态、关键词及负责人筛选
+- `GET /gtm-api/v1/cms/campaigns/{id}` — 读取活动及计划版本
+- `POST /gtm-api/v1/cms/campaigns` — 指定产品版本，支持从已有活动复制，绑定 requestKey
+- `PATCH /gtm-api/v1/cms/campaigns/{id}/plan` — 按步骤保存，校验 version 与 fields
+- `POST /gtm-api/v1/cms/campaigns/{id}/topics/suggest` — 取得选题建议，不默认采纳
+- `POST /gtm-api/v1/cms/campaigns/{id}/plan/preview` — 按版本生成排期预览，列出冲突及变更
+- `POST /gtm-api/v1/cms/campaigns/{id}/plan/confirm` — 绑定 version、previewDigest、requestKey 和受影响内容
+- `POST /gtm-api/v1/cms/campaigns/{id}/actions` — 暂停、恢复、结束、归档，显示影响范围并确认
+- `GET /gtm-api/v1/cms/campaign-items` — 跨活动审核队列，支持待审核和已通过未排期
+- `GET /gtm-api/v1/cms/campaigns/{id}/items` — 单个活动的内容和回收记录
+- `GET /gtm-api/v1/cms/campaign-items/{id}` — 读取具体内容、版本、历史和审批状态
+- `POST /gtm-api/v1/cms/campaigns/{id}/items` — 在活动内新建图文
+- `POST /gtm-api/v1/cms/campaign-items/{id}/revisions` — 核对 itemVersion 和 contentVersion，不隐式撤销排期
+- `POST /gtm-api/v1/cms/campaign-items/{id}/preflight` — 按 revisionId 对当前稿件进行服务端预检
+- `POST /gtm-api/v1/cms/campaign-items/{id}/reviews` — 提交、评论、通过或退回，按操作核对版本、清单及审核摘要
+- `POST /gtm-api/v1/cms/campaign-items/{id}/trash` — 回收或恢复，涉及撤销排期时单独确认
+- `GET /gtm-api/v1/cms/social-accounts/{id}/engagement-health` — 查询账号互动能力与异常
+- `POST /gtm-api/v1/cms/campaign-items/{id}/distributions` — 立即发布、排期或改期，绑定稿件、审批、账号、时区和请求键
+- `POST /gtm-api/v1/cms/distributions/{id}/actions` — 指定 publicationId 与请求键，按状态取消、对账或明确重试
+- `GET /gtm-api/v1/cms/distributions/by-request-key` — 超时后按原请求键恢复，仍需发布权限
+- `GET /gtm-api/v1/cms/engagement/rules` — 查看产品默认规则和活动覆盖规则
+- `POST /gtm-api/v1/cms/engagement/rules` — 保存关键词、唯一链接占位符、有效时间和版本
+- `POST /gtm-api/v1/cms/engagement/rules/{id}/actions` — 启停规则，提示对真实外发的影响
+- `GET /gtm-api/v1/cms/engagement/comments` — 查询评论匹配记录
+- `GET /gtm-api/v1/cms/engagement/replies` — 查询私信结果及异常，不提供强制重发
+- `GET /gtm-api/v1/cms/engagement/options` — 仅在需要时查询本权限内的筛选项
+- `GET /gtm-api/v1/cms/landing-pages` — 查询版本、状态和关联活动
+- `POST /gtm-api/v1/cms/campaigns/{id}/pages` — 创建落地页版本，核对素材和隐私说明
+- `POST /gtm-api/v1/cms/pages/{id}/actions` — 审核、上线或下线，分别核对权限
+- `POST /gtm-api/v1/cms/campaigns/{id}/links` — 仅 VERIFY 或 BIO，使用已上线页面，返回服务端生成的链接
+- `POST /gtm-api/v1/cms/links/{id}/verify` — 核验真实存在的测试提交回执，写入验证记录
+- `GET /gtm-api/v1/cms/leads` — 仅返回脱敏列表，默认排除测试数据
+- `GET /gtm-api/v1/cms/leads/{id}` — 敏感单条明文，显式授权、实时鉴权、审计，普通 Agent 默认不调用
+- `GET /gtm-api/v1/cms/leads/options` — 按所需类型读取线索筛选项
+- `GET /gtm-api/v1/cms/attribution/overview` — 总览、渠道入口和每日数据
+- `GET /gtm-api/v1/cms/attribution/campaigns` — 按推广活动分组
+- `GET /gtm-api/v1/cms/attribution/posts` — 按帖子分组
+- `GET /gtm-api/v1/cms/attribution/events` — 保留服务端脱敏口径，按回执回溯，不调用线索详情
+- `GET /gtm-api/v1/cms/attribution/options` — 独立按归因权限获取筛选项
 
 ## CMS 内容创作、视频渲染与社媒发布 — [cms.md](cms.md)（26）
 

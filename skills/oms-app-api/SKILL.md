@@ -1,11 +1,11 @@
 ---
 name: oms-app-api
-description: Item OMS 全量用户端 HTTP API（/app-api/** 及 /gtm-api/v1/cms/**，共 990 个端点）静态接口参考手册，涵盖请求基址、IAM Bearer 认证与租户/商户上下文头、幂等键、统一响应信封与数据类型约定，以及按 28 个业务域拆分的完整接口与数据模型分册。用于帮助外部 AI Agent 与开发者准确了解如何构造 Item OMS 用户端 HTTP 请求与解析响应。
+description: Item OMS 全量用户端 HTTP API（/app-api/** 及 /gtm-api/v1/cms/**，共 1045 个端点）静态接口参考手册，涵盖请求基址、IAM Bearer 认证与租户/商户上下文头、幂等键、统一响应信封与数据类型约定，以及按 29 个业务域拆分的完整接口与数据模型分册。用于帮助外部 AI Agent 与开发者准确了解如何构造 Item OMS 用户端 HTTP 请求与解析响应。
 ---
 
 # Item OMS 用户端 API（`/app-api` 与 `/gtm-api`）参考指南
 
-本 Skill 提供 Item OMS **全量用户端 HTTP 接口（`/app-api/**` 和 `/gtm-api/v1/cms/**`，共 990 个端点）** 的静态参考文档，聚焦于「如何正确构造 HTTP 请求与解析响应数据」，不包含具体调用工具或鉴权凭证。
+本 Skill 提供 Item OMS **全量用户端 HTTP 接口（`/app-api/**` 和 `/gtm-api/v1/cms/**`，共 1045 个端点）** 的静态参考文档，聚焦于「如何正确构造 HTTP 请求与解析响应数据」，不包含具体调用工具或鉴权凭证。
 
 > 如果宿主已安装 `oms-cli` 且任务仅需完成常规业务查询或操作，可优先使用 `oms-cli`；当你需要编写 HTTP 客户端、集成脚本、自动化测试、查询完整入参/出参字段契约或了解 CLI 未封装的端点时，查阅本 Skill。
 
@@ -61,7 +61,7 @@ description: Item OMS 全量用户端 HTTP API（/app-api/** 及 /gtm-api/v1/cms
 
 ### 1.5 CMS 接口说明
 
-CMS 的内容、视频和社媒接口统一使用原站 `/gtm-api/v1/cms/**`。CMS 附件通过 `/gtm-api/v1/files/upload` 和 `/gtm-api/v1/files/{id}/download` 上传、下载。继续使用现有 IAM 登录态、租户和商户上下文。普通订单文件仍走 OMS。原 CMS 接口已退役，失败时禁止向旧地址重试。
+CMS 的内容、视频和社媒接口以及 GTM 的自有产品、推广活动、评论私信、落地页、线索和归因接口统一使用原站 `/gtm-api/v1/cms/**`。CMS 附件通过 `/gtm-api/v1/files/upload` 和 `/gtm-api/v1/files/{id}/download` 上传、下载。继续使用现有 IAM 登录态、租户和商户上下文。普通订单文件仍走 OMS。原 CMS 接口已退役，失败时禁止向旧地址重试。
 
 ## 第 2 节 响应信封、错误码与数据类型
 
@@ -152,7 +152,8 @@ CMS 的内容、视频和社媒接口统一使用原站 `/gtm-api/v1/cms/**`。C
 | [零售商、货主与仓库地点](references/partner-retailers-locations.md) | 零售商主数据/内置清单/映射/SKU 映射/货主规则、货主主数据与映射、仓库与地点管理 | 49 |
 | [自建应用、Webhook 与 MCP 日志](references/plugin-custom-apps.md) | 商户级与租户级自建应用、静态 API Key、Webhook 目标管理与投递监控、MCP 调用日志 | 54 |
 | [连接中心与插件安装](references/plugin-connections.md) | 渠道/仓储/承运商连接中心、插件安装实例、应用市场目录、插件 Skill、当前能力矩阵、插件错误码目录与图标 | 36 |
+| [GTM 市场增长中心](references/gtm.md) | 自有产品、营销资料、活动计划、图文审核与分发、自动获客、落地页、线索与归因 | 55 |
 | [CMS 内容创作、视频渲染与社媒发布](references/cms.md) | CMS 图文/视频内容与修订、社媒发布/日历/重试/对账、社交账号与数据分析、视频渲染任务 | 26 |
 | [通知、任务中心、文件、变更日志与平台工具](references/platform-ops.md) | 站内通知/SSE/订阅/邮件收件人/推送设备、异步任务中心、审计变更记录、文件上传与下载、地区字典、映射概览、全局搜索、AI 只读 SQL | 35 |
-| [全量接口速查索引](references/index.md) | 全部 990 个端点的单行速查表（按分册分组，便于关键词检索） | 990 |
+| [全量接口速查索引](references/index.md) | 全部 1045 个端点的单行速查表（按分册分组，便于关键词检索） | 1045 |
 | [跨模块公共数据模型](references/common-schemas.md) | 被 3 个及以上分册复用的公共 DTO 定义 | — |

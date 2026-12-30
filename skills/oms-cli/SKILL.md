@@ -34,6 +34,7 @@ oms --profile <profile> whoami
 | 任务 | 同 Skill 分册 |
 |---|---|
 | 外部宿主安装、用户登录、配置目录持久会话与只读连通核验 | [外部运行接入](references/external-runtime.md) |
+| GTM 市场增长中心、自有产品、Instagram 活动图文、评论自动私信、落地页、线索和归因 | [GTM 命令](references/gtm.md) |
 | CMS 图文、视频草稿、渲染进度、社交账号和逐账号发布结果 | [CMS 内容与视频](references/cms.md) |
 | CMS 社交媒体账号日报总览、趋势与账号排名只读查询 | [CMS 社交媒体分析命令](references/cms-analytics.md) |
 | 传图片、PDF、Excel：本机路径、网址、base64 或管道，含账单和收付款单附件 | [传文件](references/file-sources.md) |
