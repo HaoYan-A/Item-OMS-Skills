@@ -71,7 +71,7 @@
 - **Response** (`RespData.data`): `NoticeDetailView`
 
 #### `POST /app-api/v1/notices/{id}/ignore-attention` — 忽略通知单当前的待处理
-> 忽略这张单当前这一次待处理；原因变化后自动失效。写权限按通知类型校验。
+> 忽略这张单当前这一次待处理；原因变化后自动失效。
 - **Path 参数**: `id*` (`string (int64)`)
 - **Body** (`application/json`, 可选): `NoticeIgnoreAttentionRequest`
 - **Response** (`RespData.data`): `boolean`
@@ -81,12 +81,12 @@
 - **Response** (`RespData.data`): `string`
 
 #### `POST /app-api/v1/notices/{id}/resend` — 重发通知单（推送中则立即重试，否则按当前版本再推一次）
-> 重发：最近一次推送还在推送中（等待重试）时让它立即重试，否则按当前版本再推一次；写权限按通知类型校验。
+> 重发：最近一次推送还在推送中（等待重试）时让它立即重试，否则按当前版本再推一次。
 - **Path 参数**: `id*` (`string (int64)`)
 - **Response** (`RespData.data`): `boolean`
 
 #### `POST /app-api/v1/notices/ignore-attention-batch` — 批量忽略通知单当前的待处理（逐条独立，允许部分成功）
-> 逐条按通知类型校验写权限，没权限或已不在待处理的那条算失败。
+> 逐条独立处理，已不在待处理的那条算失败。
 - **Body** (`application/json`, 必填): `NoticeBatchIgnoreAttentionRequest`
 - **Response** (`RespData.data`): `NoticeBatchResendResult`
 
@@ -94,7 +94,7 @@
 - **Response** (`RespData.data`): `int32`
 
 #### `POST /app-api/v1/notices/resend-batch` — 批量重发通知单（逐条独立，允许部分成功）
-> 逐条按通知类型校验写权限（出库方向看出库单、收货确认看入库单），没权限的那条算失败。
+> 逐条独立处理，允许部分成功。
 - **Body** (`application/json`, 必填): `NoticeBatchResendRequest`
 - **Response** (`RespData.data`): `NoticeBatchResendResult`
 
@@ -124,7 +124,7 @@
 - **Response** (`RespData.data`): `NoticeDetailView`
 
 #### `POST /app-api/v1/shipment-notifications/{id}/ignore-attention` — 忽略通知单当前的待处理
-> 忽略这张单当前这一次待处理；原因变化后自动失效。写权限按通知类型校验。
+> 忽略这张单当前这一次待处理；原因变化后自动失效。
 - **Path 参数**: `id*` (`string (int64)`)
 - **Body** (`application/json`, 可选): `NoticeIgnoreAttentionRequest`
 - **Response** (`RespData.data`): `boolean`
@@ -134,12 +134,12 @@
 - **Response** (`RespData.data`): `string`
 
 #### `POST /app-api/v1/shipment-notifications/{id}/resend` — 重发通知单（推送中则立即重试，否则按当前版本再推一次）
-> 重发：最近一次推送还在推送中（等待重试）时让它立即重试，否则按当前版本再推一次；写权限按通知类型校验。
+> 重发：最近一次推送还在推送中（等待重试）时让它立即重试，否则按当前版本再推一次。
 - **Path 参数**: `id*` (`string (int64)`)
 - **Response** (`RespData.data`): `boolean`
 
 #### `POST /app-api/v1/shipment-notifications/ignore-attention-batch` — 批量忽略通知单当前的待处理（逐条独立，允许部分成功）
-> 逐条按通知类型校验写权限，没权限或已不在待处理的那条算失败。
+> 逐条独立处理，已不在待处理的那条算失败。
 - **Body** (`application/json`, 必填): `NoticeBatchIgnoreAttentionRequest`
 - **Response** (`RespData.data`): `NoticeBatchResendResult`
 
@@ -147,7 +147,7 @@
 - **Response** (`RespData.data`): `int32`
 
 #### `POST /app-api/v1/shipment-notifications/resend-batch` — 批量重发通知单（逐条独立，允许部分成功）
-> 逐条按通知类型校验写权限（出库方向看出库单、收货确认看入库单），没权限的那条算失败。
+> 逐条独立处理，允许部分成功。
 - **Body** (`application/json`, 必填): `NoticeBatchResendRequest`
 - **Response** (`RespData.data`): `NoticeBatchResendResult`
 
@@ -177,7 +177,7 @@
 - **Response** (`RespData.data`): `NoticeView[]`
 
 #### `POST /app-api/v1/notices/outbound-orders/{outboundOrderId}/re-evaluate` — 按出库单重新判定装运通知（预先发货通知按汇总方式判定，发货确认补齐；没约定的那一样为空）
-> 出库单上人工重新判定装运通知：预先发货通知按零售商的汇总方式走对应锚点，发货确认按零售商的约定或商户默认 给已经发货的单补出该有而没有的。 对「从来没出过单」的出库单同样有效——覆盖约定晚于发货、自动触发已经走完的情况。 补出的发货确认照常推送，所以要写权限。两样都没约定则报错。
+> 出库单上人工重新判定装运通知：预先发货通知按零售商的汇总方式走对应锚点，发货确认按零售商的约定或商户默认 给已经发货的单补出该有而没有的。 对「从来没出过单」的出库单同样有效——覆盖约定晚于发货、自动触发已经走完的情况。 补出的发货确认照常推送。两样都没约定则报错。
 - **Path 参数**: `outboundOrderId*` (`string (int64)`)
 - **Response** (`RespData.data`): `ShipmentNotificationReEvaluateResult`
 
@@ -208,7 +208,7 @@
 - **Response** (`RespData.data`): `NoticeView[]`
 
 #### `POST /app-api/v1/shipment-notifications/outbound-orders/{outboundOrderId}/re-evaluate` — 按出库单重新判定装运通知（预先发货通知按汇总方式判定，发货确认补齐；没约定的那一样为空）
-> 出库单上人工重新判定装运通知：预先发货通知按零售商的汇总方式走对应锚点，发货确认按零售商的约定或商户默认 给已经发货的单补出该有而没有的。 对「从来没出过单」的出库单同样有效——覆盖约定晚于发货、自动触发已经走完的情况。 补出的发货确认照常推送，所以要写权限。两样都没约定则报错。
+> 出库单上人工重新判定装运通知：预先发货通知按零售商的汇总方式走对应锚点，发货确认按零售商的约定或商户默认 给已经发货的单补出该有而没有的。 对「从来没出过单」的出库单同样有效——覆盖约定晚于发货、自动触发已经走完的情况。 补出的发货确认照常推送。两样都没约定则报错。
 - **Path 参数**: `outboundOrderId*` (`string (int64)`)
 - **Response** (`RespData.data`): `ShipmentNotificationReEvaluateResult`
 

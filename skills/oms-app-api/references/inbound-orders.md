@@ -402,7 +402,7 @@ The business action and its availability at the time the document was read.
 - `status` (`string`): OMS 派生状态：IN_TRANSIT / RECEIVING / RECEIVED / CLOSED_SHORT / CANCELLED
 - `externalStatus` (`string`): 仓库系统状态原文（11 值）
 - `exceptionFlag` (`int32`): 1 有未清异常 / 0 正常
-- `exceptionType` (`string`): 异常分类：WMS_EXCEPTION / FACILITY_UNRESOLVED / PROCESS_FAILED
+- `exceptionType` (`string`): 异常分类：WMS_EXCEPTION / FACILITY_UNRESOLVED / PROCESS_FAILED / REJECTED / FAILED / CONFIRM_WRITEBACK_FAILED
 - `exceptionReason` (`string`)
 - `exceptionAt` (`string (date-time)`)
 - `expectedArrivalAt` (`string (date-time)`): 预计到货时刻，填充率低，允许为空
