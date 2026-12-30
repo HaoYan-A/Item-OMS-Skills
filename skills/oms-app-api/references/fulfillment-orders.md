@@ -838,7 +838,7 @@ MANUAL_REQUIRED 变更请求「标为已手动处理」入参。
 - `outboundOrderId` (`string (int64)`)
 - `outboundOrderNo` (`string`): 原出库单号，未查到单据时为空
 - `externalCode` (`string`): 原出库单的仓库侧单号 DN，未下发或未查到单据时为空
-- `reasonCode` (`string`): 拒绝原因码：NOT_FOUND / ORDER_SHIPPED / ORDER_STATUS_UNSUPPORTED / ORDER_IS_MERGE_MASTER / ORDER_IS_MIRROR / ORDER_HAS_EXCEPTION / SAME_LOCATION / NO_LINES_TO_MOVE / ALREADY_IN_PROGRESS / MAPPING_BLOCKED / STOCK_INSUFFICIENT / CREATE_FAILED
+- `reasonCode` (`string`): 拒绝原因码：NOT_FOUND / ORDER_SHIPPED / ORDER_STATUS_UNSUPPORTED / ORDER_IS_MERGE_MASTER / ORDER_IS_MIRROR / ORDER_HAS_EXCEPTION / WAREHOUSE_DISCONNECTED / SAME_LOCATION / NO_LINES_TO_MOVE / ALREADY_IN_PROGRESS / MAPPING_BLOCKED / LINES_NOT_SUPPORTED / STOCK_INSUFFICIENT / CREATE_FAILED
 - `reason` (`string`): 拒绝原因文案（英文），前端按 reasonCode 映射不到时兜底展示
 
 #### `OutboundReassignRetryRequest`
