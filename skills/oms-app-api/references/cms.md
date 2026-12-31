@@ -406,11 +406,11 @@
 - `scenes*` (`CmsVideoRenderModels.Scene[]`) 仅一项
 - `output*` (`CmsVideoRenderModels.Output`)
 - `creationMode*` 仅允许 `TEXT`、`IMAGE`，其他模式仅用于读取历史任务
-- `model*` 取当前模式返回的 `model`。`ltx-2-3-fast` 支持 TEXT 和 IMAGE，`aiop-local-video` 仅支持 IMAGE。AIOP 的 `generateAudio` 表示保留成片声音。
+- `model*` 取当前模式返回的 `model`。TEXT 和 IMAGE 新任务均使用 `aiop-local-video`。历史任务可能显示 `ltx-2-3-fast`。AIOP 的 `generateAudio` 表示保留成片声音。
 - `generateAudio*` (`boolean`)
 
 #### `CmsVideoRenderModels.Scene`
-- 文生视频的 `fileId` 为 `null`，图生视频须提供当前商户的一张图片 ID 字符串
+- 文生视频的 `fileId` 为 `null`，只用 `motion` 描述画面。AIOP 先生成首帧，进度为 `GENERATING_FIRST_FRAME`。图生视频须提供当前商户的一张图片 ID 字符串。
 - `durationSeconds*` 在 AIOP 下为 1 至 60 的整数，推荐 15。LTX 取 6 至 20 之间的偶数。
 - `caption` 可选，最多 500 字符
 - `motion*` 必填，AIOP 最多 20000 字符，LTX 最多 5000 字符。

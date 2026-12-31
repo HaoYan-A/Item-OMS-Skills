@@ -35,7 +35,7 @@ oms cms content-update <contentId> --data '{"title":"活动预告","body":"更�
 
 ## 第 3 节 活动视频渲染
 
-先用 `cms-video capabilities` 核实对应的 `modes.TEXT.enabled` 或 `modes.IMAGE.enabled`，使用对应 `model`。旧接口没有 modes 时按 `ltxEnabled` 和 `ltx-2-3-fast` 处理，确认用户选定的模式、素材和生成意图。每次新创作使用独立的 `requestKey` 并在提交前保存。以下为 AIOP 已启用的单图请求示例，请替换请求键和真实图片 ID。AIOP 的 `generateAudio` 表示保留成片声音。文生视频改用 `creationMode=TEXT`、`model=ltx-2-3-fast` 与 `fileId=null`。两种方式均只传一段画面描述。LTX 时长为 6 至 20 秒的偶数、描述最多 5000 字符，使用 `width`、`height`。AIOP 支持 1 至 60 秒整数、描述最多 20000 字符，`ratio` 可选 auto、16:9、9:16、1:1、4:3、3:4，`resolution` 可选 auto、480p、720p、1080p。AIOP 默认使用两个 auto，推荐 15 秒。原片和成片均受 50 MiB 限制。
+先用 `cms-video capabilities` 核实对应的 `modes.TEXT.enabled` 或 `modes.IMAGE.enabled`，使用对应 `model`。旧接口没有 modes 时按 `ltxEnabled` 和 `ltx-2-3-fast` 处理，确认用户选定的模式、素材和生成意图。每次新创作使用独立的 `requestKey` 并在提交前保存。两种模式新任务均使用 AIOP。以下为单图请求示例，请替换请求键和真实图片 ID。AIOP 的 `generateAudio` 表示保留成片声音。文生视频使用 `creationMode=TEXT`、`modes.TEXT.model` 与 `fileId=null`。`modes.TEXT.model` 为 `aiop-local-video`，由描述生成首帧。两种方式均只传一段画面描述。LTX 时长为 6 至 20 秒的偶数、描述最多 5000 字符，使用 `width`、`height`。AIOP 支持 1 至 60 秒整数、描述最多 20000 字符，`ratio` 可选 auto、16:9、9:16、1:1、4:3、3:4，`resolution` 可选 auto、480p、720p、1080p。AIOP 默认使用两个 auto，推荐 15 秒。原片和成片均受 50 MiB 限制。
 
 ```bash
 oms cms-video create --data '{"requestKey":"sunrise-demo-1","title":"日出活动","body":"活动文案","renderSpec":{"creationMode":"IMAGE","model":"aiop-local-video","generateAudio":false,"scenes":[{"fileId":"2071234567890123459","durationSeconds":6,"motion":"镜头向海平面推进，太阳缓缓升起"}],"output":{"ratio":"9:16","resolution":"1080p","fps":24,"bitrateKbps":6000}}}'

@@ -36,7 +36,7 @@ description: Item OMS 内容与社交发布指南：准备图文和视频草稿�
 ## 图文与视频准备
 
 - 需要配图或起草多个版本时，按宿主提供的能力准备候选素材。确认用途与顺序后逐张上传原图。最多四张 JPG 或 PNG，单张不超过 5 MiB。修改草稿携带当前 `version`，冲突时回读，不能自动覆盖。
-- 已有成片仅在宿主支持 CMS 视频上传时接收单个 MP4，最大 50 MiB、最长 180 秒。需要生成时先查 `cms-video capabilities`。按创作方式读取 `modes.TEXT` 或 `modes.IMAGE`，仅当对应模式 enabled 且用户明确同意时按该模式的 model 提交一次。旧接口没有 modes 时沿用 ltxEnabled。仅在 retryAction 为 REGENERATE 且用户明确同意再次消耗额度后，才携带原 generationNo 重新生成。单图模式有多张候选图时先请用户选一张。
+- 已有成片仅在宿主支持 CMS 视频上传时接收单个 MP4，最大 50 MiB、最长 180 秒。需要生成时先查 `cms-video capabilities`。按创作方式读取 `modes.TEXT` 或 `modes.IMAGE`，仅当对应模式 enabled 且用户明确同意时按该模式的 model 提交一次。旧接口没有 modes 时沿用 ltxEnabled。文生和单图新任务均由 AIOP 生成。文生仅填写画面描述和生成设置，fileId 设为 null，无需用户提供首帧。仅在 retryAction 为 REGENERATE 且用户明确同意再次消耗额度后，才携带原 generationNo 重新生成。单图模式有多张候选图时先请用户选一张。
 - 保留渲染请求键及 `jobId`。`READY_TO_APPLY` 时展示预览，经用户同意保存后再执行 `apply`。待 `SUCCEEDED` 并取得真实的 `contentId`、`revisionId` 后再单独确认发布。素材上传、渲染和保存均不授予发布权限。
 
 ## 发布、取消和回查
