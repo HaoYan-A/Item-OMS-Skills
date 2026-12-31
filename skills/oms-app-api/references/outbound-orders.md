@@ -883,7 +883,7 @@ A PDF attached to an outbound order
 - `createTime` (`string (date-time)`): 创建时间
 - `updateTime` (`string (date-time)`): 最后更新时间
 - `archivedAt` (`string (date-time)`): 归档时刻（UTC），未归档为 null；已归档单据只读，只能再逻辑删除
-- `warehouseCancelUnconfirmed` (`boolean`): 业务端详情：已取消但没有仓库撤单凭证，确认归档前须提示先到仓库核实
+- `warehouseCancelUnconfirmed` (`boolean`): 业务端详情：已取消但没有仓库撤单凭证，确认归档或删除前须提示先到仓库核实
 - `lines` (`OutboundOrderLineResponse[]`): 出库单行项，详情视图非空，列表视图为 null
 - `unattributedShippedSns` (`OutboundOrderResponse.UnattributedShippedSns[]`): 归不了行的实发序列号，按仓库商品分组（仓库只记到商品和托盘/箱，同一商品分在几行又同在一个托盘或箱里时 分不清是哪一行）；仅详情视图，没有为 null
 - `supportedActions` (`OutboundOrderResponse.ActionAvailabilityResponse[]`): 全部动作的可用性清单（动作码 + enabled + 不可用原因码），详情视图非空

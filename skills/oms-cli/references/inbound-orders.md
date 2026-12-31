@@ -90,6 +90,8 @@ CLI 先读本单，以该单的 `locationId + externalCode` 查同步记录，�
 
 ## 旧命令与跨单统计
 
-`in-transit --location-id <id> --external-item-id <档案号>`、`receipt-events <id>`、`timeline <id>` 继续可用，数组在 CLI 真正分页，默认 10 条，`page.total` 保留全量条数，`--size -1` 取全部。旧 `timeline` 维持接口正序，`receipt-events` 维持发生时间倒序。`in-transit` 按单、仓库商品和预计单位列出在途量；只计算在途或收货中，已有实收且两侧单位明确不同的行会跳过。不同单位不能相加。
+`receipt-events <id>`、`timeline <id>` 继续可用，数组在 CLI 真正分页，默认 10 条，`page.total` 保留全量条数，`--size -1` 取全部。旧 `timeline` 维持接口正序，`receipt-events` 维持发生时间倒序。
+
+某个 SKU 的在途量来自哪几张入库单，用 `oms inventory bucket <商品 ID> IN_TRANSIT` 查（见[库存](inventory.md)）；跨 SKU 统计在途用 OMS SQL。只计算在途或收货中的单，已有实收且两侧单位明确不同的行会跳过。不同单位不能相加。
 
 按月、跨仓或跨单按 SKU、批次、质量统计时，加载 [OMS SQL Skill](../../oms-sql/SKILL.md)，读[入库表结构](../../oms-sql/references/inbound.md)。现势实收从 `inbound_order_line.received_qty/received_uom_id` 取，与单头关联确定仓库和时间口径；若问期间实际发生的增减，则按 `inbound_receipt_event.occurred_at` 查流水。由于流水没有历史单位，不能据它给出可靠的历史分单位净收量。SQL 仍须按当前商户、软删和用户时区后的 UTC 边界限定。

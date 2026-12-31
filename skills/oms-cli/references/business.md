@@ -8,7 +8,7 @@
 |---|---|---|
 | sales-orders | list, get <id>, payments <id>, envelopes <id>, pending-count | 支持 status、financial-status、invoice-status、from/to |
 | fulfillment-orders | list, get <id>, uom-preview | 履约单 |
-| inbound-orders | list, get <id>, sync-records <id>, in-transit, create, edit, cancel, sync 等 | `list --counts` 返回未清异常数，详情按 SKU 和单位分别给出应收、实收。[入库单](inbound-orders.md) |
+| inbound-orders | list, get <id>, sync-records <id>, create, edit, cancel, sync 等 | `list --counts` 返回未清异常数，详情按 SKU 和单位分别给出应收、实收。[入库单](inbound-orders.md) |
 | outbound-orders | list, get <id>, sync-records <id>, create, edit, cancel, sync 等 | 列表加 `--counts` 可查待处理数，详情含单据进度与各 SKU 实发量。[出库单查询与 SQL](outbound-orders.md) |
 | shipping-orders | list, get <id> | 运单 |
 | dispatch | decisions, decision <id> | 分仓决策 |

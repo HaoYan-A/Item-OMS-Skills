@@ -39,7 +39,7 @@ oms inventory ledger 201 --location-id 101 --reason ALLOCATE --reason RELEASE --
 | `WMS_RESERVED` | 仓库已占用的行、数量、仓库单号和可核实的 OMS 出库单。 |
 | `OMS_ALLOCATED` | 平台预占的出库单、订购量、已拣量、已发量和本单占用贡献。 |
 | `DAMAGED`、`HOLD` | 对应仓库的残次或冻结实物行，可继续看批次、序列号、货盘和收货时间。 |
-| `IN_TRANSIT` | 按仓库和商品档案精确匹配的入库单。按入库单分页，每张单的 `quantities` 分单位返回仓库申报量，桶头显示库存基础单位的在途余额。 |
+| `IN_TRANSIT` | 这个 SKU 在各仓库的在途入库单，`--location-id` 只看一个仓。按入库单分页，每张单的 `quantities` 分单位返回仓库申报量，桶头显示库存基础单位的在途余额。 |
 
 桶命令的 `--fields` 选择来源记录字段，`page.total` 给出来源记录总数。出库单号可从预占行的 `outboundOrderId` 或明细、账本的 `outboundOrder.outboundOrderId` 继续查询；入库用 `inboundOrderId`。反查遇到多个同号出库单时会列出 `outboundCandidates`。未匹配及查询失败分别标成 `not_found` 和 `unavailable`，保留原单号。账本中的 `qtyDelta` 是带正负号的过账增量。一般明细与账本分别使用 `lines` 和 `ledger`；`--reason` 可重复传。三个内部对账标识 `INBOUND-IN-TRANSIT-SYNC`、`INBOUND-ARRIVAL-PREDICT`、`OUTBOUND-CLAIM-SYNC` 表示系统对账单据。
 
