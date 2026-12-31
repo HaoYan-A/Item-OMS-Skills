@@ -73,6 +73,8 @@
 | `custom_fields` | jsonb | 仓库回报的单头动态字段，原键名原值，例 {"dynTxtPropertyValue05":"001"}；以仓库为准，每份收货快照整体替换，为空表示没有 |
 | `archived_at` | timestamp without time zone | 运维移出单据页面的 UTC 时刻，保留仓库匹配及收货历史 |
 | `custom_po_no` | character varying | 商户自己的采购单号，只有采购到货批次生成的单从采购单带入，一批多张采购单时用逗号拼在一起；其余来源为空，仓库快照不覆盖 |
+| `retry_exception_type` | character varying | 重试开始前的下发异常类型，仅供重试结束时判定异常变化 |
+| `retry_exception_reason` | character varying | 重试开始前的下发异常原因，重试结束、认领或取消时与类型一并清空 |
 
 ## inbound_order_line
 
