@@ -175,7 +175,7 @@
 - **Response** (`RespData.data`): `map<string, string (int64)>`
 
 #### `GET /app-api/v1/inbound-orders/in-transit/orders` — 在途明细（按单展开）
-> 口径与 /in-transit 同源，折叠键下钻到（入库单 × 商品 × 计量单位）并携带单号，供库存在途抽屉下钻到构成在途的具体入库单。计量单位仍进聚合键，调用方须分单位呈现
+> 口径与库存在途合计同源，折叠键下钻到（入库单 × 商品 × 计量单位）并携带单号，供查看构成在途的具体入库单。商品编号只在各仓库插件内唯一，调用方须连同仓库一起认商品；按 SKU 查用库存侧的 in-transit-orders。计量单位仍进聚合键，调用方须分单位呈现
 - **Query 参数**: `locationIds` (`string (int64)[]`, repeat-key)；`externalItemIds` (`string[]`, repeat-key)
 - **Response** (`RespData.data`): `InboundInTransitOrderResponse[]`
 

@@ -1,6 +1,6 @@
 # 库存、口径规则、低库存阈值与库存成本
 
-> 涵盖：库存查询与选品、可用/可售口径规则、低库存阈值、库存成本启用/台账/调整、库存看板。共 **40** 个端点、**68** 个本域 DTO。
+> 涵盖：库存查询与选品、可用/可售口径规则、低库存阈值、库存成本启用/台账/调整、库存看板。共 **41** 个端点、**69** 个本域 DTO。
 > 认证、公共请求头、`RespData<T>` / `RespPage<T>` 响应壳与数据类型约定见 `../SKILL.md`；跨多域共用 DTO 见 [common-schemas.md](common-schemas.md)。
 
 ## 接口目录
@@ -33,10 +33,11 @@
   - `POST /app-api/v1/inventory-costs/sync/{sourceType}/{groupKey}` — 重试指定来源的成本同步
   - `GET /app-api/v1/inventory-costs/syncs` — 查询库存成本同步记录列表
   - `GET /app-api/v1/inventory-costs/unpriced-sources` — 查询指定仓 SKU 的未定价成本来源
-- **Inventory Item**（5）
+- **Inventory Item**（6）
   - `GET /app-api/v1/inventory/items` — Item 维度库存分页（跨仓库 SUM 聚合，可按选中仓库过滤）
   - `GET /app-api/v1/inventory/items/{locationItemId}` — Item 维度库存详情（含各仓库分布）
   - `GET /app-api/v1/inventory/items/{locationItemId}/allocations` — SKU 维度平台预占明细（outbound_order_claim）分页，逐出库单列出订购 / 已发 / 已拣 / 贡献量，按贡献量 DESC
+  - `GET /app-api/v1/inventory/items/{locationItemId}/in-transit-orders` — SKU 维度在途入库单明细（跨插件），按入库单 × 仓库 × 申报单位展开，不同单位不相加
   - `GET /app-api/v1/inventory/items/{locationItemId}/ledger-entries` — SKU 维度账本流水（inventory_ledger_entry）分页，按 posted_at DESC（跨插件）
   - `GET /app-api/v1/inventory/items/{locationItemId}/lines` — SKU 维度明细流水（plugin_inventory）分页，按 sync_run_id DESC（跨插件）
 - **InventoryDashboard 库存概览**（5）
@@ -196,6 +197,11 @@
   - `locationId` (`string (int64)`): 可选，按仓库筛选；省略则跨仓
   - `keyword` (`string`): 可选，关键字模糊查 出库单号 / 三方单号
 - **Response** (`RespData.data`): `RespPage<InventoryAllocationLineResponse>`
+
+#### `GET /app-api/v1/inventory/items/{locationItemId}/in-transit-orders` — SKU 维度在途入库单明细（跨插件），按入库单 × 仓库 × 申报单位展开，不同单位不相加
+- **Path 参数**: `locationItemId*` (`string (int64)`)
+- **Query 参数**: `locationId` (`string (int64)`): 可选，按仓库筛选；省略则跨仓
+- **Response** (`RespData.data`): `InventoryInTransitOrderResponse[]`
 
 #### `GET /app-api/v1/inventory/items/{locationItemId}/ledger-entries` — SKU 维度账本流水（inventory_ledger_entry）分页，按 posted_at DESC（跨插件）
 - **Path 参数**: `locationItemId*` (`string (int64)`)
@@ -608,6 +614,16 @@
 - `outOfStock` (`int32`): 动销且可用 ≤ 0 的 SKU 数
 - `inventoryValue` (`number`): 库存货值；那天没记货值为 null
 - `inventoryValueCurrency` (`string`): 货值币种；货值为 null 时为 null
+
+#### `InventoryInTransitOrderResponse`
+SKU 维度在途入库单明细响应（按入库单 × 仓库 × 计量单位展开，已由后端换算展示单位名）。
+- `inboundOrderId` (`string`): 入库单主键 ID（雪花转 String 防精度丢失）
+- `orderNo` (`string`): OMS 入库单号
+- `externalCode` (`string`): 仓库侧入库单号（可空）
+- `locationId` (`string`): OMS 仓库 ID（String）
+- `locationName` (`string`): 仓库展示名
+- `uomLabel` (`string`): 申报计量单位展示名（由 location_item.uom_options 解析，查不到时回落原 uomCode）
+- `inTransitQty` (`number`): 在途量（按该申报单位原值，不同单位不相加）
 
 #### `InventoryItemDetailResponse`
 Item 维度库存详情响应（独立详情页）。 装配自 location_item 主数据 + 跨 location_item_inventory 行级聚合 + 各仓库分布展开。 前端 6 段 section 直接消费： Identity（`externalItemId / externalItemCode / name / sourceAppInstallationId`）；跨仓库总量（`*BaseQty` 字段）；UOM Conversion（`uomOptions` 透传 JSON）；各仓库分布（`#locations`，以 `location_ids` 为框架，缺失库存行填 0）；明细流水（独立 endpoint，本响应不含）；Sync metadata（`#lastSyncedAt` / `#lastSyncRunId` / `#externalUpdatedTime`）

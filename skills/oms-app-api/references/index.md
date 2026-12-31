@@ -1,6 +1,6 @@
 # Item OMS `/app-api` 与 `/gtm-api` 接口速查索引
 
-> 共 **1058** 个端点，覆盖 **29** 个业务分册。不确定归属分册时，可用关键词或路径前缀直接检索本文件，再打开对应分册查看参数与 DTO 定义。
+> 共 **1059** 个端点，覆盖 **29** 个业务分册。不确定归属分册时，可用关键词或路径前缀直接检索本文件，再打开对应分册查看参数与 DTO 定义。
 
 ## 账号、IAM 与商户管理 — [account-merchant.md](account-merchant.md)（45）
 
@@ -539,7 +539,7 @@
 - `GET /app-api/v1/inbound-receipt-envelopes/summary` — 日志中心汇总：时间窗内的回执量、结局构成与最近记录
 - `GET /app-api/v1/inbound-receipt-envelopes/tab-counts` — 入库同步记录列表页签计数
 
-## 库存、口径规则、低库存阈值与库存成本 — [inventory.md](inventory.md)（40）
+## 库存、口径规则、低库存阈值与库存成本 — [inventory.md](inventory.md)（41）
 
 - `GET /app-api/v1/inventory-costs` — 查询各仓 SKU 库存成本余额列表
 - `POST /app-api/v1/inventory-costs/activate` — 确认期初并启用库存成本核算
@@ -561,6 +561,7 @@
 - `GET /app-api/v1/inventory/items` — Item 维度库存分页（跨仓库 SUM 聚合，可按选中仓库过滤）
 - `GET /app-api/v1/inventory/items/{locationItemId}` — Item 维度库存详情（含各仓库分布）
 - `GET /app-api/v1/inventory/items/{locationItemId}/allocations` — SKU 维度平台预占明细（outbound_order_claim）分页，逐出库单列出订购 / 已发 / 已拣 / 贡献量，按贡献量 DESC
+- `GET /app-api/v1/inventory/items/{locationItemId}/in-transit-orders` — SKU 维度在途入库单明细（跨插件），按入库单 × 仓库 × 申报单位展开，不同单位不相加
 - `GET /app-api/v1/inventory/items/{locationItemId}/ledger-entries` — SKU 维度账本流水（inventory_ledger_entry）分页，按 posted_at DESC（跨插件）
 - `GET /app-api/v1/inventory/items/{locationItemId}/lines` — SKU 维度明细流水（plugin_inventory）分页，按 sync_run_id DESC（跨插件）
 - `GET /app-api/v1/inventory/low-stock-threshold` — 读取当前商户的预警阈值默认档（无配置返回三条线全空）
