@@ -1,6 +1,6 @@
 # 仓间调拨单
 
-> 涵盖：调拨单 CRUD/审批/出入库执行/短收关闭、调拨选品。共 **20** 个端点、**24** 个本域 DTO。
+> 涵盖：调拨单 CRUD/审批/出入库执行/短收关闭、调拨选品。共 **21** 个端点、**24** 个本域 DTO。
 > 认证、公共请求头、`RespData<T>` / `RespPage<T>` 响应壳与数据类型约定见 `../SKILL.md`；跨多域共用 DTO 见 [common-schemas.md](common-schemas.md)。
 
 ## 接口目录
@@ -8,7 +8,7 @@
 - **调拨单选品**（2）
   - `GET /app-api/v1/transfer-orders/item-candidates` — 搜索选品候选
   - `POST /app-api/v1/transfer-orders/item-candidates/lookup` — 按编码精确查找选品候选
-- **TransferOrder 调拨单**（18）
+- **TransferOrder 调拨单**（19）
   - `GET /app-api/v1/transfer-orders` — 分页查询调拨单
   - `POST /app-api/v1/transfer-orders` — 创建调拨单草稿
   - `GET /app-api/v1/transfer-orders/{id}` — 调拨单详情（含行）
@@ -18,6 +18,7 @@
   - `POST /app-api/v1/transfer-orders/{id}/cancel` — 取消调拨
   - `POST /app-api/v1/transfer-orders/{id}/close-short` — 短收关闭
   - `POST /app-api/v1/transfer-orders/{id}/confirm` — 确认调拨
+  - `POST /app-api/v1/transfer-orders/{id}/inbound-orders/{inboundOrderId}/reassign` — 调拨的一张入库单换收货仓
   - `GET /app-api/v1/transfer-orders/{id}/legs` — 调拨单两腿执行
   - `POST /app-api/v1/transfer-orders/{id}/reject` — 审批驳回
   - `POST /app-api/v1/transfer-orders/{id}/retry-dispatch` — 重试下发出库腿
@@ -107,6 +108,13 @@
 - **请求说明**: 支持 `X-OMS-Idempotency-Key` 幂等
 - **Path 参数**: `id*` (`string (int64)`)
 - **Response** (`RespData.data`): `boolean`
+
+#### `POST /app-api/v1/transfer-orders/{id}/inbound-orders/{inboundOrderId}/reassign` — 调拨的一张入库单换收货仓
+> 只换这一张，调拨单上的调入仓不变
+- **请求说明**: 支持 `X-OMS-Idempotency-Key` 幂等
+- **Path 参数**: `id*` (`string (int64)`)，`inboundOrderId*` (`string (int64)`)
+- **Body** (`application/json`, 必填): `InboundReassignFromSourceRequest`（见 `common-schemas.md`）
+- **Response** (`RespData.data`): `InboundReassignCreateResponse`（见 `common-schemas.md`）
 
 #### `GET /app-api/v1/transfer-orders/{id}/legs` — 调拨单两腿执行
 > 出库腿 + 发运批次 + 每批次按凭证号配对的入库腿（ASN）；跨 BC 只读装配，与详情分开取，详情页先出主体再补执行信息
@@ -281,6 +289,8 @@ One variant and source warehouse unit per line.
 - `externalCode` (`string`)
 - `archived` (`boolean`)
 - `removed` (`boolean`)
+- `locationId` (`string (int64)`): 实际收货仓，换过仓的和调入仓不同
+- `reassigning` (`boolean`): 正在换仓，或换到一半停住了
 
 #### `TransferOrderLegsResponse.OutboundLegResponse`
 出库腿。`externalCode` 为仓库侧出库单号（DN），未下发为空。

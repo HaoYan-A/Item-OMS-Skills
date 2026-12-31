@@ -76,6 +76,15 @@ oms purchase-arrivals timeline 41
 
 创建先保存待下发计划。`confirm` 占用采购数量并创建或重试关联入库单，核对 `inboundOrderId`、`syncError` 和 `pendingRevision`。已确认批次的修改可能等待仓库接受。编辑时默认保留原行，明确传整个 `lines` 时还需 `--replace-lines`。开始收货后不能继续编辑、确认或取消。整批取消会影响关联入库单，核实仓库未收货后才可用 `oms purchase-arrivals cancel 41 --data '{"reason":"Supplier cancelled shipment"}' --yes`。
 
+已下发、还没收货的批次要改到别的仓收：
+
+```bash
+oms purchase-arrivals reassign 41 --data '{"toLocationId":"13","reason":"CAPACITY_LIMIT"}' --preview
+oms purchase-arrivals reassign 41 --data '{"toLocationId":"13","reason":"CAPACITY_LIMIT"}' --yes
+```
+
+OMS 撤掉原仓的入库单，在目标仓建一张新单，批次改挂新单、改到新仓收货，采购单上的仓库不变。返回成功还要看 `created[].status` 和 `rejected[].reasonCode`。换到一半停住时（原仓已撤，新单没建出来）批次不能编辑、不能重新下发，要先处理换仓单，或取消整批。原因怎么选、没换成怎么继续，见[入库执行](inbound-lifecycle.md)第 5 节。
+
 ## 第 5 节 实收、验收与计价
 
 ```bash

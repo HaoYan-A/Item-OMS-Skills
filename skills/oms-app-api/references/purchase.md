@@ -1,6 +1,6 @@
 # 采购订单、到货批次、验收与供货关系
 
-> 涵盖：采购单全生命周期、采购选品、到货批次、到货验收与对账、采购费用类型、商品供货关系。共 **43** 个端点、**39** 个本域 DTO。
+> 涵盖：采购单全生命周期、采购选品、到货批次、到货验收与对账、采购费用类型、商品供货关系。共 **44** 个端点、**39** 个本域 DTO。
 > 认证、公共请求头、`RespData<T>` / `RespPage<T>` 响应壳与数据类型约定见 `../SKILL.md`；跨多域共用 DTO 见 [common-schemas.md](common-schemas.md)。
 
 ## 接口目录
@@ -37,13 +37,14 @@
   - `GET /app-api/v1/purchase-orders/settings` — 获取采购管理商户配置
   - `PUT /app-api/v1/purchase-orders/settings` — 更新采购管理商户配置
   - `GET /app-api/v1/purchase-orders/tab-counts` — 采购单列表页签计数
-- **Purchase Arrival Batch 采购到货批次**（8）
+- **Purchase Arrival Batch 采购到货批次**（9）
   - `GET /app-api/v1/purchase-arrival-batches` — 分页查询采购到货批次列表
   - `POST /app-api/v1/purchase-arrival-batches` — 创建采购到货批次
   - `GET /app-api/v1/purchase-arrival-batches/{id}` — 获取采购到货批次详情
   - `PUT /app-api/v1/purchase-arrival-batches/{id}` — 编辑采购到货批次
   - `POST /app-api/v1/purchase-arrival-batches/{id}/cancel` — 取消采购到货批次
   - `POST /app-api/v1/purchase-arrival-batches/{id}/confirm` — 确认采购到货批次（生成入库单）
+  - `POST /app-api/v1/purchase-arrival-batches/{id}/reassign` — 到货批次换收货仓
   - `GET /app-api/v1/purchase-arrival-batches/{id}/timeline` — 查询采购到货批次时间线
   - `GET /app-api/v1/purchase-arrival-batches/by-purchase-order/{orderId}` — 按采购单 ID 查询到货批次列表
 - **Purchase Fee Type 采购费用类型**（2）
@@ -281,6 +282,13 @@
 - **请求说明**: 支持 `X-OMS-Idempotency-Key` 幂等
 - **Path 参数**: `id*` (`string (int64)`)
 - **Response** (`RespData.data`): `boolean`
+
+#### `POST /app-api/v1/purchase-arrival-batches/{id}/reassign` — 到货批次换收货仓
+> 换的是这一批现在挂的入库单，采购单上的仓库不变
+- **请求说明**: 支持 `X-OMS-Idempotency-Key` 幂等
+- **Path 参数**: `id*` (`string (int64)`)
+- **Body** (`application/json`, 必填): `InboundReassignFromSourceRequest`（见 `common-schemas.md`）
+- **Response** (`RespData.data`): `InboundReassignCreateResponse`（见 `common-schemas.md`）
 
 #### `GET /app-api/v1/purchase-arrival-batches/{id}/timeline` — 查询采购到货批次时间线
 - **Path 参数**: `id*` (`string (int64)`)

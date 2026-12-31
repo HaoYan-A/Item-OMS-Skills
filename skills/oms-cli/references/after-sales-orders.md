@@ -1,6 +1,6 @@
 # 售后单（仅退款、退货退款与仅退货）
 
-覆盖客户售后单（`oms after-sales-orders`）的查询、草稿与额度预检、建单编辑、提交审批、驳回撤回、取消以及重生成退货入库单全流程。命令行示例以 `oms` 开头；内置宿主使用 `oms_cli` 时将 `oms` 后的参数拆为 `args` 数组。雪花 ID 一律保留字符串精度，退款金额建议加引号保持十进制精确。
+覆盖客户售后单（`oms after-sales-orders`）的查询、草稿与额度预检、建单编辑、提交审批、驳回撤回、取消、重生成退货入库单以及退货入库单换仓全流程。命令行示例以 `oms` 开头；内置宿主使用 `oms_cli` 时将 `oms` 后的参数拆为 `args` 数组。雪花 ID 一律保留字符串精度，退款金额建议加引号保持十进制精确。
 
 三种售后类型（`type`）：
 - `REFUND_ONLY`（仅退款）：不退实物，无需 `returnLocationId`，但**每一条售后行必须填正的 `refundAmount`**（最多两位小数）。
@@ -62,7 +62,7 @@ oms after-sales-orders withdraw 2071234567890123800 --if-version 2 --yes
 - 退款类（`REFUND_ONLY` / `RETURN_AND_REFUND`）在原销售单未关联客户时，须在请求体显式提供 `customerId`。
 - `update` 的 `lines` 为**完整替换**，遗漏的明细行会被删除，提交前通过 `--preview` 核对 `before.lines` 与 `after.lines`。
 
-## 第 3 节 审批、驳回、取消与重生成退货入库单（高危）
+## 第 3 节 审批、驳回、取消、重生成退货入库单与换仓（高危）
 
 ```bash
 # 审批通过（PENDING_APPROVAL -> PROCESSING；退货类将自动生成退货入库单，高危）
@@ -84,13 +84,19 @@ oms after-sales-orders cancel 2071234567890123800 --if-version 3 --data '{"reaso
 oms after-sales-orders input-schema regenerate-return-inbound
 oms after-sales-orders regenerate-return-inbound 2071234567890123800 --if-version 3 --preview
 oms after-sales-orders regenerate-return-inbound 2071234567890123800 --if-version 3 --yes
+
+# 货还没退到仓库，改到另一个仓收（高危）
+oms after-sales-orders input-schema reassign-return-inbound
+oms after-sales-orders reassign-return-inbound 2071234567890123800 --data '{"toLocationId":"2070000000000000302","reason":"CAPACITY_LIMIT"}' --preview
+oms after-sales-orders reassign-return-inbound 2071234567890123800 --data '{"toLocationId":"2070000000000000302","reason":"CAPACITY_LIMIT"}' --yes
 ```
 
-- **高危二次确认红线**：`approve`、`reject`、`cancel` 与 `regenerate-return-inbound` 在 `--preview` 返回 `risk: "high"`；**即使首轮提问带有「直接审批 / 直接取消」等措辞，也必须先 `--preview` 展示售后类型、退款金额、退货仓与当前退货入库单状态，等用户新一轮明确确认后再带 `--yes` 执行**。
+- **高危二次确认红线**：`approve`、`reject`、`cancel`、`regenerate-return-inbound` 与 `reassign-return-inbound` 在 `--preview` 返回 `risk: "high"`；**即使首轮提问带有「直接审批 / 直接取消」等措辞，也必须先 `--preview` 展示售后类型、退款金额、退货仓与当前退货入库单状态，等用户新一轮明确确认后再带 `--yes` 执行**。
 
 ## 第 4 节 与退货入库单及红冲单的联动
 
 - **退货入库单**：`RETURN_AND_REFUND` 或 `RETURN_ONLY` 审批通过后，系统按 `returnLocationId` 和 `returnItems` 创建退货入库单，可在 `oms after-sales-orders get <id>` 的 `returnInbound` 查看单号与状态，并用 `oms inbound-orders get <inboundOrderId>` 跟踪仓库收货进度。若原退货入库单被取消或不存在有效入库单，可用 `regenerate-return-inbound` 重新生成。
+- **退货改到别的仓收**：用 `reassign-return-inbound`。OMS 撤掉原仓的退货入库单，在新仓建一张，售后单的 `returnLocationId` 和 `returnInbound` 一起改过去。返回成功还要看 `created[].status` 和 `rejected[].reasonCode`。`returnInbound.reassigning` 为真表示正在换仓或换到一半停住，这时不能重新生成退货入库单。没换成怎么继续见[入库执行](inbound-lifecycle.md)第 5 节。
 - **红冲单生成**：
   - `REFUND_ONLY` 与 `RETURN_AND_REFUND` 在满足条件时自动或手动生成客户红冲单，可用 `oms credit-notes list --after-sales-order-id <afterSalesOrderId>` 核对是否已生成。
   - 若需要手动补生（例如原红冲单作废后售后单回到 `PROCESSING`，或需手工触发生成），先读取售后单当前 `version`，再执行 `oms credit-notes generate --data '{"afterSalesOrderId":"<id>","afterSalesVersion":<version>}' --preview` 并确认提交；生成后的红冲抵扣发票与现金退款操作见[财务应收与单据模板](finance-receivables.md)第 4 节。

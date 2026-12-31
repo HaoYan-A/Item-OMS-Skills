@@ -1,11 +1,11 @@
 # 售后单（仅退款、退货退款与仅退货）
 
-> 涵盖：售后单草稿预检、建单、审批、取消、重生成退货入库单与红冲衔接。共 **14** 个端点、**19** 个本域 DTO。
+> 涵盖：售后单草稿预检、建单、审批、取消、重生成退货入库单与红冲衔接。共 **15** 个端点、**19** 个本域 DTO。
 > 认证、公共请求头、`RespData<T>` / `RespPage<T>` 响应壳与数据类型约定见 `../SKILL.md`；跨多域共用 DTO 见 [common-schemas.md](common-schemas.md)。
 
 ## 接口目录
 
-- **AfterSalesOrder 售后单**（14）
+- **AfterSalesOrder 售后单**（15）
   - `GET /app-api/v1/after-sales-orders` — 售后单分页列表：按售后单号、订单号、客户名搜索（多个词可重复传或用逗号分隔，任一命中），按状态、类型、订单筛选，新建的在前
   - `POST /app-api/v1/after-sales-orders` — 新建草稿：退货退款的退款金额由后端按数量算，仅退款按填的；退货类按建议定退回商品
   - `GET /app-api/v1/after-sales-orders/{id}` — 售后单详情：明细、退回商品与已退回、退货入库单、能做的动作
@@ -13,6 +13,7 @@
   - `POST /app-api/v1/after-sales-orders/{id}/approve` — 审批通过：退货类先解析退回商品并预检退货仓库，通过后改处理中、生成退货入库单推给仓库
   - `POST /app-api/v1/after-sales-orders/{id}/cancel` — 取消，必填原因：处理中的只在确定仓库不会再收这张退货时能取消，要撤的退货入库单先撤
   - `POST /app-api/v1/after-sales-orders/{id}/reject` — 驳回到草稿，必填原因
+  - `POST /app-api/v1/after-sales-orders/{id}/return-inbound/reassign` — 售后单改退货仓
   - `POST /app-api/v1/after-sales-orders/{id}/return-inbound/regenerate` — 重新生成退货入库单：当前没有有效退货入库单时可用；按凭证号找到没取消的就认领，已取消的换新凭证号
   - `POST /app-api/v1/after-sales-orders/{id}/submit` — 提交审批：按当前订单重新校验额度和金额
   - `GET /app-api/v1/after-sales-orders/{id}/timeline` — 操作记录，按发生时刻升序
@@ -67,6 +68,13 @@
 - **Path 参数**: `id*` (`string (int64)`)
 - **Body** (`application/json`, 必填): `AfterSalesReasonRequest`
 - **Response** (`RespData.data`): `AfterSalesOrderResult`
+
+#### `POST /app-api/v1/after-sales-orders/{id}/return-inbound/reassign` — 售后单改退货仓
+> 退货入库单换到新仓，售后单上的退货仓跟着改
+- **请求说明**: 支持 `X-OMS-Idempotency-Key` 幂等
+- **Path 参数**: `id*` (`string (int64)`)
+- **Body** (`application/json`, 必填): `InboundReassignFromSourceRequest`（见 `common-schemas.md`）
+- **Response** (`RespData.data`): `InboundReassignCreateResponse`（见 `common-schemas.md`）
 
 #### `POST /app-api/v1/after-sales-orders/{id}/return-inbound/regenerate` — 重新生成退货入库单：当前没有有效退货入库单时可用；按凭证号找到没取消的就认领，已取消的换新凭证号
 - **请求说明**: 支持 `X-OMS-Idempotency-Key` 幂等
@@ -252,6 +260,7 @@
 - `exceptionType` (`string`): 当前挂着的异常（REJECTED 下发被拒 / FAILED 下发失败 / CONFIRM_WRITEBACK_FAILED 回写失败等），没有为空
 - `archived` (`boolean`): 已归档，详情只读
 - `removed` (`boolean`): 已从归档删除，只显示单号
+- `reassigning` (`boolean`): 正在换仓，或换到一半停住了；这时已取消也不代表退货不收了
 
 #### `AfterSalesOrderDetailResult.Line`
 - `id` (`string (int64)`)

@@ -22,14 +22,14 @@
 | credit-notes | list, summary, get <id>, pdf <id>, generate, apply, revoke-application, refund, void-refund, void | 客户红冲单、抵扣与退款见[财务应收与单据模板](finance-receivables.md) |
 | bills | list, summary, draft, by-purchase-order <id>, get <id>, pdf <id>, create, void, update | 供应商应付账单与预付抵扣见[财务应付](finance-payables.md) |
 | supplier-payments | list, summary, open-bills, get <id>, create, apply, revoke-application, void, update | 供应商付款与账单核销见[财务应付](finance-payables.md) |
-| after-sales-orders | list, tab-counts, by-sales-order <id>, draft, get <id>, timeline <id>, create, update, submit, withdraw, approve, reject, cancel, regenerate-return-inbound | 仅退款、退货退款与仅退货全流程见[售后单](after-sales-orders.md) |
+| after-sales-orders | list, tab-counts, by-sales-order <id>, draft, get <id>, timeline <id>, create, update, submit, withdraw, approve, reject, cancel, regenerate-return-inbound, reassign-return-inbound | 仅退款、退货退款与仅退货全流程见[售后单](after-sales-orders.md) |
 | retailers | list, get, builtin, sku-mappings, warehouse-mappings, owner-rules 等 | 商户零售商 ID、贸易设置、映射和货主规则见[零售商](party-retailers.md) |
 | carriers | list, get, accounts, services 等 | 承运商、发货账户和服务设置见[承运商](party-carriers.md) |
 | locations | list, get <id>, fulfillment-eligible, create, update, routing-set, refresh, delete | 仓库/地点档案与分仓路由属性见[仓库与地点管理](locations.md) |
 | product-suppliers | list, get, create, update | [供货关系和阶梯报价](product-suppliers.md) |
 | purchase-orders | list, get, candidates, lookup, quotes, resolve-price, create, edit, order, approve, receipts, settings 等 | [采购单](purchasing.md) |
-| purchase-arrivals | list, get, timeline, create, edit, confirm, cancel | [到货批次与验收](purchasing.md) |
-| transfer-orders | list, get, legs, item-candidates, create, update, submit, approve, confirm, cancel, close-short 等 | [调拨单](transfers.md) |
+| purchase-arrivals | list, get, timeline, create, edit, confirm, cancel, reassign | [到货批次与验收](purchasing.md) |
+| transfer-orders | list, get, legs, item-candidates, create, update, submit, approve, confirm, cancel, close-short, reassign-inbound 等 | [调拨单](transfers.md) |
 | channels | list, get <id> | 销售渠道 |
 | envelopes | list, get <id>, issues, revision, raw-payload | 渠道订单信封与原始报文 |
 | dashboard | overview, top-products, top-customers, inventory-*, inbound-overview, outbound-overview, shipping-overview | 销售、库存、入库、出库、物流五大经营看板（见下） |

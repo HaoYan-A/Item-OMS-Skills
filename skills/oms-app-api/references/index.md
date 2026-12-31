@@ -1,6 +1,6 @@
 # Item OMS `/app-api` 与 `/gtm-api` 接口速查索引
 
-> 共 **1055** 个端点，覆盖 **29** 个业务分册。不确定归属分册时，可用关键词或路径前缀直接检索本文件，再打开对应分册查看参数与 DTO 定义。
+> 共 **1058** 个端点，覆盖 **29** 个业务分册。不确定归属分册时，可用关键词或路径前缀直接检索本文件，再打开对应分册查看参数与 DTO 定义。
 
 ## 账号、IAM 与商户管理 — [account-merchant.md](account-merchant.md)（45）
 
@@ -335,7 +335,7 @@
 - `GET /app-api/v1/sales-channels/order-import-targets` — 列出可手动搜索导入订单的渠道（插件声明了 sync.orders.search.v1 才出现）
 - `GET /app-api/v1/sales-channels/publish-targets` — 查询商品发布可选销售渠道
 
-## 售后单（仅退款、退货退款与仅退货） — [after-sales-orders.md](after-sales-orders.md)（14）
+## 售后单（仅退款、退货退款与仅退货） — [after-sales-orders.md](after-sales-orders.md)（15）
 
 - `GET /app-api/v1/after-sales-orders` — 售后单分页列表：按售后单号、订单号、客户名搜索（多个词可重复传或用逗号分隔，任一命中），按状态、类型、订单筛选，新建的在前
 - `POST /app-api/v1/after-sales-orders` — 新建草稿：退货退款的退款金额由后端按数量算，仅退款按填的；退货类按建议定退回商品
@@ -344,6 +344,7 @@
 - `POST /app-api/v1/after-sales-orders/{id}/approve` — 审批通过：退货类先解析退回商品并预检退货仓库，通过后改处理中、生成退货入库单推给仓库
 - `POST /app-api/v1/after-sales-orders/{id}/cancel` — 取消，必填原因：处理中的只在确定仓库不会再收这张退货时能取消，要撤的退货入库单先撤
 - `POST /app-api/v1/after-sales-orders/{id}/reject` — 驳回到草稿，必填原因
+- `POST /app-api/v1/after-sales-orders/{id}/return-inbound/reassign` — 售后单改退货仓
 - `POST /app-api/v1/after-sales-orders/{id}/return-inbound/regenerate` — 重新生成退货入库单：当前没有有效退货入库单时可用；按凭证号找到没取消的就认领，已取消的换新凭证号
 - `POST /app-api/v1/after-sales-orders/{id}/submit` — 提交审批：按当前订单重新校验额度和金额
 - `GET /app-api/v1/after-sales-orders/{id}/timeline` — 操作记录，按发生时刻升序
@@ -581,7 +582,7 @@
 - `GET /app-api/v1/location-items/by-external-code` — 按 externalItemCode 查 location item（含 UOM）
 - `POST /app-api/v1/location-items/lookup-by-external-ids` — 按 externalItemId 批量查 location item（补商品名用）
 
-## 采购订单、到货批次、验收与供货关系 — [purchase.md](purchase.md)（43）
+## 采购订单、到货批次、验收与供货关系 — [purchase.md](purchase.md)（44）
 
 - `GET /app-api/v1/product-suppliers` — 分页查询商品供货关系列表
 - `POST /app-api/v1/product-suppliers` — 新建商品供货关系及阶梯报价
@@ -593,6 +594,7 @@
 - `PUT /app-api/v1/purchase-arrival-batches/{id}` — 编辑采购到货批次
 - `POST /app-api/v1/purchase-arrival-batches/{id}/cancel` — 取消采购到货批次
 - `POST /app-api/v1/purchase-arrival-batches/{id}/confirm` — 确认采购到货批次（生成入库单）
+- `POST /app-api/v1/purchase-arrival-batches/{id}/reassign` — 到货批次换收货仓
 - `GET /app-api/v1/purchase-arrival-batches/{id}/timeline` — 查询采购到货批次时间线
 - `GET /app-api/v1/purchase-arrival-batches/by-purchase-order/{orderId}` — 按采购单 ID 查询到货批次列表
 - `GET /app-api/v1/purchase-fee-types` — 查询采购费用类型字典列表
@@ -627,7 +629,7 @@
 - `PUT /app-api/v1/purchase-orders/settings` — 更新采购管理商户配置
 - `GET /app-api/v1/purchase-orders/tab-counts` — 采购单列表页签计数
 
-## 仓间调拨单 — [transfer.md](transfer.md)（20）
+## 仓间调拨单 — [transfer.md](transfer.md)（21）
 
 - `GET /app-api/v1/transfer-orders` — 分页查询调拨单
 - `POST /app-api/v1/transfer-orders` — 创建调拨单草稿
@@ -638,6 +640,7 @@
 - `POST /app-api/v1/transfer-orders/{id}/cancel` — 取消调拨
 - `POST /app-api/v1/transfer-orders/{id}/close-short` — 短收关闭
 - `POST /app-api/v1/transfer-orders/{id}/confirm` — 确认调拨
+- `POST /app-api/v1/transfer-orders/{id}/inbound-orders/{inboundOrderId}/reassign` — 调拨的一张入库单换收货仓
 - `GET /app-api/v1/transfer-orders/{id}/legs` — 调拨单两腿执行
 - `POST /app-api/v1/transfer-orders/{id}/reject` — 审批驳回
 - `POST /app-api/v1/transfer-orders/{id}/retry-dispatch` — 重试下发出库腿

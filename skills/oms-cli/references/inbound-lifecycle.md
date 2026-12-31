@@ -106,9 +106,17 @@ oms inbound-orders reassign "$IB_ID" --to-location "$TARGET_LOCATION_ID" --reaso
 oms inbound-orders reassign --ids "$IB_ID_1,$IB_ID_2" --to-location "$TARGET_LOCATION_ID" --reason BUSINESS_SCHEDULING --failure-policy AUTO_RETRY --yes
 ```
 
-只换手工、Excel、接口来的，`PENDING` 或 `IN_TRANSIT` 且还没收货的单。采购、调拨、售后来的单到来源单据上换。原因可选 `CAPACITY_LIMIT` 原仓收不下、`LOCATION_DISABLED` 仓库停用、`WRONG_LOCATION` 仓库选错、`BUSINESS_SCHEDULING` 业务调度、`CUSTOMER_REQUEST` 客户要求、`OTHER`。`--failure-policy AUTO_RETRY` 只管目标仓下发失败，最多自动重试 3 次。
+只换手工、Excel、接口来的，`PENDING` 或 `IN_TRANSIT` 且还没收货的单。采购、调拨、售后来的单从来源单据换，一次一张，来源单据一起改挂新单：
 
-命令返回成功只表示都处理过了，要逐张看：`created[]` 是发起了的换仓单，`status` 可能是 `FAILED`；`rejected[]` 是没换的，原单没动，`reasonCode` 和 `reason` 说明原因。`OUTCOME_UNKNOWN`（上次下发没有明确结果，原仓可能已有这张单）和 `WAREHOUSE_DISCONNECTED`（原仓已断开，没法通知它撤单）要先请用户和原仓核实它不会收，再逐张加 `--warehouse-not-received-confirmed`。CLI 不能代替线下核实。
+```bash
+oms purchase-arrivals reassign "$ARRIVAL_ID" --data '{"toLocationId":"<newLocationId>","reason":"CAPACITY_LIMIT"}' --yes
+oms transfer-orders reassign-inbound "$TRANSFER_ID" --data '{"inboundOrderId":"<inboundOrderId>","toLocationId":"<newLocationId>","reason":"CAPACITY_LIMIT"}' --yes
+oms after-sales-orders reassign-return-inbound "$AFTER_SALES_ID" --data '{"toLocationId":"<newLocationId>","reason":"CAPACITY_LIMIT"}' --yes
+```
+
+采购单和调拨单上的仓库不变，售后单的退货仓跟着改。这三个命令的其余选项写在 `--data` 里：`failurePolicy`、`remark`、`warehouseNotReceivedConfirmed`。原因可选 `CAPACITY_LIMIT` 原仓收不下、`LOCATION_DISABLED` 仓库停用、`WRONG_LOCATION` 仓库选错、`BUSINESS_SCHEDULING` 业务调度、`CUSTOMER_REQUEST` 客户要求、`OTHER`。`--failure-policy AUTO_RETRY` 只管目标仓下发失败，最多自动重试 3 次。
+
+命令返回成功只表示都处理过了，要逐张看：`created[]` 是发起了的换仓单，`status` 可能是 `FAILED`；`rejected[]` 是没换的，原单没动，`reasonCode` 和 `reason` 说明原因。`OUTCOME_UNKNOWN`（上次下发没有明确结果，原仓可能已有这张单）和 `WAREHOUSE_DISCONNECTED`（原仓已断开，没法通知它撤单）要先请用户和原仓核实它不会收，再逐张加 `--warehouse-not-received-confirmed`（从来源单据换的写 `"warehouseNotReceivedConfirmed": true`）。CLI 不能代替线下核实。
 
 ```bash
 oms inbound-reassignments list --status FAILED --size 20
@@ -128,10 +136,10 @@ oms inbound-reassignments void "$REASSIGNMENT_ID" --yes
 | `SOURCE_CANCEL_REJECTED` | 原仓不同意撤单，多半已开始收货。原单照旧 | 和仓库说好后 `retry`；不换了就不用处理 |
 | `SOURCE_CANCEL_UNKNOWN` | 不知道原仓撤没撤 | `retry` 会再通知原仓一次 |
 | `REPLACE_FAILED` | 原仓不会再收，新单没建出来 | `retry` |
-| `DISPATCH_FAILED` | 新单已建，目标仓没接单 | `retry` 只重新下发这张新单，不会再建；要换到别的仓，对新单重新 `reassign` |
+| `DISPATCH_FAILED` | 新单已建，目标仓没接单 | `retry` 只重新下发这张新单，不会再建；要换到别的仓，对新单重新发起换仓 |
 | `EXTERNAL_CODE_PENDING` | 目标仓已接单，只差仓库单号 | 对新单 `confirm-external-code` |
 
-`retry` 和 `redirect` 也一样：命令返回成功只表示处理过了，仍要看返回的 `status`，还是 `FAILED` 就按新的 `failCode` 继续。换仓进行中，原单不能修改、取消、重试下发。`redirect` 只在还没有 `newInboundOrderId` 时可用，`void` 只作废还没开始的换仓单。换仓要当场等两边仓库答复，超时后 OMS 仍会继续做完：先按原单查换仓单，不要重复发起。
+`retry` 和 `redirect` 也一样：命令返回成功只表示处理过了，仍要看返回的 `status`，还是 `FAILED` 就按新的 `failCode` 继续。换仓进行中，原单不能修改、取消、重试下发。`redirect` 只在还没有 `newInboundOrderId` 时可用，`void` 只作废还没开始的换仓单。原单或来源单据取消、货不收了，没换成的换仓单会自动变成 `VOIDED`。换仓要当场等两边仓库答复，超时后 OMS 仍会继续做完：先按原单查换仓单，不要重复发起。
 
 ## 第 6 节 不确定结果
 

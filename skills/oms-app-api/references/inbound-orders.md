@@ -1,6 +1,6 @@
 # 入库单、换仓、同步信封与 Excel 导入
 
-> 涵盖：入库单 CRUD/下发/撤单/收货、入库单换仓、入库回写信封、Excel 导入与入库概览。共 **34** 个端点、**34** 个本域 DTO。
+> 涵盖：入库单 CRUD/下发/撤单/收货、入库单换仓、入库回写信封、Excel 导入与入库概览。共 **34** 个端点、**31** 个本域 DTO。
 > 认证、公共请求头、`RespData<T>` / `RespPage<T>` 响应壳与数据类型约定见 `../SKILL.md`；跨多域共用 DTO 见 [common-schemas.md](common-schemas.md)。
 
 ## 接口目录
@@ -56,33 +56,33 @@
   - `statuses` (`string[]`): repeat-key
   - `batchNo` (`string`)
   - `inboundOrderId` (`string (int64)`)
-- **Response** (`RespData.data`): `RespPage<InboundReassignmentResponse>`
+- **Response** (`RespData.data`): `RespPage<InboundReassignmentResponse>`（见 `common-schemas.md`）
 
 #### `POST /app-api/v1/inbound-reassignments` — 发起换仓，1 到 20 张
 > 当场逐张做完，有一张不能换不影响别的；没发起的在 rejected 里写明原因
 - **Body** (`application/json`, 必填): `InboundReassignCreateRequest`
-- **Response** (`RespData.data`): `InboundReassignCreateResponse`
+- **Response** (`RespData.data`): `InboundReassignCreateResponse`（见 `common-schemas.md`）
 
 #### `GET /app-api/v1/inbound-reassignments/{id}` — 换仓单详情
 - **Path 参数**: `id*` (`string (int64)`)
-- **Response** (`RespData.data`): `InboundReassignmentResponse`
+- **Response** (`RespData.data`): `InboundReassignmentResponse`（见 `common-schemas.md`）
 
 #### `POST /app-api/v1/inbound-reassignments/{id}/redirect` — 改派目标仓并接着走
 > 只有失败、新单还没建出来的可以
 - **Path 参数**: `id*` (`string (int64)`)
 - **Body** (`application/json`, 必填): `InboundReassignRedirectRequest`
-- **Response** (`RespData.data`): `InboundReassignmentResponse`
+- **Response** (`RespData.data`): `InboundReassignmentResponse`（见 `common-schemas.md`）
 
 #### `POST /app-api/v1/inbound-reassignments/{id}/retry` — 重试失败的换仓单
 > 从失败的那一步接着走：新单已经建出来的只重新下发它，不会再建一张
 - **Path 参数**: `id*` (`string (int64)`)
 - **Body** (`application/json`, 可选): `InboundReassignRetryRequest`
-- **Response** (`RespData.data`): `InboundReassignmentResponse`
+- **Response** (`RespData.data`): `InboundReassignmentResponse`（见 `common-schemas.md`）
 
 #### `POST /app-api/v1/inbound-reassignments/{id}/void` — 作废
 > 只有待执行的可以
 - **Path 参数**: `id*` (`string (int64)`)
-- **Response** (`RespData.data`): `InboundReassignmentResponse`
+- **Response** (`RespData.data`): `InboundReassignmentResponse`（见 `common-schemas.md`）
 
 #### `GET /app-api/v1/inbound-reassignments/tab-counts` — 换仓单各状态的张数
 - **Response** (`RespData.data`): `InboundReassignmentTabCountsResponse`
@@ -519,35 +519,6 @@ The business action and its availability at the time the document was read.
 - `failurePolicy` (`string`): 失败处理规则：MANUAL 人工处理（缺省）/ AUTO_RETRY 新仓下发失败自动重试，最多 3 次
 - `warehouseNotReceivedConfirmed` (`boolean`): 已和原仓核实它不会再收这张单。只在原仓可能有单、又没法通知它撤单时需要，一次只能确认一张
 
-#### `InboundReassignCreateResponse`
-发起入库换仓的结果
-- `batchNo` (`string`): 批次号，这次发起的换仓单都带着它
-- `created` (`InboundReassignmentResponse[]`): 发起了的换仓单，状态是当场走到的那一步，可能是失败
-- `rejected` (`InboundReassignRejected[]`): 没发起的入库单，原单没动
-
-#### `InboundReassignmentResponse`
-入库换仓单
-- `id` (`string (int64)`): 换仓单 id
-- `reassignmentNo` (`string`): 换仓单号，格式 RI-yyyyMMdd-NNNNN
-- `inboundOrderId` (`string (int64)`): 原入库单 id
-- `inboundOrderNo` (`string`): 原入库单号；单据已删除为空
-- `fromLocationId` (`string (int64)`): 原收货仓 id
-- `toLocationId` (`string (int64)`): 目标收货仓 id
-- `newInboundOrderId` (`string (int64)`): 新入库单 id，建出来才有；下发失败也保留
-- `newInboundOrderNo` (`string`): 新入库单号，建出来才有
-- `batchNo` (`string`): 批次号，同一次发起的多张相同
-- `status` (`string`): 状态：PENDING 待执行 / CANCELLING 撤原仓中 / DISPATCHING 新仓下发中 / COMPLETED 已完成 / FAILED 失败 / VOIDED 已作废
-- `reason` (`string`): 换仓原因
-- `remark` (`string`): 备注
-- `sourceCancelledAt` (`string (date-time)`): 确认原仓不会再收这张单的时刻；有值时重试不再通知原仓
-- `failurePolicy` (`string`): 失败处理规则：MANUAL 人工处理 / AUTO_RETRY 自动重试
-- `failCode` (`string`): 失败分类：PRECHECK_FAILED 检查没通过 / SOURCE_CONFIRMATION_REQUIRED 要先确认原仓不会再收 / SOURCE_CANCEL_REJECTED 原仓拒绝撤单 / SOURCE_CANCEL_UNKNOWN 不知道原仓撤没撤 / REPLACE_FAILED 新单没建出来 / DISPATCH_FAILED 新仓没接单 / EXTERNAL_CODE_PENDING 新仓已接单、要补写仓库单号；没失败为空
-- `failReason` (`string`): 失败原因；没失败为空
-- `lastFailedAt` (`string (date-time)`): 最近一次失败的时刻
-- `retryCount` (`int32`): 已重试次数
-- `createTime` (`string (date-time)`): 创建时间
-- `updateTime` (`string (date-time)`): 更新时间
-
 #### `InboundReassignmentTabCountsResponse`
 入库换仓单各状态的张数
 - `total` (`int64 (number | string)`): 总数
@@ -558,14 +529,6 @@ The business action and its availability at the time the document was read.
 - `toLocationId*` (`string (int64)`): 新的目标收货仓 id
 - `remark` (`string`): 长度: [0, 512]；备注，不传保留原来的
 - `warehouseNotReceivedConfirmed` (`boolean`): 已和原仓核实它不会再收这张单。只在原仓可能有单、又没法通知它撤单时需要
-
-#### `InboundReassignRejected`
-没能发起换仓的入库单
-- `inboundOrderId` (`string (int64)`): 入库单 id
-- `inboundOrderNo` (`string`): 入库单号；单据不存在为空
-- `externalCode` (`string`): 仓库单号；没下发成功过为空
-- `reasonCode` (`string`): 原因码：ORDER_NOT_FOUND 单据不存在 / ORDER_ARCHIVED 已归档 / WAREHOUSE_CREATED 仓库自己建的 / USE_ARRIVAL_BATCH 到到货批次换 / USE_TRANSFER_ORDER 到调拨单换 / USE_AFTER_SALES_ORDER 到售后单换 / RECEIVING_STARTED 已开始收货 / ORDER_FINISHED 已收完、已关单或已取消 / EXTERNAL_CODE_PENDING 要先补写仓库单号 / REASSIGNING 正在换仓 / SAME_LOCATION 已在目标仓 / OUTCOME_UNKNOWN 说不清原仓有没有这张单，确认后可继续 / WAREHOUSE_DISCONNECTED 原仓已断开，确认后可继续 / WAREHOUSE_INACTIVE 原仓在来源系统里已停用 / CHECK_FAILED 目标仓的检查没通过
-- `reason` (`string`): 原因
 
 #### `InboundReassignRetryRequest`
 重试入库换仓单（请求体可省略）
