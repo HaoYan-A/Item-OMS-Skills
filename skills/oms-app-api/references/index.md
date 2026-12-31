@@ -1,6 +1,6 @@
 # Item OMS `/app-api` 与 `/gtm-api` 接口速查索引
 
-> 共 **1081** 个端点，覆盖 **29** 个业务分册。不确定归属分册时，可用关键词或路径前缀直接检索本文件，再打开对应分册查看参数与 DTO 定义。
+> 共 **1080** 个端点，覆盖 **29** 个业务分册。不确定归属分册时，可用关键词或路径前缀直接检索本文件，再打开对应分册查看参数与 DTO 定义。
 
 ## 账号、IAM 与商户管理 — [account-merchant.md](account-merchant.md)（45）
 
@@ -502,7 +502,7 @@
 - `POST /app-api/v1/outbound-orders/{id}/release-hold` — 手动放行等待池中的出库单（立即离池单发）
 - `POST /app-api/v1/outbound-orders/merge` — 手动合并出库单（校验不通过返回逐单原因，全通过建主单并下发）
 
-## 入库单、换仓、同步信封与 Excel 导入 — [inbound-orders.md](inbound-orders.md)（34）
+## 入库单、换仓、同步信封与 Excel 导入 — [inbound-orders.md](inbound-orders.md)（33）
 
 - `GET /app-api/v1/inbound-dashboard/overview` — 入库概览（在途 / 收货中快照 + 期间收货 + 仓库分布）
 - `GET /app-api/v1/inbound-orders` — 分页查询入库单
@@ -519,7 +519,6 @@
 - `POST /app-api/v1/inbound-orders/excel-import/preview` — 试算
 - `GET /app-api/v1/inbound-orders/excel-import/template` — 下载导入模板
 - `GET /app-api/v1/inbound-orders/in-flight-counts` — 按仓库统计未完结的入库单数
-- `GET /app-api/v1/inbound-orders/in-transit/orders` — 在途明细（按单展开）
 - `GET /app-api/v1/inbound-orders/pending-count` — 本商户待处理入库单数（菜单徽标）
 - `GET /app-api/v1/inbound-orders/receipt-categories` — 本商户可选的收货分类
 - `GET /app-api/v1/inbound-orders/tab-counts` — 列表页签计数（一次返回各状态分布）

@@ -1,6 +1,6 @@
 # 入库单、换仓、同步信封与 Excel 导入
 
-> 涵盖：入库单 CRUD/下发/撤单/收货、入库单换仓、入库回写信封、Excel 导入与入库概览。共 **34** 个端点、**31** 个本域 DTO。
+> 涵盖：入库单 CRUD/下发/撤单/收货、入库单换仓、入库回写信封、Excel 导入与入库概览。共 **33** 个端点、**30** 个本域 DTO。
 > 认证、公共请求头、`RespData<T>` / `RespPage<T>` 响应壳与数据类型约定见 `../SKILL.md`；跨多域共用 DTO 见 [common-schemas.md](common-schemas.md)。
 
 ## 接口目录
@@ -15,7 +15,7 @@
   - `GET /app-api/v1/inbound-reassignments/tab-counts` — 换仓单各状态的张数
 - **InboundDashboard 入库概览**（1）
   - `GET /app-api/v1/inbound-dashboard/overview` — 入库概览（在途 / 收货中快照 + 期间收货 + 仓库分布）
-- **InboundOrder 入库单**（16）
+- **InboundOrder 入库单**（15）
   - `GET /app-api/v1/inbound-orders` — 分页查询入库单
   - `POST /app-api/v1/inbound-orders` — 手工创建入库单并下发仓库系统
   - `GET /app-api/v1/inbound-orders/{id}` — 入库单详情（含行项）
@@ -28,7 +28,6 @@
   - `POST /app-api/v1/inbound-orders/{id}/retry-dispatch` — 重试下发
   - `GET /app-api/v1/inbound-orders/{id}/timeline` — 入库单时间线（按发生时刻正序）
   - `GET /app-api/v1/inbound-orders/in-flight-counts` — 按仓库统计未完结的入库单数
-  - `GET /app-api/v1/inbound-orders/in-transit/orders` — 在途明细（按单展开）
   - `GET /app-api/v1/inbound-orders/pending-count` — 本商户待处理入库单数（菜单徽标）
   - `GET /app-api/v1/inbound-orders/receipt-categories` — 本商户可选的收货分类
   - `GET /app-api/v1/inbound-orders/tab-counts` — 列表页签计数（一次返回各状态分布）
@@ -173,11 +172,6 @@
 > 口径：待下发、在途、收货中（同卸载前的影响提示）；仓库详情与仓库列表的断开提示用，返回 locationId → 单数，没有的仓给 0
 - **Query 参数**: `locationIds*` (`string (int64)[]`, repeat-key)
 - **Response** (`RespData.data`): `map<string, string (int64)>`
-
-#### `GET /app-api/v1/inbound-orders/in-transit/orders` — 在途明细（按单展开）
-> 口径与库存在途合计同源，折叠键下钻到（入库单 × 商品 × 计量单位）并携带单号，供查看构成在途的具体入库单。商品编号只在各仓库插件内唯一，调用方须连同仓库一起认商品；按 SKU 查用库存侧的 in-transit-orders。计量单位仍进聚合键，调用方须分单位呈现
-- **Query 参数**: `locationIds` (`string (int64)[]`, repeat-key)；`externalItemIds` (`string[]`, repeat-key)
-- **Response** (`RespData.data`): `InboundInTransitOrderResponse[]`
 
 #### `GET /app-api/v1/inbound-orders/pending-count` — 本商户待处理入库单数（菜单徽标）
 - **Response** (`RespData.data`): `int32`
@@ -345,16 +339,6 @@ The business action and its availability at the time the document was read.
 - `existingOrderNo` (`string`): 已导入过时那张入库单的单号
 - `errors` (`string[]`): 挡单的问题
 - `warnings` (`string[]`): 不挡单的提示
-
-#### `InboundInTransitOrderResponse`
-在途明细响应（按单展开）：一（入库单 × 商品 × 计量单位）一条。 与跨模块在途聚合（仓库 × 商品 × 计量单位）口径同源，折叠键下钻到入库单 并携带单号——回答「这个在途数由哪几张单构成」，前端据此跳转到具体入库单详情。 **计量单位进聚合键，不要跨单位相加**：同一单可以既有按箱申报的行也有按件申报的行， 两者无换算依据。消费方应按单位分别呈现。
-- `inboundOrderId` (`string`): 入库单 id（雪花），序列化为 String 防前端精度丢失
-- `orderNo` (`string`): OMS 入库单号，例：IB-20260814-00002
-- `externalCode` (`string`): 仓库系统收货单号，例：RN-252415；仓库未接单的手工单为空
-- `locationId` (`string (int64)`)
-- `externalItemId` (`string`): 仓库系统商品档案号（与 location_item.external_item_id 同口径）
-- `uomId` (`string`): 计量单位原文，例：EA1.0 / CS6.0
-- `inTransitQty` (`number`): 在途量，恒大于零
 
 #### `InboundOrderLineResponse`
 入库单行响应。 商品只给仓库系统档案号，不带商品名称：`masterVariantId` 由建单 / 快照消化按 「(仓库, 档案号) → 主商品变体」映射尽力回填，映射未配的行为空；入库上下文不允许反向 依赖商品 / 库存上下文。前端拿档案号回头调库存侧的批量查名端点补全。
