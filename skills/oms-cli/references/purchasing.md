@@ -74,7 +74,7 @@ oms purchase-arrivals timeline 41
 
 采购单须为 `ORDERED`，同批可合并同一供应商、同一收货仓的多张采购单。一个批次中同一采购行只出现一次。核对 `availableToNotifyQuantity`，按采购行单位原样填数量，分批到货分别建批。`list` 还支持 `--supplier`、`--warehouse`、`--status`、`--from`、`--to`。
 
-创建先保存待下发计划。`confirm` 占用采购数量并创建或重试关联入库单，核对 `inboundOrderId`、`syncError` 和 `pendingRevision`。已确认批次的修改可能等待仓库接受。编辑时默认保留原行，明确传整个 `lines` 时还需 `--replace-lines`。开始收货后不能继续编辑、确认或取消。整批取消会影响关联入库单，核实仓库未收货后才可用 `oms purchase-arrivals cancel 41 --data '{"reason":"Supplier cancelled shipment"}' --yes`。报 `400220049` 说明之前的下发没有得到明确结果，仓库可能已经有这张入库单：先用 `confirm` 重新下发，或者让用户和仓库核实没有这张单，再在 `--data` 里加 `"warehouseNotReceivedConfirmed":true`。不要自行替用户核实。
+创建先保存待下发计划。`confirm` 占用采购数量并创建或重试关联入库单，核对 `inboundOrderId`、`syncError` 和 `pendingRevision`。已确认批次的修改可能等待仓库接受；仓库不支持修改或拒绝时报 `400900207`，修改不保留，批次保持原计划。之前超时、没等到结果的修改，用 `confirm` 重试时被拒会报 `400220012`，修改仍保留，仓库收完货后自动清掉。编辑时默认保留原行，明确传整个 `lines` 时还需 `--replace-lines`。开始收货后不能继续编辑、确认或取消。整批取消会影响关联入库单，核实仓库未收货后才可用 `oms purchase-arrivals cancel 41 --data '{"reason":"Supplier cancelled shipment"}' --yes`。报 `400220049` 说明之前的下发没有得到明确结果，仓库可能已经有这张入库单：先用 `confirm` 重新下发，或者让用户和仓库核实没有这张单，再在 `--data` 里加 `"warehouseNotReceivedConfirmed":true`。不要自行替用户核实。
 
 已下发、还没收货的批次要改到别的仓收：
 
