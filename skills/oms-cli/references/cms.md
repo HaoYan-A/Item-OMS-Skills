@@ -3,6 +3,7 @@
 内置工作台使用 `oms_cli`，参数数组从资源名开始（直接终端运行则在前面加 `oms`）。所有 ID 用字符串，租户与商户取当前上下文。查询可由前台执行，草稿、上传、渲染操作需要获准写入；工作台关闭该商户写入时，可继续查询原内容与任务。
 
 - 业务编排与发布确认见 [oms-cms](../../oms-cms/SKILL.md) 与 [确认与结果流程](../../oms-cms/references/confirmation-flow.md)。
+- 竞品分析、活动稿改写及 GTM 候选链接见 [GTM 命令](gtm.md)。活动稿只在原活动内编辑、审批和分发。
 - 社交媒体只读分析命令见 [CMS 社交媒体分析命令](cms-analytics.md)。
 - 会话附件上传与异常恢复见 [CMS 会话图片与异常恢复](cms-attachments-recovery.md)。
 

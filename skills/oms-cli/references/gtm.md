@@ -93,3 +93,35 @@ oms cms plan-preview 42 --data '{"version":2}' --dry-run
 oms cms item-preflight 42 --data '{"revisionId":"46"}' --dry-run
 oms cms rule-save demo --data '{"productKey":"demo","version":1,"rule":{"keywords":["DEMO"],"replyTemplate":"Details: {link}"}}' --dry-run
 ```
+
+## 竞品研究和候选稿
+
+命令统一接在 `oms cms` 后。写操作通过 `--data` 传 JSON，运行 `input-schema <命令>` 核对字段与示例。需确认的管理操作由授权终端本人执行。主聊天只使用获准查询、无副作用预览和用户要求的候选暂存，正式保存、审核和分发转至 GTM。
+
+| 命令 | 参数 | 用途 |
+|---|---|---|
+| `research-products` | `分页 --keyword` | 查当前已启用的自有产品摘要，支持独立研究 |
+| `competitor-list` | `分页 --keyword --status --product-key` | 查询候选、已确认、归档或排除的产品 |
+| `competitor-get <competitorId>` | 仅位置参数 | 查看产品、别名、版本与可比关系 |
+| `competitor-create` | `--data` | 保存候选，不启动采集 |
+| `competitor-action <competitorId>` | `--data` | 确认更新档案、激活、排除、归档、恢复或合并。UPDATE 传完整档案，MERGE 同时传 targetId |
+| `competitor-compare` | `--product-key --ids` | 选 1 至 3 个竞品，ID 逗号分隔 |
+| `research-sources` | `分页 --competitor-id` | 查看来源、有效期与调度 |
+| `source-save <url或query>` | `--data` | 确认创建获准来源。PAGE、FEED 用 URL，SEARCH 用完整检索词作确认目标。SEARCH 可另传 `url` 限定 HTTPS 站点根地址，仅授予 READ，返回待核产品链接 |
+| `source-action <sourceId>` | `--data` | 确认启用 ENABLE、停用 DISABLE 或撤权 REVOKE |
+| `research-start <sourceId>` | `--data` | 确认排队。返回 runKey 后按原 UUID 查询。单页 PAGE 的 pages 为 1 |
+| `research-runs` | `分页 --source-id` | 查看后台任务，不触发采集 |
+| `research-status <runKey>` | 仅位置参数 | 查作业进度、游标和失败原因 |
+| `research-control <runKey>` | `--data` | 确认取消 CANCEL 或从失败处重试 RETRY |
+| `change-list` | `分页 --keyword --status --competitor-id --source-id` | 按来源查询待审、变更和历史记录，受限原文不得转入模型 |
+| `research-review <contentVersionId>` | `--data` | 确认核验 APPROVE、驳回 REJECT 或撤回 REVOKE，附理由 |
+| `reference-list` | `分页 --product-key --item-id --query --market --channel --from --to` | 查有参考授权的已核内容，默认 3 条。日期 YYYY-MM-DD，按活动锁定的产品校验 |
+| `reference-get <contentVersionId>` | 仅位置参数 | 查看已核原文版本的角度、结构及限制 |
+| `reference-usage` | `分页 --revision-id --content-version-id` | 按稿件修订或参考版本查实际采用 |
+| `reference-preview` | `--data` | 预览 EDIT 或 SCHEDULE，详见下方，无业务写入 |
+| `proposal-create` | `--data` | 按用户明确要求暂存本人候选，返回目标链接和有效期，无正式修改 |
+
+改稿预览 EDIT 传 changes 和 references。每条引用为 contentVersionId、angleKey 和实际改变的 field。已有稿必须提供 itemId、itemVersion、revisionId、contentVersion。新稿至少提供 title、angle、caption。排期预览 SCHEDULE 只针对已批准稿，传 itemId、itemVersion、revisionId、scheduleZone，预约另传带偏移的未来 scheduledAt。不要混传其他动作字段。
+
+候选只在 GTM 页面确认。按候选号和 previewDigest 核对授权、商户、修订与草稿。普通 CMS 发布确认不能代替活动审批。查询、预览不代表正式采用或发布。不得把未获模型处理授权的来源、运营后台凭证或原图传给模型。
+完整操作与链接恢复见 [竞品参考](../../oms-gtm/references/competitors.md)。

@@ -2,6 +2,8 @@
 
 先读 [确认与恢复](confirmation.md)。活动图文一直在活动内操作。独立 CMS 草稿和视频走 `oms-cms`。
 
+以下写入命令供有权的交互终端或具备对应可信确认能力的宿主使用。Super Agent 主聊只做查询与预览，按[候选稿流程](competitors.md)暂存后由本人进入 GTM 操作。审核人使用自己的身份和待审队列，不转发他人的候选链接。
+
 1. 用 `review-list --state IN_REVIEW --is-test false` 查待审。用 `review-list --state APPROVED --unscheduled true --is-test false` 查待排期。具体活动用 `item-list <campaignId>`，再用 `item-get <itemId>` 核对当前稿件、历史版本和审核事件。
 2. 有生效计划和剩余名额时可用 `item-create <campaignId>` 插入图文。修改用 `item-update <itemId>`，带上当前 `itemVersion` 和 `contentVersion`。确认图片、标题、完整正文、引导词、账号、规则和落地页版本。回收与恢复用 `item-trash <itemId>`。有排期时说明撤销影响，禁止自行传 `cancelSchedule: true`。
 3. 用 `item-preflight <itemId>` 传 `revisionId`。硬性问题 `hard` 解决后再提交或批准。暂缓项 `hold` 未解除前不能安排发布，`tips` 单独说明。

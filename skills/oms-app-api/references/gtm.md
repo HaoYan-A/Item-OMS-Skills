@@ -1,6 +1,6 @@
 # GTM 市场增长中心
 
-55 个商户运营接口。使用同站 GTM 网关、当前登录用户的 `Authorization: Bearer …`、`x-tenant-id` 和 `x-merchant-id`。独立内容与视频见 [CMS 分册](cms.md)。商户标识及各实体 ID 保留十进制字符串，路径中的产品业务键按单个路径段编码。
+77 个商户运营接口。使用同站 GTM 网关、当前登录用户的 `Authorization: Bearer …`、`x-tenant-id` 和 `x-merchant-id`。独立内容与视频见 [CMS 分册](cms.md)。商户标识及各实体 ID 保留十进制字符串，路径中的产品业务键按单个路径段编码。
 
 - GET 使用查询参数，其他方法使用 JSON 请求体，包括删除产品。星号表示必填。路径变量不重复放入正文。同一参数只传一个值。分页使用 pageNo、pageSize，默认 1 和 10，每页最多 100 条。标准分页的 data 含 list、total。原生数组和复合响应保留原结构。
 - 互动筛选包含分页、campaignId、publicationId、accountId、keyword、status、from、to、isTest。审核与互动时间使用带偏移的 ISO 时间戳。归因筛选含 productKey、campaignId、accountId、publicationId、placement、from、to、isTest。入口为 COMMENT_DM 或 BIO，按活动时区传 YYYY-MM-DD。测试开关以字符串 true 或 false 传入。各 options 的 type 使用 product、campaign、account，按当前权限获取候选。
@@ -149,3 +149,34 @@
 页面 blocks 需要 title、intro、button、notice，可加 highlights。页面动作按 APPROVE、PUBLISH、RETIRE 流转。页面列表同时返回 list 和 entries。创建链接使用已上线的 pageVersionId，返回 id 和 url。COMMENT_DM 链接由评论服务创建，客户端不模拟评论或访客。
 
 线索列表默认排除测试，email 脱敏。明文详情受审计并禁止缓存。归因概览返回 total、entries、days 和 generatedAt。rate 按去重转化访客占独立访客的百分比计算，缺少访客关联或没有访客时为 null。归因事件不含联系人明文。
+
+## 竞品研究和候选稿
+
+| 方法与路径 | 查询参数或请求体字段 | 行为与约束 |
+|---|---|---|
+| `GET /gtm-api/v1/cms/research/products` | 分页 keyword | 查当前已启用的自有产品摘要，支持独立研究 |
+| `GET /gtm-api/v1/cms/research/competitors` | 分页 keyword status productKey | 查询候选、已确认、归档或排除的产品 |
+| `GET /gtm-api/v1/cms/research/competitors/{id}` | 仅路径参数 | 查看产品、别名、版本与可比关系 |
+| `POST /gtm-api/v1/cms/research/competitors` | requestKey name vendor canonicalUrl summary aliases matches | 保存候选，不启动采集 |
+| `POST /gtm-api/v1/cms/research/competitors/{id}/actions` | version action targetId | 确认更新档案、激活、排除、归档、恢复或合并。UPDATE 传完整档案，MERGE 同时传 targetId |
+| `GET /gtm-api/v1/cms/research/compare` | productKey ids | 选 1 至 3 个竞品，ID 逗号分隔 |
+| `GET /gtm-api/v1/cms/research/sources` | 分页 competitorId | 查看来源、有效期与调度 |
+| `POST /gtm-api/v1/cms/research/sources` | requestKey kind competitorId url query market productKeys grantRef rights expiresAt frequency | 确认创建获准来源。PAGE、FEED 用 URL，SEARCH 必填 query，可用 HTTPS 根地址 url 限定站点，仅允许 READ |
+| `POST /gtm-api/v1/cms/research/sources/{id}/actions` | version action | 确认启用 ENABLE、停用 DISABLE 或撤权 REVOKE |
+| `POST /gtm-api/v1/cms/research/runs` | sourceId requestKey version pages limit | 确认排队。返回 runKey 后按原 UUID 查询。单页 PAGE 的 pages 为 1 |
+| `GET /gtm-api/v1/cms/research/runs` | 分页 sourceId | 查看后台任务，不触发采集 |
+| `GET /gtm-api/v1/cms/research/runs/{key}` | 仅路径参数 | 查作业进度、游标和失败原因 |
+| `POST /gtm-api/v1/cms/research/runs/{key}/actions` | action | 确认取消 CANCEL 或从失败处重试 RETRY |
+| `GET /gtm-api/v1/cms/research/changes` | 分页 keyword status competitorId sourceId | 按来源查询待审、变更和历史记录，受限原文不得转入模型 |
+| `POST /gtm-api/v1/cms/research/reviews` | id version action reason | 确认核验 APPROVE、驳回 REJECT 或撤回 REVOKE，附理由 |
+| `GET /gtm-api/v1/cms/research/cards` | 分页 productKey itemId query market channel from to | 查有参考授权的已核内容，默认 3 条。日期 YYYY-MM-DD，按活动锁定的产品校验 |
+| `GET /gtm-api/v1/cms/research/cards/{id}` | 仅路径参数 | 查看已核原文版本的角度、结构及限制 |
+| `GET /gtm-api/v1/cms/research/assets/{id}/{slot}` | 仅路径参数 | GTM 页面受控预览，返回 WebP，不能作为发布图片 |
+| `GET /gtm-api/v1/cms/research/usage` | 分页 revisionId contentVersionId | 按稿件修订或参考版本查实际采用 |
+| `POST /gtm-api/v1/cms/research/preview` | kind campaignId itemId itemVersion revisionId | 预览 EDIT 或 SCHEDULE，详见下方，无业务写入 |
+| `POST /gtm-api/v1/cms/research/proposals` | 预览原输入 previewDigest requestKey | 按用户明确要求暂存本人候选，返回目标链接和有效期，无正式修改 |
+| `GET /gtm-api/v1/cms/research/proposals/{id}` | 仅路径参数 | 仅在 GTM 页面读取本人候选，拒绝跨人、跨商户与过期 |
+
+改稿预览 EDIT 传 changes 和 references。每条引用为 contentVersionId、angleKey 和实际改变的 field。已有稿必须提供 itemId、itemVersion、revisionId、contentVersion。新稿至少提供 title、angle、caption。排期预览 SCHEDULE 只针对已批准稿，传 itemId、itemVersion、revisionId、scheduleZone，预约另传带偏移的未来 scheduledAt。不要混传其他动作字段。
+
+候选只在 GTM 页面确认。按候选号和 previewDigest 核对授权、商户、修订与草稿。普通 CMS 发布确认不能代替活动审批。查询、预览不代表正式采用或发布。不得把未获模型处理授权的来源、运营后台凭证或原图传给模型。

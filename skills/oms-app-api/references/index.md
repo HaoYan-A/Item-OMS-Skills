@@ -1,6 +1,6 @@
 # Item OMS `/app-api` 与 `/gtm-api` 接口速查索引
 
-> 共 **1059** 个端点，覆盖 **29** 个业务分册。不确定归属分册时，可用关键词或路径前缀直接检索本文件，再打开对应分册查看参数与 DTO 定义。
+> 共 **1081** 个端点，覆盖 **29** 个业务分册。不确定归属分册时，可用关键词或路径前缀直接检索本文件，再打开对应分册查看参数与 DTO 定义。
 
 ## 账号、IAM 与商户管理 — [account-merchant.md](account-merchant.md)（45）
 
@@ -1023,7 +1023,29 @@
 - `GET /app-api/v1/connections/warehouses/{installationCode}/sync/{resourceType}/runs` — 查仓库连接某资源最近若干次同步的汇总行
 - `GET /app-api/v1/connections/warehouses/{installationCode}/sync/{resourceType}/runs/{runId}/items` — 查仓库连接某次同步的逐条明细
 
-## GTM 市场增长中心 — [gtm.md](gtm.md)（55）
+## GTM 市场增长中心 — [gtm.md](gtm.md)（77）
+- `GET /gtm-api/v1/cms/research/products` — 按当前研究商户查询已启用的自有产品摘要，独立于活动开关
+- `GET /gtm-api/v1/cms/research/competitors` — 查询候选、已确认、归档或排除的产品
+- `GET /gtm-api/v1/cms/research/competitors/{id}` — 查看产品、别名、版本与可比关系
+- `POST /gtm-api/v1/cms/research/competitors` — 保存候选，不启动采集
+- `POST /gtm-api/v1/cms/research/competitors/{id}/actions` — 确认更新档案、激活、排除、归档、恢复或合并。UPDATE 传完整档案，MERGE 同时传 targetId
+- `GET /gtm-api/v1/cms/research/compare` — 选 1 至 3 个竞品，ID 逗号分隔
+- `GET /gtm-api/v1/cms/research/sources` — 查看来源、有效期与调度
+- `POST /gtm-api/v1/cms/research/sources` — 确认创建获准来源。PAGE、FEED 用 URL，SEARCH 用检索词
+- `POST /gtm-api/v1/cms/research/sources/{id}/actions` — 确认启用 ENABLE、停用 DISABLE 或撤权 REVOKE
+- `POST /gtm-api/v1/cms/research/runs` — 确认排队。返回 runKey 后按原 UUID 查询。单页 PAGE 的 pages 为 1
+- `GET /gtm-api/v1/cms/research/runs` — 查看后台任务，不触发采集
+- `GET /gtm-api/v1/cms/research/runs/{key}` — 查作业进度、游标和失败原因
+- `POST /gtm-api/v1/cms/research/runs/{key}/actions` — 确认取消 CANCEL 或从失败处重试 RETRY
+- `GET /gtm-api/v1/cms/research/changes` — 按来源查询待审、变更和历史记录，受限原文不得转入模型
+- `POST /gtm-api/v1/cms/research/reviews` — 确认核验 APPROVE、驳回 REJECT 或撤回 REVOKE，附理由
+- `GET /gtm-api/v1/cms/research/cards` — 查有参考授权的已核内容，默认 3 条。日期 YYYY-MM-DD，按活动锁定的产品校验
+- `GET /gtm-api/v1/cms/research/cards/{id}` — 查看已核原文版本的角度、结构及限制
+- `GET /gtm-api/v1/cms/research/assets/{id}/{slot}` — GTM 页面受控预览，返回 WebP，不能作为发布图片
+- `GET /gtm-api/v1/cms/research/usage` — 按稿件修订或参考版本查实际采用
+- `POST /gtm-api/v1/cms/research/preview` — 预览 EDIT 或 SCHEDULE，详见下方，无业务写入
+- `POST /gtm-api/v1/cms/research/proposals` — 按用户明确要求暂存本人候选，返回目标链接和有效期，无正式修改
+- `GET /gtm-api/v1/cms/research/proposals/{id}` — 仅在 GTM 页面读取本人候选，拒绝跨人、跨商户与过期
 
 - `GET /gtm-api/v1/cms/campaign-workbench` — 按商户当天日期传 today，返回获授权的指标、进度、最近活动和状态。未授权指标不补零
 - `GET /gtm-api/v1/cms/campaign-access` — 仅用于诊断指定读取权限和启用状态，正常业务命令不先调用它
