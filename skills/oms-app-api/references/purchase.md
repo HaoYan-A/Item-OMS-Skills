@@ -275,7 +275,7 @@
 #### `POST /app-api/v1/purchase-arrival-batches/{id}/cancel` — 取消采购到货批次
 - **请求说明**: 支持 `X-OMS-Idempotency-Key` 幂等
 - **Path 参数**: `id*` (`string (int64)`)
-- **Body** (`application/json`, 可选): `PurchaseOrderStatusChangeRequest`
+- **Body** (`application/json`, 可选): `PurchaseArrivalBatchCancelRequest`
 - **Response** (`RespData.data`): `boolean`
 
 #### `POST /app-api/v1/purchase-arrival-batches/{id}/confirm` — 确认采购到货批次（生成入库单）
@@ -412,6 +412,10 @@
 - `lastOrderVersion` (`int32`)
 - `version` (`int32`)
 - `prices` (`ProductSupplierPriceResponse[]`)
+
+#### `PurchaseArrivalBatchCancelRequest`
+- `reason` (`string`): 取消原因，可空
+- `warehouseNotReceivedConfirmed` (`boolean`): 操作人已核实仓库没有这张入库单。下发结果不明时不传会报 `400220049`；传 `true` 只在 OMS 取消，不通知仓库
 
 #### `PurchaseArrivalBatchLineResponse`
 到货批次行，保存采购行引用和交易单位快照的只读快照。
