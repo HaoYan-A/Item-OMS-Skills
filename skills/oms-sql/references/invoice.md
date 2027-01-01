@@ -41,7 +41,7 @@
 | `template_id` | bigint | 开票时选的发票模板，invoice_template 主键；为空表示开票时商户还没有模板，PDF 按商户当前默认模板出 |
 | `sales_rep` | character varying | 销售代表名称（开票时快照，可按票修改，为空表示未填） |
 | `remarks` | text | 发票备注，开票时默认带入销售订单备注且可改，印于发票详情与 PDF |
-| `paid_amount` | numeric | 已收金额（已核销金额）：有效核销（invoice_application.status = ACTIVE，含收款单与红冲单两种来源）金额之和，不超过合计；未收金额 = 合计 − 已收金额 |
+| `paid_amount` | numeric | 已收金额（已核销金额）：有效核销（invoice_application.status = ACTIVE，含收款单、红冲单、订单上的收款三种来源）金额之和，不超过合计；未收金额 = 合计 − 已收金额 |
 
 ## invoice_line
 
@@ -69,19 +69,19 @@
 
 ## invoice_application
 
-发票核销：把收款单的钱或红冲单的额度核销到发票上，一行一笔；撤销不删行，改为 REVOKED 留痕；核销人、核销时刻取创建人、创建时间
+发票核销：把收款单的钱、红冲单的额度、直接记在订单上的收款核销到发票上，一行一笔；撤销不删行，改为 REVOKED 留痕；核销人、核销时刻取创建人、创建时间
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
 | `id` | bigint |  |
 | `invoice_id` | bigint | 被核销的发票，invoice 主键 |
-| `source_type` | character varying | 来源单据类型：CUSTOMER_PAYMENT 收款单 / CREDIT_NOTE 红冲单 |
-| `source_id` | bigint | 来源单据主键：CUSTOMER_PAYMENT 时为 customer_payment 主键，CREDIT_NOTE 时为 credit_note 主键 |
+| `source_type` | character varying | 来源单据类型：CUSTOMER_PAYMENT 收款单 / CREDIT_NOTE 红冲单 / SALES_ORDER 销售订单（直接记在订单上的收款，开票时自动核销） |
+| `source_id` | bigint | 来源单据主键：CUSTOMER_PAYMENT 时为 customer_payment 主键，CREDIT_NOTE 时为 credit_note 主键，SALES_ORDER 时为 sales_order 主键 |
 | `amount` | numeric | 核销金额，大于 0 |
 | `status` | character varying | 状态：ACTIVE 有效 / REVOKED 已撤销；同一来源对同一发票可以有多行（撤销后再核销） |
 | `revoked_at` | timestamp without time zone | 撤销时刻（UTC） |
 | `revoked_by` | character varying | 撤销人 |
-| `payment_transaction_id` | bigint | 核销时写到发票所属订单上的收款流水，sales_order_payment_transaction 主键；红冲单抵本订单的发票不写（应收已经减过），渠道订单不写 |
+| `payment_transaction_id` | bigint | 核销时写到发票所属订单上的收款流水，sales_order_payment_transaction 主键；红冲单抵本订单的发票不写（应收已经减过），订单上的收款本来就在订单上、渠道订单以渠道为准，也不写 |
 | `create_time` | timestamp without time zone |  |
 | `update_time` | timestamp without time zone |  |
 | `deleted` | smallint |  |

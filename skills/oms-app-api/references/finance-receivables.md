@@ -675,7 +675,7 @@
 - `salesRep` (`string`): 销售代表名称快照；为空表示未填
 - `remarks` (`string`): 发票备注；为空表示未填
 - `applications` (`InvoiceResult.Application[]`): 收款核销（含已撤销），按时间升序；列表为空
-- `receivableBlock` (`string`): 不能登记收款的原因：NO_CUSTOMER 没有客户 / ORDER_CANCELLED 订单发货前已取消 / ORDER_HAS_MANUAL_PAYMENT 订单开票前在订单上登记过收款；已收款的只会带 ORDER_CANCELLED；能收、已作废、已取消或列表为空
+- `receivableBlock` (`string`): 不能登记收款的原因：NO_CUSTOMER 没有客户 / ORDER_CANCELLED 订单发货前已取消；已收款的只会带 ORDER_CANCELLED；能收、已作废、已取消或列表为空
 
 #### `InvoiceResult.Application`
 一笔核销：收款单核销或红冲单抵扣。
@@ -692,9 +692,9 @@
 - `revokedAt` (`string (date-time)`): 撤销时刻（UTC），没撤销为空
 - `revokedBy` (`string`): 撤销人
 - `revokedByName` (`string`): 撤销人姓名
-- `sourceType` (`string`): 来源：CUSTOMER_PAYMENT 收款单 / CREDIT_NOTE 红冲单
+- `sourceType` (`string`): 来源：CUSTOMER_PAYMENT 收款单 / CREDIT_NOTE 红冲单 / SALES_ORDER 销售订单（直接记在订单上的收款，开票时自动核销）
 - `sourceId` (`string (int64)`): 来源单据 id
-- `sourceNo` (`string`): 来源单号（收款单号或红冲单号）
+- `sourceNo` (`string`): 来源单号（收款单号、红冲单号或销售订单号）
 
 #### `InvoiceResult.Event`
 操作记录。
@@ -840,7 +840,7 @@
 - `totalAmount` (`number`)
 - `paidAmount` (`number`)
 - `balanceAmount` (`number`): 未收金额 = 合计 − 已收
-- `blockedReason` (`string`): 不能收款的原因：ORDER_CANCELLED 订单发货前已取消 / ORDER_HAS_MANUAL_PAYMENT 订单开票前在订单上 登记过收款；能收为空。不能收的行页面置灰，自动分配跳过
+- `blockedReason` (`string`): 不能收款的原因：ORDER_CANCELLED 订单发货前已取消；能收为空。不能收的行页面置灰，自动分配跳过
 
 #### `PaymentAttachmentResult`
 收付款单附件，下载走 `/app-api/v1/files/{fileId}/download`。
