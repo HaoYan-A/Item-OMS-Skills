@@ -65,6 +65,7 @@
 | `create_time` | timestamp without time zone |  |
 | `update_time` | timestamp without time zone |  |
 | `deleted` | smallint |  |
+| `order_discount_share` | numeric | 发票的订单级优惠分到这一行的部分，开票时按各行「数量 × 单价 − 行折扣」的占比分好，之后不变；不关联订单行的费用行不分，为 0 |
 
 ## invoice_application
 
