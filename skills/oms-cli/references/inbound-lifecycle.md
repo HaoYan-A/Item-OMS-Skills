@@ -75,11 +75,12 @@ oms inbound-orders edit "$IB_ID" --data @patch.json
 ```bash
 oms inbound-orders cancel "$IB_ID" --reason 'Customer cancelled before receipt' --yes
 oms inbound-orders cancel "$IB_ID" --local --reason 'Verified offline: no receipt' --yes
+oms inbound-orders cancel "$IB_ID" --warehouse-not-received-confirmed --reason 'Verified offline: no such order' --yes
 ```
 
-只处理手工单。`PENDING` 在本地取消；正常 `IN_TRANSIT` 需仓库支持并受理撤单；已开始收货、已结束或 RN 回写失败挂旗不可取消。失联的 `IN_TRANSIT` 必须先在线下核实仓库尚未收货，再显式 `--local --yes`；CLI 不能替代线下核实，仓库收不到这条本地撤单通知。连接正常或非在途时拒绝 `--local`。
+只处理手工单。`PENDING` 在本地取消，不通知仓库；之前的下发没有明确结果（例如超时）时仓库可能已有这张单，会报 `400220049`：可以先 `retry-dispatch`，仓库接单后再取消；重试后仍没接单（包括被拒单）的，请用户和仓库核实没有这张单，再加 `--warehouse-not-received-confirmed`，不要自行代为确认。正常 `IN_TRANSIT` 需仓库支持并受理撤单；已开始收货、已结束或 RN 回写失败挂旗不可取消。失联的 `IN_TRANSIT` 必须先在线下核实仓库尚未收货，再显式 `--local --yes`；CLI 不能替代线下核实，仓库收不到这条本地撤单通知。连接正常或非在途时拒绝 `--local`。
 
-取消原因走 query 参数，`--local` 是 CLI 确认控制，不是后端请求字段。`preflightCancellationPath` 记录预读时的路径（`PENDING_LOCAL / WAREHOUSE / DISCONNECTED_LOCAL`）；后端按执行当时的连接状态选择路径，连接并发变化可能改变实际分支。终态看 `persistedStatus`，实际处理证据可进一步查时间线。
+取消原因和 `--warehouse-not-received-confirmed` 走 query 参数，`--local` 是 CLI 确认控制，不是后端请求字段。`preflightCancellationPath` 记录预读时的路径（`PENDING_LOCAL / WAREHOUSE / DISCONNECTED_LOCAL`）；后端按执行当时的连接状态选择路径，连接并发变化可能改变实际分支。终态看 `persistedStatus`，实际处理证据可进一步查时间线。
 
 ## 第 4 节 下发重试、补 RN 与主动同步
 

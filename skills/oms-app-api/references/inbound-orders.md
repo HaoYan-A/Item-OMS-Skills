@@ -138,9 +138,11 @@
 - **Response** (`RespData.data`): `boolean`
 
 #### `POST /app-api/v1/inbound-orders/{id}/cancel` — 取消手工入库单
-> PENDING（未获仓库回执）本地直接取消；IN_TRANSIT 同步调插件撤单，拒绝 / 失败直接报错。已开始收货或回写失败挂旗态不可取消
+> PENDING（未获仓库回执）只在 OMS 取消，不通知仓库；之前的下发没有明确结果、仓库可能已有这张单时，不带 warehouseNotReceivedConfirmed=true 会报 400220049。IN_TRANSIT 同步调插件撤单，拒绝 / 失败直接报错。已开始收货或回写失败挂旗态不可取消
 - **Path 参数**: `id*` (`string (int64)`)
-- **Query 参数**: `reason` (`string`)
+- **Query 参数**:
+  - `reason` (`string`)
+  - `warehouseNotReceivedConfirmed` (`boolean`)
 - **Response** (`RespData.data`): `boolean`
 
 #### `POST /app-api/v1/inbound-orders/{id}/confirm-external-code` — 补写仓库单号
