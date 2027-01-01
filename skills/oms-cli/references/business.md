@@ -18,11 +18,11 @@
 | payment-terms | list, create, update, delete | 客户与供应商共用的账期字典见[账期](payment-terms.md) |
 | invoices | list, summary, by-order <id>, draft, get <id>, pdf <id>, email-draft <id>, create, batch-create, send-email, void, settings | 销售发票、批量开票、PDF/邮件与开票设置见[财务应收与单据模板](finance-receivables.md) |
 | document-templates | list, defaults, get <id>, versions <id>, version <id> <n>, preview, create, save, set-default, delete | 发票/账单/红冲单 PDF 模板管理见[财务应收与单据模板](finance-receivables.md) |
-| customer-payments | list, summary, open-invoices, get <id>, create, apply, revoke-application, void, update | 客户收款与发票核销见[财务应收与单据模板](finance-receivables.md) |
+| customer-payments | list, summary, open-invoices, get <id>, create, apply, revoke-application, refund, void-refund, void, update | 客户收款、发票核销与退款见[财务应收与单据模板](finance-receivables.md) |
 | credit-notes | list, summary, get <id>, pdf <id>, generate, apply, revoke-application, refund, void-refund, void | 客户红冲单、抵扣与退款见[财务应收与单据模板](finance-receivables.md) |
 | bills | list, summary, draft, by-purchase-order <id>, get <id>, pdf <id>, create, void, update | 供应商应付账单与预付抵扣见[财务应付](finance-payables.md) |
 | supplier-payments | list, summary, open-bills, get <id>, create, apply, revoke-application, void, update | 供应商付款与账单核销见[财务应付](finance-payables.md) |
-| after-sales-orders | list, tab-counts, by-sales-order <id>, draft, get <id>, timeline <id>, create, update, submit, withdraw, approve, reject, cancel, regenerate-return-inbound, reassign-return-inbound | 仅退款、退货退款与仅退货全流程见[售后单](after-sales-orders.md) |
+| after-sales-orders | list, tab-counts, by-sales-order <id>, draft, get <id>, timeline <id>, create, update, submit, withdraw, approve, reject, cancel, regenerate-return-inbound, reassign-return-inbound | 已发货仅退款、未发货仅退款、退货退款与仅退货全流程见[售后单](after-sales-orders.md) |
 | retailers | list, get, builtin, sku-mappings, warehouse-mappings, owner-rules 等 | 商户零售商 ID、贸易设置、映射和货主规则见[零售商](party-retailers.md) |
 | carriers | list, get, accounts, services 等 | 承运商、发货账户和服务设置见[承运商](party-carriers.md) |
 | locations | list, get <id>, fulfillment-eligible, create, update, routing-set, refresh, delete | 仓库/地点档案与分仓路由属性见[仓库与地点管理](locations.md) |

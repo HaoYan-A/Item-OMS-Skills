@@ -1,6 +1,6 @@
 # Item OMS `/app-api` 与 `/gtm-api` 接口速查索引
 
-> 共 **1080** 个端点，覆盖 **29** 个业务分册。不确定归属分册时，可用关键词或路径前缀直接检索本文件，再打开对应分册查看参数与 DTO 定义。
+> 共 **1082** 个端点，覆盖 **29** 个业务分册。不确定归属分册时，可用关键词或路径前缀直接检索本文件，再打开对应分册查看参数与 DTO 定义。
 
 ## 账号、IAM 与商户管理 — [account-merchant.md](account-merchant.md)（45）
 
@@ -335,10 +335,10 @@
 - `GET /app-api/v1/sales-channels/order-import-targets` — 列出可手动搜索导入订单的渠道（插件声明了 sync.orders.search.v1 才出现）
 - `GET /app-api/v1/sales-channels/publish-targets` — 查询商品发布可选销售渠道
 
-## 售后单（仅退款、退货退款与仅退货） — [after-sales-orders.md](after-sales-orders.md)（15）
+## 售后单（已发货仅退款、未发货仅退款、退货退款与仅退货） — [after-sales-orders.md](after-sales-orders.md)（15）
 
 - `GET /app-api/v1/after-sales-orders` — 售后单分页列表：按售后单号、订单号、客户名搜索（多个词可重复传或用逗号分隔，任一命中），按状态、类型、订单筛选，新建的在前
-- `POST /app-api/v1/after-sales-orders` — 新建草稿：退货退款的退款金额由后端按数量算，仅退款按填的；退货类按建议定退回商品
+- `POST /app-api/v1/after-sales-orders` — 新建草稿：退货退款的退款金额由后端按数量算，未发货仅退款按发票算，已发货仅退款按填的；退货类按建议定退回商品
 - `GET /app-api/v1/after-sales-orders/{id}` — 售后单详情：明细、退回商品与已退回、退货入库单、能做的动作
 - `PUT /app-api/v1/after-sales-orders/{id}` — 修改草稿（含驳回回来的），整体替换明细与退回商品
 - `POST /app-api/v1/after-sales-orders/{id}/approve` — 审批通过：退货类先解析退回商品并预检退货仓库，通过后改处理中、生成退货入库单推给仓库
@@ -350,7 +350,7 @@
 - `GET /app-api/v1/after-sales-orders/{id}/timeline` — 操作记录，按发生时刻升序
 - `POST /app-api/v1/after-sales-orders/{id}/withdraw` — 撤回到草稿
 - `GET /app-api/v1/after-sales-orders/by-sales-order/{salesOrderId}` — 订单的全部售后单（含已取消的），新建的在前
-- `GET /app-api/v1/after-sales-orders/draft` — 新建 / 编辑页数据：订单、能不能建与原因、默认退货仓库，每个订单行的已发货、可退货数量、可退金额、金额组成、退回商品建议；按订单 id 或订单号，编辑时带售后单 id（额度不算它自己）
+- `GET /app-api/v1/after-sales-orders/draft` — 新建 / 编辑页数据：订单、能不能建与原因、能选哪些类型、默认退货仓库，每个订单行的已发货、可退货数量、可退金额、已开票与可退的未发件数、金额组成、退回商品建议；按订单 id 或订单号，编辑时带售后单 id（额度不算它自己）
 - `GET /app-api/v1/after-sales-orders/tab-counts` — 列表页签计数：总数和各状态张数，带和列表一样的类型、关键词、订单条件
 
 ## 履约单、承诺、变更请求与换仓 — [fulfillment-orders.md](fulfillment-orders.md)（46）
@@ -765,7 +765,7 @@
 - `PUT /app-api/v1/shipment-notifications/shipment-confirmation-setting` — 保存当前商户的发货确认默认设置（只管以后新出的单；单独设置了的零售商不受影响）
 - `GET /app-api/v1/shipment-notifications/tab-counts` — 通知单列表页签计数
 
-## 财务应收、单据模板与账期 — [finance-receivables.md](finance-receivables.md)（44）
+## 财务应收、单据模板与账期 — [finance-receivables.md](finance-receivables.md)（46）
 
 - `GET /app-api/v1/credit-notes` — 红冲单分页列表：按红冲单号、订单号、售后单号、客户名搜索（多个词可重复传或用逗号分隔，任一命中），按状态、客户、币种、售后单筛选
 - `GET /app-api/v1/credit-notes/{id}` — 红冲单详情：明细、核销、退款与操作记录
@@ -774,15 +774,17 @@
 - `POST /app-api/v1/credit-notes/{id}/refunds` — 登记一笔退款（把额度退给客户）
 - `POST /app-api/v1/credit-notes/{id}/refunds/{refundId}/void` — 作废一笔退款，额度回到红冲单
 - `POST /app-api/v1/credit-notes/{id}/void` — 作废待核销的红冲单，售后单回到处理中
-- `POST /app-api/v1/credit-notes/applications/{applicationId}/revoke` — 撤销一笔红冲抵扣：额度回到红冲单，发票未收金额恢复，作废当时写的订单收款
+- `POST /app-api/v1/credit-notes/applications/{applicationId}/revoke` — 撤销一笔红冲抵扣：额度回到红冲单，发票未收金额恢复，作废当时记到订单上的收款和已退
 - `POST /app-api/v1/credit-notes/generate` — 在售后单上手动生成红冲单（自动生成没到或作废后重新生成），已有有效红冲单时返回它
 - `GET /app-api/v1/credit-notes/summary` — 列表顶部汇总：各状态张数，剩余额度按币种；带客户时就是该客户的可用红冲额度
 - `GET /app-api/v1/customer-payments` — 收款单分页列表：按单号、客户名、参考号搜索（多个词可重复传或用逗号分隔，任一命中），按状态、客户、币种、收款日期筛选
 - `POST /app-api/v1/customer-payments` — 录入一张收款单，可同时核销到发票
-- `GET /app-api/v1/customer-payments/{id}` — 收款单详情：核销记录与操作记录
+- `GET /app-api/v1/customer-payments/{id}` — 收款单详情：核销记录、退款记录与操作记录
 - `PATCH /app-api/v1/customer-payments/{id}` — 改备注与附件
 - `POST /app-api/v1/customer-payments/{id}/applications` — 把收款单的钱核销到发票（可多张、可部分）
-- `POST /app-api/v1/customer-payments/{id}/void` — 作废没有核销的收款单
+- `POST /app-api/v1/customer-payments/{id}/refunds` — 登记一笔退款（把没核销的钱退给客户）
+- `POST /app-api/v1/customer-payments/{id}/refunds/{refundId}/void` — 作废一笔退款，钱回到收款单
+- `POST /app-api/v1/customer-payments/{id}/void` — 作废没有核销、没有退款的收款单
 - `POST /app-api/v1/customer-payments/applications/{applicationId}/revoke` — 撤销一笔核销：钱回到收款单，发票未收金额恢复，作废当时写的订单收款
 - `GET /app-api/v1/customer-payments/open-invoices` — 可核销的发票：客户某币种的待收款、部分收款发票，关联订单的排最前
 - `GET /app-api/v1/customer-payments/summary` — 列表顶部汇总：各状态张数，未核销金额按币种；带客户时就是该客户的预收余额

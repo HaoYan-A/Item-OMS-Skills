@@ -93,9 +93,17 @@ oms customer-payments input-schema update
 oms customer-payments update 2071234567890123600 --if-version 1 --data '{"remark":"已核对银行水单"}' --preview
 oms customer-payments update 2071234567890123600 --if-version 1 --data '{"remark":"已核对银行水单"}' --yes
 
-# 撤销单条核销或作废未核销收款单（均高危）
+# 撤销单条核销、把没核销的钱退给客户、作废退款、作废收款单（均高危）
 oms customer-payments revoke-application 2071234567890123610 --preview
 oms customer-payments revoke-application 2071234567890123610 --yes
+
+oms customer-payments input-schema refund
+oms customer-payments refund 2071234567890123600 --if-version 1 --data '{"amount":"100.00","refundDate":"2026-12-31","refundMethod":"BANK_TRANSFER","referenceNo":"REF-002"}' --preview
+oms customer-payments refund 2071234567890123600 --if-version 1 --data '{"amount":"100.00","refundDate":"2026-12-31","refundMethod":"BANK_TRANSFER","referenceNo":"REF-002"}' --yes
+
+oms customer-payments input-schema void-refund
+oms customer-payments void-refund 2071234567890123600 2071234567890123620 --data '{"reason":"退款金额录错"}' --preview
+oms customer-payments void-refund 2071234567890123600 2071234567890123620 --data '{"reason":"退款金额录错"}' --yes
 
 oms customer-payments input-schema void
 oms customer-payments void 2071234567890123600 --data '{"reason":"重复录入"}' --preview
@@ -105,7 +113,8 @@ oms customer-payments void 2071234567890123600 --data '{"reason":"重复录入"}
 - 状态枚举：`UNAPPLIED` | `PARTIALLY_APPLIED` | `APPLIED` | `VOIDED`；收款方式 `paymentMethod`：`CASH` | `BANK_TRANSFER` | `CARD` | `CHECK` | `THIRD_PARTY` | `OTHER`。
 - 金额最多两位小数，同一次核销中每张 `invoiceId` 最多出现一次；`update` 至少传 `remark` 或 `attachmentFileIds` 之一（传 `""` / `[]` 清空），并建议传 `--if-version <version>` 防并发覆盖。
 - **附件**：先 `oms files upload <文件> --yes`（PDF、JPG、PNG、WebP，最大 10 MiB；文件可以是路径、网址或 base64，见 [传文件](file-sources.md)），把返回的 `fileId` 填进 `create` 或 `update` 的 `attachmentFileIds`，最多 20 个。建单失败重试时用同一个 `fileId`，不重新上传。
-- **高危二次确认红线**：`customer-payments revoke-application`（撤销核销恢复发票欠款）与 `customer-payments void`（作废收款单，须先撤销全部已核销记录）在 `--preview` 返回 `risk: "high"`，须先预览再等用户新一轮确认后执行。
+- **退款**：`refund` 只能退没核销的钱（`unappliedAmount`），已核销的先 `revoke-application` 再退；只记在收款单上，不改销售订单。直接登记在订单上的收款在订单上退，发过票要退货款的走售后单和红冲单。
+- **高危二次确认红线**：`customer-payments revoke-application`（撤销核销恢复发票欠款）、`customer-payments refund`（登记真实对外退款）、`customer-payments void-refund` 与 `customer-payments void`（作废收款单，须先撤销全部已核销记录、作废全部退款）在 `--preview` 返回 `risk: "high"`，须先预览再等用户新一轮确认后执行。
 
 ## 第 4 节 红冲单（Credit Notes）、抵扣与退款
 
@@ -145,6 +154,7 @@ oms credit-notes void 2071234567890123700 --if-version 2 --data '{"reason":"售�
 ```
 
 - 红冲单状态枚举：`UNAPPLIED` | `PARTIALLY_APPLIED` | `APPLIED` | `VOIDED`；抵扣金额与退款金额之和不得超过 `remainingAmount`。
+- **记到销售订单**（只有手工 / B2B 订单）：红冲单开出来，本订单的应收就减掉它；作废后加回来。抵本订单的发票不再记订单收款；抵同一客户别的订单的发票，本订单记已退、那张订单记已收；退款给客户，本订单记已退。撤销抵扣、作废退款时，当时记的一起作废。
 - `apply`、`refund`、`void` 均支持 `--if-version <version>` 乐观锁校验（与 `--data.version` 二选一或同时核对一致）。
 - **高危二次确认红线**：`credit-notes revoke-application`、`credit-notes refund`（登记真实对外退款）、`credit-notes void-refund` 与 `credit-notes void`（作废未核销/未退款红冲单并使关联售后单退回处理中）在 `--preview` 返回 `risk: "high"`，须先预览并获用户新一轮确认后再带 `--yes` 执行。
 

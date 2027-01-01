@@ -1,6 +1,6 @@
 # 财务应收、单据模板与账期
 
-> 涵盖：销售发票、客户收款与核销、红冲单与退款、开票设置、单据打印模板、账期字典。共 **44** 个端点、**47** 个本域 DTO。
+> 涵盖：销售发票、客户收款与核销、红冲单与退款、开票设置、单据打印模板、账期字典。共 **46** 个端点、**49** 个本域 DTO。
 > 认证、公共请求头、`RespData<T>` / `RespPage<T>` 响应壳与数据类型约定见 `../SKILL.md`；跨多域共用 DTO 见 [common-schemas.md](common-schemas.md)。
 
 ## 接口目录
@@ -13,16 +13,18 @@
   - `POST /app-api/v1/credit-notes/{id}/refunds` — 登记一笔退款（把额度退给客户）
   - `POST /app-api/v1/credit-notes/{id}/refunds/{refundId}/void` — 作废一笔退款，额度回到红冲单
   - `POST /app-api/v1/credit-notes/{id}/void` — 作废待核销的红冲单，售后单回到处理中
-  - `POST /app-api/v1/credit-notes/applications/{applicationId}/revoke` — 撤销一笔红冲抵扣：额度回到红冲单，发票未收金额恢复，作废当时写的订单收款
+  - `POST /app-api/v1/credit-notes/applications/{applicationId}/revoke` — 撤销一笔红冲抵扣：额度回到红冲单，发票未收金额恢复，作废当时记到订单上的收款和已退
   - `POST /app-api/v1/credit-notes/generate` — 在售后单上手动生成红冲单（自动生成没到或作废后重新生成），已有有效红冲单时返回它
   - `GET /app-api/v1/credit-notes/summary` — 列表顶部汇总：各状态张数，剩余额度按币种；带客户时就是该客户的可用红冲额度
-- **CustomerPayment 收款单**（9）
+- **CustomerPayment 收款单**（11）
   - `GET /app-api/v1/customer-payments` — 收款单分页列表：按单号、客户名、参考号搜索（多个词可重复传或用逗号分隔，任一命中），按状态、客户、币种、收款日期筛选
   - `POST /app-api/v1/customer-payments` — 录入一张收款单，可同时核销到发票
-  - `GET /app-api/v1/customer-payments/{id}` — 收款单详情：核销记录与操作记录
+  - `GET /app-api/v1/customer-payments/{id}` — 收款单详情：核销记录、退款记录与操作记录
   - `PATCH /app-api/v1/customer-payments/{id}` — 改备注与附件
   - `POST /app-api/v1/customer-payments/{id}/applications` — 把收款单的钱核销到发票（可多张、可部分）
-  - `POST /app-api/v1/customer-payments/{id}/void` — 作废没有核销的收款单
+  - `POST /app-api/v1/customer-payments/{id}/refunds` — 登记一笔退款（把没核销的钱退给客户）
+  - `POST /app-api/v1/customer-payments/{id}/refunds/{refundId}/void` — 作废一笔退款，钱回到收款单
+  - `POST /app-api/v1/customer-payments/{id}/void` — 作废没有核销、没有退款的收款单
   - `POST /app-api/v1/customer-payments/applications/{applicationId}/revoke` — 撤销一笔核销：钱回到收款单，发票未收金额恢复，作废当时写的订单收款
   - `GET /app-api/v1/customer-payments/open-invoices` — 可核销的发票：客户某币种的待收款、部分收款发票，关联订单的排最前
   - `GET /app-api/v1/customer-payments/summary` — 列表顶部汇总：各状态张数，未核销金额按币种；带客户时就是该客户的预收余额
@@ -104,7 +106,7 @@
 - **Body** (`application/json`, 必填): `CreditNoteVoidRequest`
 - **Response** (`RespData.data`): `boolean`
 
-#### `POST /app-api/v1/credit-notes/applications/{applicationId}/revoke` — 撤销一笔红冲抵扣：额度回到红冲单，发票未收金额恢复，作废当时写的订单收款
+#### `POST /app-api/v1/credit-notes/applications/{applicationId}/revoke` — 撤销一笔红冲抵扣：额度回到红冲单，发票未收金额恢复，作废当时记到订单上的收款和已退
 - **请求说明**: 支持 `X-OMS-Idempotency-Key` 幂等
 - **Path 参数**: `applicationId*` (`string (int64)`)
 - **Response** (`RespData.data`): `boolean`
@@ -137,7 +139,7 @@
 - **Body** (`application/json`, 必填): `CustomerPaymentCreateRequest`
 - **Response** (`RespData.data`): `string (int64)`
 
-#### `GET /app-api/v1/customer-payments/{id}` — 收款单详情：核销记录与操作记录
+#### `GET /app-api/v1/customer-payments/{id}` — 收款单详情：核销记录、退款记录与操作记录
 - **Path 参数**: `id*` (`string (int64)`)
 - **Response** (`RespData.data`): `CustomerPaymentResult`
 
@@ -153,7 +155,19 @@
 - **Body** (`application/json`, 必填): `CustomerPaymentApplyRequest`
 - **Response** (`RespData.data`): `boolean`
 
-#### `POST /app-api/v1/customer-payments/{id}/void` — 作废没有核销的收款单
+#### `POST /app-api/v1/customer-payments/{id}/refunds` — 登记一笔退款（把没核销的钱退给客户）
+- **请求说明**: 支持 `X-OMS-Idempotency-Key` 幂等
+- **Path 参数**: `id*` (`string (int64)`)
+- **Body** (`application/json`, 必填): `CustomerPaymentRefundRequest`
+- **Response** (`RespData.data`): `boolean`
+
+#### `POST /app-api/v1/customer-payments/{id}/refunds/{refundId}/void` — 作废一笔退款，钱回到收款单
+- **请求说明**: 支持 `X-OMS-Idempotency-Key` 幂等
+- **Path 参数**: `id*` (`string (int64)`)；`refundId*` (`string (int64)`)
+- **Body** (`application/json`, 必填): `PaymentVoidRequest`
+- **Response** (`RespData.data`): `boolean`
+
+#### `POST /app-api/v1/customer-payments/{id}/void` — 作废没有核销、没有退款的收款单
 - **请求说明**: 支持 `X-OMS-Idempotency-Key` 幂等
 - **Path 参数**: `id*` (`string (int64)`)
 - **Body** (`application/json`, 必填): `PaymentVoidRequest`
@@ -434,6 +448,15 @@
 - `invoiceId*` (`string (int64)`): 发票
 - `amount*` (`number`): 核销金额，大于 0、最多两位小数
 
+#### `CustomerPaymentRefundRequest`
+收款单登记退款。
+- `version*` (`int32`): 页面上收款单的版本号
+- `amount*` (`number`): 退款金额，大于 0，不超过未核销金额
+- `refundDate*` (`string (date)`): 退款日期（日历日）
+- `refundMethod` (`string`): 长度: [0, 32]；退款方式：CASH / BANK_TRANSFER / CARD / CHECK / THIRD_PARTY / OTHER，可空
+- `referenceNo` (`string`): 长度: [0, 128]；参考号，可空
+- `remark` (`string`): 长度: [0, 512]；备注，可空
+
 #### `CustomerPaymentResult`
 - `id` (`string (int64)`)
 - `paymentNo` (`string`)
@@ -444,7 +467,8 @@
 - `currency` (`string`)
 - `amount` (`number`)
 - `appliedAmount` (`number`)
-- `unappliedAmount` (`number`): 未核销金额 = 金额 − 已核销
+- `refundedAmount` (`number`): 已退款金额（有效退款之和）
+- `unappliedAmount` (`number`): 未核销金额 = 金额 − 已核销 − 已退款
 - `status` (`string`): UNAPPLIED 未核销 / PARTIALLY_APPLIED 部分核销 / APPLIED 已核销 / VOIDED 已作废
 - `paymentDate` (`string (date)`)
 - `paymentMethod` (`string`)
@@ -456,6 +480,7 @@
 - `createTime` (`string (date-time)`)
 - `version` (`int32`)
 - `applications` (`CustomerPaymentResult.Application[]`): 核销记录（含已撤销），按时间升序；列表为空
+- `refunds` (`CustomerPaymentResult.Refund[]`): 退款记录（含已作废），按时间升序；列表为空
 - `events` (`PaymentEventResult[]`): 操作记录，按时间倒序；列表为空
 
 #### `CustomerPaymentResult.Application`
@@ -473,6 +498,23 @@
 - `revokedAt` (`string (date-time)`): 撤销时刻（UTC），没撤销为空
 - `revokedBy` (`string`)
 - `revokedByName` (`string`)
+
+#### `CustomerPaymentResult.Refund`
+一笔退款。
+- `id` (`string (int64)`): 退款记录主键，作废退款用它
+- `amount` (`number`)
+- `refundDate` (`string (date)`)
+- `refundMethod` (`string`)
+- `referenceNo` (`string`)
+- `remark` (`string`)
+- `status` (`string`): ACTIVE 有效 / VOIDED 已作废
+- `createdAt` (`string (date-time)`): 登记时刻（UTC）
+- `createdBy` (`string`)
+- `createdByName` (`string`): 登记人姓名，查不到为空
+- `voidedAt` (`string (date-time)`): 作废时刻（UTC），没作废为空
+- `voidedBy` (`string`)
+- `voidedByName` (`string`)
+- `voidReason` (`string`)
 
 #### `InvoiceAddress`
 发票上的地址快照（`invoice.bill_to_address` / `ship_to_address`），开票时从订单冻结，可改。
@@ -523,7 +565,7 @@
 - `salesOrderId` (`string (int64)`)
 - `salesOrderNo` (`string`)
 - `orderStatus` (`string`)
-- `invoiceable` (`boolean`): 能不能开：订单已确认或已完成，且还有没开完的数量
+- `invoiceable` (`boolean`): 能不能开：订单已确认或已完成（已取消的只限发过货的手工 / B2B 订单），且还有没开完的数量
 - `nextInvoiceNo` (`string`): 这次开出来的发票号
 - `currency` (`string`)
 - `invoiceDate` (`string (date)`)
@@ -535,7 +577,7 @@
 - `purchaseOrderNo` (`string`)
 - `billTo` (`InvoiceAddress`)
 - `shipTo` (`InvoiceAddress`)
-- `discountAmount` (`number`): 订单级折扣：已有有效发票带过时为 0
+- `discountAmount` (`number`): 订单级优惠：各行按还没开的件数带入的份额，加上分不到行的部分；不超过有效发票还没带走的，也不超过这张的小计加运费
 - `shippingAmount` (`number`): 运费：已有有效发票带过时为 0
 - `taxesIncluded` (`boolean`)
 - `orderLines` (`InvoiceDraftResult.OrderLine[]`): 订单的全部行；还有没开数量的行就是弹窗的默认行
@@ -543,6 +585,8 @@
 - `remarks` (`string`): 默认发票备注，取自销售订单备注；为空表示未填
 - `buyerDataRestricted` (`boolean`): 渠道按规定不用买家信息建客户档案；订单没客户时页面提示选渠道通用客户
 - `reissueOfInvoiceNo` (`string`): 重开时沿用了日期的那张作废发票号；不是重开为空
+- `orderDiscountLeft` (`number`): 订单级优惠里有效发票还没带走的部分，改件数重算优惠时的上限
+- `unallocatedOrderDiscount` (`number`): 订单级优惠里分不到行的部分（超出各行金额合计的那部分），跟运费走；运费开过为 0
 
 #### `InvoiceDraftResult.OrderLine`
 订单行与它的开票情况。
@@ -553,9 +597,10 @@
 - `variantName` (`string`)
 - `uomCode` (`string`)
 - `orderedQuantity` (`int32`): 下单数量
-- `effectiveQuantity` (`int32`): 有效需求（扣掉取消、退款，取消剩余封顶）
+- `effectiveQuantity` (`int32`): 有效需求（扣掉取消、退款，取消剩余封顶），订单取消时为 0
+- `billableQuantity` (`int32`): 可开件数：订单没取消按有效需求；取消后手工 / B2B 订单按已发件数，渠道订单为 0
 - `invoicedQuantity` (`int32`): 有效发票已开数量
-- `remainingQuantity` (`int32`): 还没开的数量 = 有效需求 − 已开，不小于 0
+- `remainingQuantity` (`int32`): 还没开的数量 = 可开件数 − 已开，不小于 0
 - `unitPrice` (`number`)
 - `lineDiscountAmount` (`number`): 整行折扣，改数量时按占比重算用
 - `lineTaxAmount` (`number`): 整行税额，改数量时按占比重算用
@@ -563,6 +608,8 @@
 - `taxAmount` (`number`): 按没开数量带入的税额（同上）
 - `invoicedDiscountAmount` (`number`): 有效发票已带入的行折扣，改数量时算补齐用
 - `invoicedTaxAmount` (`number`): 有效发票已带入的行税额，改数量时算补齐用
+- `lineOrderDiscountAmount` (`number`): 订单级优惠按各行金额分到整行的部分，改数量时按件数重算这一行该带的优惠
+- `orderDiscountAmount` (`number`): 按没开数量该带的订单级优惠（已开件数的份不再带）
 
 #### `InvoiceEmailDraftResult`
 发邮件弹窗的默认内容。
@@ -628,7 +675,7 @@
 - `salesRep` (`string`): 销售代表名称快照；为空表示未填
 - `remarks` (`string`): 发票备注；为空表示未填
 - `applications` (`InvoiceResult.Application[]`): 收款核销（含已撤销），按时间升序；列表为空
-- `receivableBlock` (`string`): 不能登记收款的原因：NO_CUSTOMER 没有客户 / ORDER_CANCELLED 订单发货前已取消 / ORDER_HAS_MANUAL_PAYMENT 订单开票前在订单上登记过收款；能收或列表为空
+- `receivableBlock` (`string`): 不能登记收款的原因：NO_CUSTOMER 没有客户 / ORDER_CANCELLED 订单发货前已取消 / ORDER_HAS_MANUAL_PAYMENT 订单开票前在订单上登记过收款；已收款的只会带 ORDER_CANCELLED；能收、已作废、已取消或列表为空
 
 #### `InvoiceResult.Application`
 一笔核销：收款单核销或红冲单抵扣。

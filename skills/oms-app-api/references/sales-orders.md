@@ -209,6 +209,7 @@
 - **Response** (`RespData.data`): `PaymentTransactionResponse[]`
 
 #### `POST /app-api/v1/sales-orders/{id}/payments` — 录入支付流水（收款/退款，仅手动建单）
+- **请求说明**: 支持 `X-OMS-Idempotency-Key` 幂等
 - **Path 参数**: `id*` (`string (int64)`)
 - **Body** (`application/json`, 必填): `PaymentTransactionCreateRequest`
 - **Response** (`RespData.data`): `string (int64)`
@@ -446,6 +447,7 @@
 - `remark` (`string`): 备注 / 原因；可空
 - `voided` (`int32`): 是否作废红冲：0 有效 / 1 已作废
 - `invoiceId` (`string (int64)`): 来源发票 id；非空表示发票结算时补记的收款，只能在发票上撤销结算来作废
+- `creditNoteId` (`string (int64)`): 来源红冲单 id；非空表示红冲单退款、或红冲单抵别的订单的发票时记的已退，只能到红冲单上作废
 - `creator` (`string`): 操作人
 - `creatorName` (`string`): 操作人姓名；操作人不是真人或反查不到时为空
 - `createTime` (`string (date-time)`): 创建时间
@@ -1131,6 +1133,8 @@ coveredQty counts original units. qty counts substitute units after applying the
 - `currentTaxAmount` (`number`): 渠道现值税额（币种为 currency）。口径同 currentTotalAmount
 - `currentDiscountAmount` (`number`): 渠道现值折扣额（币种为 currency）。口径同 currentTotalAmount
 - `dutyAmount` (`number`): 关税总额（币种为 currency），参与 OMS 订单总额计算
+- `receivableAmount` (`number`): 应收金额：开过票的部分按发票，没开票的部分按可开件数和订单价格，再减有效红冲单。待收 = 应收 − 已收 + 已退，负数是多收。还没算过的订单、渠道订单等于 totalAmount
+- `refundableAmount` (`number`): 订单上最多还能登记的退款：只算直接登记在订单上的收款和退款，从发票收的钱到红冲单或收款单退。仅详情接口返回
 - `paidAmount` (`number`): 累计已收金额（Σ 未作废收款流水）
 - `refundedAmount` (`number`): 累计已退金额（Σ 未作废退款流水）
 - `totalQuantity` (`int32`): 订单总件数

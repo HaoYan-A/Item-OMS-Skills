@@ -57,12 +57,13 @@ oms sales-orders review approve --ids "$SO_A,$SO_B" --follow --yes
 oms sales-orders review approve --task "$TASK_ID" --item-status FAILED
 oms sales-orders input-schema payment.add --summary
 oms sales-orders payment add "$SO_ID" --data '{"direction":"PAYMENT","amount":"29.95","paymentMethod":"BANK_TRANSFER"}' --yes
+oms sales-orders payment add "$SO_ID" --data '{"direction":"REFUND","amount":"10.00","paymentMethod":"BANK_TRANSFER"}' --yes
 oms sales-orders payment void "$SO_ID" --transaction "$TXN_ID" --yes
 oms sales-orders payment set-status "$SO_ID" --status refunded --yes
 ```
 
 待审核单的规则建议看 reviewResult 和 reviewReason，人工裁决看 reviewVerdict。审核通过后查 fulfillmentDecisionStatus、fulfillmentStatus 和 batches，分清实际建批、等待人工承诺和规则拦截。驳回会取消整单。批量审核每次最多 1,000 个明确选择的 ID，任务终态后查看每项结果。规则配置与规则执行记录见[订单审核规则](rules-review.md)。
 
-手工单可登记 PAYMENT 或 REFUND 流水、作废有效流水或标记财务状态。金额取订单币种。已发货或已完成的单只允许退款类财务状态。退款单是业务单据，到账金额从未作废的退款流水核实。资金操作遇到超时，用支付流水和外部交易号回查结果。
+手工单可登记 PAYMENT 或 REFUND 流水、作废有效流水或标记财务状态。金额取订单币种。已完成、已取消的单不能再收款，仍可登记 REFUND；已发货或已完成的单只允许退款类财务状态。最多能退的金额看 `get "$SO_ID" --fields refundableAmount`，只算直接登记在订单上的钱，从发票收的钱到红冲单或收款单上退。待收 = `receivableAmount` − `paidAmount` + `refundedAmount`，负数是多收。退款单是业务单据，到账金额从未作废的退款流水核实。`payment add` 自动带防重复编号（回显在 `meta.idempotency_key`）：超时后先用支付流水和外部交易号回查，要重试就带 `--idempotency-key <原编号>` 重发同样的内容，不会记两笔。`payment void`、`payment set-status` 不带编号，超时后只回查。
 
 建单改地址、恢复订单和快建商品见[建单与生命周期](sales-lifecycle.md)。处理客户改单、批次和仓库异常见[履约与变更](sales-fulfillment.md)。文件和渠道同步见[附件与导入导出](sales-files.md)。跨订单的销售额、退款、发货时效或 SKU 趋势用 oms-sql 的 sales、fulfillment 字典做只读统计。

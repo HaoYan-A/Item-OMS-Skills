@@ -27,7 +27,7 @@
 | `bill_to_address` | jsonb | 账单地址快照（联系人、公司、电话、邮箱、国家、省州、城市、区县、街道、邮编） |
 | `ship_to_address` | jsonb | 收货地址快照，字段同账单地址 |
 | `subtotal_amount` | numeric | 商品小计：各行金额之和（行金额 = 数量 × 单价 − 行折扣） |
-| `discount_amount` | numeric | 订单级折扣：开票时默认带订单上的值，订单已有有效发票带过（作废、取消的不算）就默认 0；可手改 |
+| `discount_amount` | numeric | 订单级折扣：开票时默认按这张开的件数带订单优惠的份，不超过有效发票还没带走的（作废、取消的不算）；可手改 |
 | `shipping_amount` | numeric | 运费（已扣运费折扣）：开票时默认带订单上的值，订单已有有效发票带过（作废、取消的不算）就默认 0；可手改 |
 | `tax_amount` | numeric | 税额：各行税额之和，订单行的税按本次开票数量占比带入 |
 | `taxes_included` | boolean | 单价是否已含税：是则税额只展示、不计入合计 |
@@ -80,10 +80,11 @@
 | `status` | character varying | 状态：ACTIVE 有效 / REVOKED 已撤销；同一来源对同一发票可以有多行（撤销后再核销） |
 | `revoked_at` | timestamp without time zone | 撤销时刻（UTC） |
 | `revoked_by` | character varying | 撤销人 |
-| `payment_transaction_id` | bigint | 核销时写到订单上的收款流水（收款单核销与红冲抵扣都写），sales_order_payment_transaction 主键；渠道订单不写，为空 |
+| `payment_transaction_id` | bigint | 核销时写到发票所属订单上的收款流水，sales_order_payment_transaction 主键；红冲单抵本订单的发票不写（应收已经减过），渠道订单不写 |
 | `create_time` | timestamp without time zone |  |
 | `update_time` | timestamp without time zone |  |
 | `deleted` | smallint |  |
+| `refund_transaction_id` | bigint | 红冲单抵别的订单的发票时，记到红冲单所属订单上的已退流水，sales_order_payment_transaction 主键；抵本订单发票、收款单核销为空 |
 
 ## bill
 
@@ -165,7 +166,7 @@
 
 ## customer_payment
 
-收款单：客户付来的一笔钱，可以核销到该客户同币种的一张或多张发票；没核销完的就是预收
+收款单：客户付来的一笔钱，可以核销到该客户同币种的一张或多张发票，也可以把没核销的退给客户；都没用掉的就是预收
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
@@ -177,14 +178,36 @@
 | `sales_order_no` | character varying | 关联的销售订单号（录入时快照） |
 | `currency` | character varying | 币种，核销的发票必须同币种 |
 | `amount` | numeric | 收款金额，大于 0，录入后不能改 |
-| `applied_amount` | numeric | 已核销金额：有效核销（invoice_application.status = ACTIVE）金额之和；未核销金额 = 收款金额 − 已核销金额 |
-| `status` | character varying | 状态：UNAPPLIED 未核销 / PARTIALLY_APPLIED 部分核销 / APPLIED 已核销 / VOIDED 已作废；前三种按已核销金额自动算 |
+| `applied_amount` | numeric | 已核销金额：有效核销（invoice_application.status = ACTIVE）金额之和；未核销金额 = 收款金额 − 已核销金额 − 已退款金额 |
+| `status` | character varying | 状态：UNAPPLIED 未核销 / PARTIALLY_APPLIED 部分核销 / APPLIED 已核销 / VOIDED 已作废；前三种按已核销加已退款的金额自动算 |
 | `payment_date` | date | 收款日期（日历日，不带时区） |
 | `payment_method` | character varying | 收款方式：CASH 现金 / BANK_TRANSFER 银行转账 / CARD 刷卡 / CHECK 支票 / THIRD_PARTY 第三方支付 / OTHER 其他；可空 |
 | `reference_no` | character varying | 参考号：银行流水号、支票号等，可空 |
 | `remark` | character varying | 备注，录入后可改 |
 | `attachments` | jsonb | 附件（水单等）：[{fileId, fileName}]，fileId 为 oms_file 主键，录入后可改 |
 | `voided_at` | timestamp without time zone | 作废时刻（UTC） |
+| `void_reason` | character varying | 作废原因 |
+| `create_time` | timestamp without time zone |  |
+| `update_time` | timestamp without time zone |  |
+| `deleted` | smallint |  |
+| `refunded_amount` | numeric | 已退款金额：有效退款（customer_payment_refund.status = ACTIVE）金额之和；已核销 + 已退款不超过收款金额 |
+
+## customer_payment_refund
+
+收款单退款：把收款单里没核销的钱退给客户的一笔钱，币种同收款单；作废不删行，改为 VOIDED 留痕；只记在收款单上，不写订单收付款台账
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `id` | bigint |  |
+| `customer_payment_id` | bigint | 所属收款单，customer_payment 主键 |
+| `amount` | numeric | 退款金额，大于 0，不超过登记时收款单的未核销金额；币种同收款单 |
+| `refund_date` | date | 退款日期（日历日，不带时区） |
+| `refund_method` | character varying | 退款方式：CASH 现金 / BANK_TRANSFER 银行转账 / CARD 刷卡 / CHECK 支票 / THIRD_PARTY 第三方支付 / OTHER 其他；可空 |
+| `reference_no` | character varying | 参考号：银行流水号、支票号等，可空 |
+| `remark` | character varying | 备注 |
+| `status` | character varying | 状态：ACTIVE 有效 / VOIDED 已作废（钱回到收款单） |
+| `voided_at` | timestamp without time zone | 作废时刻（UTC） |
+| `voided_by` | character varying | 作废人 |
 | `void_reason` | character varying | 作废原因 |
 | `create_time` | timestamp without time zone |  |
 | `update_time` | timestamp without time zone |  |
@@ -219,7 +242,7 @@
 
 ## credit_note
 
-红冲单：售后单（仅退款、退货退款）审批通过后生成，冲减客户欠款；额度可核销到同客户同币种的发票，也可退款给客户，没用完的挂在客户名下
+红冲单：售后单（已发货仅退款、未发货仅退款、退货退款）审批通过后生成，冲减客户欠款；额度可核销到同客户同币种的发票，也可退款给客户，没用完的挂在客户名下
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
@@ -253,7 +276,7 @@
 
 ## credit_note_line
 
-红冲单明细：来源售后单的退款行，一行对应一条订单行
+红冲单明细：来源售后单的退款行，一行对应一条订单行；未发货仅退款按发票行拆开，同一订单行可能有几条
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
@@ -267,16 +290,18 @@
 | `variant_name` | character varying | 规格名称（快照） |
 | `uom_code` | character varying | 下单单位（快照） |
 | `quantity` | integer | 售后数量（销售单位），大于 0；PDF 印成负数 |
-| `unit_price` | numeric | 订单行单价（快照）；仅退款改过金额时数量 × 单价不等于行金额 |
+| `unit_price` | numeric | 订单行单价（快照），未发货仅退款取发票行单价；已发货仅退款改过金额时数量 × 单价不等于行金额 |
 | `amount` | numeric | 行红冲金额，等于售后单行退款金额（不含税单价的订单含拆出的税额） |
-| `tax_amount` | numeric | 行税额：订单行税额 ×（这一订单行累计红冲金额 ÷ 订单行整行金额）减去其他有效红冲单已拆的税额，限制在 0 到行红冲金额之间 |
+| `tax_amount` | numeric | 行税额：订单行税额 ×（这一订单行累计红冲金额 ÷ 订单行整行金额）减去其他有效红冲单已拆的税额，限制在 0 到行红冲金额之间；未发货仅退款按发票行的税额算好 |
 | `create_time` | timestamp without time zone |  |
 | `update_time` | timestamp without time zone |  |
 | `deleted` | smallint |  |
+| `invoice_id` | bigint | 冲的是哪张发票，invoice 主键；只有未发货仅退款的明细有值 |
+| `invoice_line_id` | bigint | 冲的是发票的哪一行，invoice_line 主键；只有未发货仅退款的明细有值，有值的不参与按订单行累计拆税，件数从已开票数量里扣掉 |
 
 ## credit_note_refund
 
-红冲单退款：把红冲额度退给客户的一笔钱；作废不删行，改为 VOIDED 留痕；只记在红冲单上，不写订单收款台账
+红冲单退款：把红冲额度退给客户的一笔钱；作废不删行，改为 VOIDED 留痕；同时在红冲单所属订单上记一笔已退
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
@@ -294,3 +319,4 @@
 | `create_time` | timestamp without time zone |  |
 | `update_time` | timestamp without time zone |  |
 | `deleted` | smallint |  |
+| `payment_transaction_id` | bigint | 退款时记到订单上的已退流水，sales_order_payment_transaction 主键；空 = 当时没记到订单的老退款，这部分不从订单应收里减 |

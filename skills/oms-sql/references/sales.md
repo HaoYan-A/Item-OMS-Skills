@@ -98,8 +98,9 @@
 | `archived_at` | timestamp without time zone | 运维归档时间（UTC）；为空表示未归档，归档保留订单与外部来源关系 |
 | `payment_term_id` | bigint | 账期，payment_term 主键；为空表示没设 |
 | `payment_terms_snapshot` | jsonb | 选定时的账期快照：编码、名称、到期规则、天数或几号、预付比例；销售一律从开票日期起算 |
-| `invoice_status` | character varying | 开票进度：NONE 未开票 / PARTIAL 部分开票 / FULL 已开完 / OVER 多开了（已开数量超过有效需求）；只算有效发票（待收款、部分收款、已收款） |
+| `invoice_status` | character varying | 开票进度：NONE 未开票 / PARTIAL 部分开票 / FULL 已开完 / OVER 多开了（已开数量超过可开件数：没取消的订单是有效需求，已取消的手工 / B2B 订单是已发件数，已取消的店铺订单是 0）；只算有效发票（待收款、部分收款、已收款），未发货仅退款冲掉的件数不算已开 |
 | `sales_rep` | character varying | 销售代表名称快照，建单时默认取自客户档案且可改，开票时带出 |
+| `receivable_amount` | numeric | 应收金额 = 有效发票合计 + 现在再开一张票默认带出的金额 - 有效红冲单合计，币种同 currency；待收 = 应收 - 已收 + 已退，负数是多收。空 = 还没算过，按 total_amount 读；渠道订单不写 |
 
 ## sales_order_item
 
@@ -155,7 +156,7 @@
 | `demand_capped_by` | character varying | 最近一次取消剩余数量的操作人（运营账号）；为空表示没取消过 |
 | `bundle_snapshot` | jsonb | 认货时冻结的组套快照。空表示普通商品或尚未认货。包含 bundleVariantId 组套变体、bomVersion 清单版本、setsPerSalesUnit 每个销售单位的套数、components 组件列表（variantId、sku、name、baseQtyPerSet 每套基准量、baseUomCode 基准单位码、uomCode 组套配方里配的单位、quantityPerSet 按配方单位每套几个；早先冻结的快照没有后两项，按基准单位）。unresolvedReason 非空表示不可拆，组件列表为空 |
 | `source_fulfillment_snapshot` | jsonb | 本次渠道已发总数对应的发货 ID 到销售行数量，0 表示已撤销，空对象表示仅有汇总，NULL 表示未采集 |
-| `invoiced_quantity` | integer | 已开票数量：有效发票（待收款、部分收款、已收款）里关联本行的数量之和，由发票侧回写 |
+| `invoiced_quantity` | integer | 已开票数量：有效发票（待收款、部分收款、已收款）里关联本行的数量之和，扣掉未发货仅退款已经红冲掉的件数，由发票侧回写 |
 
 ## sales_order_address
 
@@ -319,7 +320,8 @@
 | `update_time` | timestamp without time zone |  |
 | `deleted` | smallint |  |
 | `sales_order_refund_id` | bigint | 所属退款单 id，仅 direction=REFUND 的流水可能有值；为空表示该笔退款流水没有对应的退款单据（人工录入，或渠道只给了资金流水没给退款单） |
-| `invoice_id` | bigint | 来源发票，invoice 主键：非空表示收款单核销或红冲单抵扣到这张发票时写的收款，只能撤销那笔核销来作废 |
+| `invoice_id` | bigint | 来源发票，invoice 主键：非空表示收款单核销、或别的订单的红冲单抵扣到这张发票时写的收款，只能撤销那笔核销来作废 |
+| `credit_note_id` | bigint | 来源红冲单，credit_note 主键：非空表示红冲单退款、或红冲单抵别的订单的发票时记的已退，只能到红冲单上作废 |
 
 ## sales_order_refund
 
@@ -645,7 +647,7 @@
 
 ## after_sales_order
 
-售后单：挂手工 / B2B 销售订单，从已发货商品里选；仅退款、退货退款、仅退货三种，审批通过后退货类生成退货入库单，退款类等红冲单
+售后单：挂手工 / B2B 销售订单；已发货仅退款、退货退款、仅退货从已发货商品里选，未发货仅退款退开了票但不再发的件数；审批通过后退货类生成退货入库单，退款类等红冲单
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
@@ -653,16 +655,16 @@
 | `after_sales_no` | character varying | 售后单号 RMA-yyyyMMdd-NNNNN，按商户按 UTC 日期取序，同一商户下唯一，取消的不复用 |
 | `sales_order_id` | bigint | 关联的销售订单，sales_order 主键 |
 | `sales_order_no` | character varying | 销售订单号（建单时快照） |
-| `customer_id` | bigint | 客户，customer 主键：订单挂了客户就是它；订单没挂客户时退款类必须选，仅退货可以为空 |
+| `customer_id` | bigint | 客户，customer 主键：订单挂了客户就是它；订单没挂客户时退款类必须选，仅退货可以为空；未发货仅退款取发票上的客户 |
 | `customer_name` | character varying | 客户名称（取客户档案名称的快照）；没有客户时是订单买家名 |
-| `type` | character varying | 售后类型：REFUND_ONLY 仅退款 / RETURN_AND_REFUND 退货退款 / RETURN_ONLY 仅退货 |
+| `type` | character varying | 售后类型：REFUND_ONLY 已发货仅退款 / REFUND_UNSHIPPED 未发货仅退款 / RETURN_AND_REFUND 退货退款 / RETURN_ONLY 仅退货 |
 | `status` | character varying | 状态：DRAFT 草稿（含驳回回来的）/ PENDING_APPROVAL 待审批 / PROCESSING 处理中（审批通过、等下游单据）/ COMPLETED 已完成 / CANCELLED 已取消；处理中与已完成之间按事实自动切换：退货类看当前退货入库单收完或短收关单，退款类看有没有有效红冲单，退货退款两者都要 |
 | `reason` | character varying | 售后原因（用户填写的原文） |
 | `note` | character varying | 备注 |
 | `currency` | character varying | 币种，取订单币种 |
 | `taxes_included` | boolean | 订单单价是否含税（建单时快照）：TRUE 含税，退款金额不另加税 / FALSE 不含税，退款金额含行税分摊 |
 | `refund_amount` | numeric | 退款合计：各行退款金额之和；仅退货为 0 |
-| `return_location_id` | bigint | 退货仓库，location 主键；退货类必填，仅退款为空 |
+| `return_location_id` | bigint | 退货仓库，location 主键；退货类必填，其他类型为空 |
 | `return_location_name` | character varying | 退货仓库名称（快照） |
 | `return_attempt` | integer | 退货入库单第几次生成：审批通过时置 1，当前那张被仓库取消后重新生成时加 1；没生成过为 0 |
 | `return_reference_no` | character varying | 当前退货入库单的批次凭证号 = 售后单号-次数，审批通过时写定，建入库单按它幂等 |
@@ -699,11 +701,11 @@
 | `product_name` | character varying | 品名（订单行快照） |
 | `variant_name` | character varying | 规格名称（订单行快照） |
 | `uom_code` | character varying | 下单单位（订单行快照）；订单行下单单位为空时是商品基准单位 |
-| `quantity` | integer | 售后数量（销售单位），大于 0：退货类占可退货数量，仅退款只说明退的是哪些货 |
-| `unit_price` | numeric | 订单行单价（快照，展示用） |
-| `ordered_quantity` | integer | 保存时订单行的下单数量（快照）；提交、审批时和订单当前值比，变了说明订单改过，要重新保存 |
+| `quantity` | integer | 售后数量（销售单位），大于 0：退货类占可退货数量，已发货仅退款只说明退的是哪些货，未发货仅退款是退掉的没发件数 |
+| `unit_price` | numeric | 订单行单价（快照，展示用）；未发货仅退款取发票行单价 |
+| `ordered_quantity` | integer | 保存时订单行的下单数量（快照），已从订单删除的行是 0；退货退款提交、审批时和订单当前值比，变了说明订单改过，要重新保存 |
 | `line_amount` | numeric | 保存时订单行的整行金额精确值（快照，未舍入）= 下单数量 × 单价 − 行折扣 − 订单优惠分摊 + 行税额（单价含税不加税）；提交、审批时和订单当前值比，变了说明订单改过价，要重新保存 |
-| `refund_amount` | numeric | 这一行的退款金额：退货退款按数量算，仅退款可以改，不超过可退金额；仅退货为 0 |
+| `refund_amount` | numeric | 这一行的退款金额：退货退款按数量算；已发货仅退款可以改，不超过可退金额；未发货仅退款按发票算好；仅退货为 0 |
 | `create_time` | timestamp without time zone |  |
 | `update_time` | timestamp without time zone |  |
 | `deleted` | smallint |  |
@@ -729,6 +731,25 @@
 | `warehouse_sku` | character varying | 退货仓库里的仓库货号，审批时解析 |
 | `external_item_id` | character varying | 退货仓库里的仓库商品档案 ID（location_item.external_item_id），审批时解析 |
 | `warehouse_uom_code` | character varying | 退货仓库的仓库单位：OMS 单位在这个货号上映射到的仓库单位，审批时解析 |
+| `create_time` | timestamp without time zone |  |
+| `update_time` | timestamp without time zone |  |
+| `deleted` | smallint |  |
+
+## after_sales_line_invoice
+
+未发货仅退款的售后明细退在哪张发票的哪一行；同一明细开在几张发票上时从最后一张往前退，一张发票一条。其他售后类型没有
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `id` | bigint |  |
+| `after_sales_order_id` | bigint | 所属售后单，after_sales_order 主键 |
+| `after_sales_line_id` | bigint | 所属售后明细，after_sales_order_line 主键 |
+| `invoice_id` | bigint | 退的是哪张发票，invoice 主键 |
+| `invoice_no` | character varying | 发票号（快照） |
+| `invoice_line_id` | bigint | 退的是发票的哪一行，invoice_line 主键 |
+| `quantity` | integer | 在这一发票行上退几件（销售单位），大于 0 |
+| `amount` | numeric | 在这一发票行上退多少钱：不含税单价的订单含税额；币种同售后单 |
+| `tax_amount` | numeric | 退款金额里的税额，红冲单明细直接用它 |
 | `create_time` | timestamp without time zone |  |
 | `update_time` | timestamp without time zone |  |
 | `deleted` | smallint |  |
