@@ -1,11 +1,11 @@
 # 零售商、货主与仓库地点
 
-> 涵盖：零售商主数据/内置清单/映射/SKU 映射/货主规则、货主主数据与映射、仓库与地点管理。共 **49** 个端点、**43** 个本域 DTO。
+> 涵盖：零售商主数据/内置清单/映射/SKU 映射/货主规则、货主主数据与映射、仓库与地点管理。共 **50** 个端点、**44** 个本域 DTO。
 > 认证、公共请求头、`RespData<T>` / `RespPage<T>` 响应壳与数据类型约定见 `../SKILL.md`；跨多域共用 DTO 见 [common-schemas.md](common-schemas.md)。
 
 ## 接口目录
 
-- **Location 仓库管理**（9）
+- **Location 仓库管理**（10）
   - `GET /app-api/v1/locations` — 分页查询 Location
   - `POST /app-api/v1/locations` — 创建 Location
   - `GET /app-api/v1/locations/{id}` — 获取 Location 详情
@@ -14,6 +14,7 @@
   - `POST /app-api/v1/locations/{id}/plugin-sync/refresh` — 立即刷新：实时拉取插件侧该仓最新信息并整组覆盖落库
   - `PATCH /app-api/v1/locations/{id}/routing` — OMS 端更新 Location 寻仓/路由属性
   - `PATCH /app-api/v1/locations/{id}/switches` — OMS 端更新 Location 开关
+  - `PUT /app-api/v1/locations/{id}/tags` — 更新 Location 标签
   - `GET /app-api/v1/locations/fulfillment-eligible` — 列出当前商户能创建出库单的仓库
 - **Owner 货主映射（商户端）**（5）
   - `GET /app-api/v1/owner-mappings/external-titles` — 拉仓库侧 title 候选（仓库插件清单，fail-soft）
@@ -77,6 +78,7 @@
   - `receivableEnabled` (`boolean`)
   - `enabled` (`boolean`)
   - `sourceStatus` (`string`)
+  - `tag` (`string`): 只返回带这个标签的仓库，整个匹配、区分大小写
 - **Response** (`RespData.data`): `RespPage<LocationResponse>`
 
 #### `POST /app-api/v1/locations` — 创建 Location
@@ -111,6 +113,12 @@
 > 本地自管：切 enabled 启用总闸、fulfillable/sellable/receivable/returnable 四能力开关与 inventoryTracked 库存追踪开关，null 维度不动；不依赖也不调用下游插件能力。关闭启用总闸即整仓移出各类选仓、规则与分仓候选（其余维度的值原样保留）；关闭可履约即移出履约候选；关闭库存追踪后分仓对该仓跳过库存校验；插件导入仓（含未上报 update 能力的仓）同样可切。
 - **Path 参数**: `id*` (`string (int64)`)
 - **Body** (`application/json`, 必填): `LocationUpdateSwitchesRequest`
+- **Response** (`RespData.data`): `boolean`
+
+#### `PUT /app-api/v1/locations/{id}/tags` — 更新 Location 标签
+> 整组替换，空数组即清空；首尾空白会去掉，只差大小写的算同一个。标签只在 OMS 维护，插件导入仓同样可改，插件同步不会覆盖。
+- **Path 参数**: `id*` (`string (int64)`)
+- **Body** (`application/json`, 必填): `LocationUpdateTagsRequest`
 - **Response** (`RespData.data`): `boolean`
 
 #### `GET /app-api/v1/locations/fulfillment-eligible` — 列出当前商户能创建出库单的仓库
@@ -428,6 +436,7 @@
 - `priority` (`int32`): 寻仓优先级：数值越小越优先，默认 100（OMS 本地配置）
 - `shippingZones` (`ShippingZone[]`): 服务范围：country ISO alpha-2 / provinces ISO 3166-2，空数组=不限（OMS 本地配置）
 - `hazmatCertifiedClasses` (`string[]`): 危险品经营资质分类集合（UN 9 大类，CLASS_1..CLASS_9；空=无资质，OMS 本地配置）
+- `tags` (`string[]`): 仓库标签，没有为空数组（OMS 本地维护）
 - `timeZone` (`string`): IANA 时区，解释 cutoffTime 的墙钟基准
 - `effectiveTimeZone` (`string`): 后端实际使用的时区；固定偏移如 +08:00，零偏移为 UTC，地理时区保留名称
 - `timeZoneFallback` (`boolean`): 原时区缺失或非法、实际采用 UTC 默认值时为 true
@@ -479,6 +488,10 @@ OMS 端更新 location 开关（启用总闸 + 履约能力维度）的请求体
 - `receivableEnabled` (`boolean`): 可收货开关：true 可作为采购单/收货单目的仓；null 不动
 - `returnableEnabled` (`boolean`): 可收退货开关：true 可作为退货收货仓（售后单的退货仓库只能选开着的）；null 不动
 - `inventoryTracked` (`boolean`): 库存追踪开关：false 该仓不上报库存，分仓对有 warehouseSku 映射的行跳过库存校验（按可发处理）；null 不动
+
+#### `LocationUpdateTagsRequest`
+更新仓库标签的请求体。
+- `tags*` (`string[]`): 整组替换，空数组即清空；最多 20 个，每个最长 32 个字符；必填，避免漏传字段时把标签清掉
 
 #### `OwnerExternalOptionPageResponse`
 仓库侧 title 候选页响应。

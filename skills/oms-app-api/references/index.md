@@ -1,6 +1,6 @@
 # Item OMS `/app-api` 与 `/gtm-api` 接口速查索引
 
-> 共 **1082** 个端点，覆盖 **29** 个业务分册。不确定归属分册时，可用关键词或路径前缀直接检索本文件，再打开对应分册查看参数与 DTO 定义。
+> 共 **1084** 个端点，覆盖 **29** 个业务分册。不确定归属分册时，可用关键词或路径前缀直接检索本文件，再打开对应分册查看参数与 DTO 定义。
 
 ## 账号、IAM 与商户管理 — [account-merchant.md](account-merchant.md)（45）
 
@@ -629,7 +629,7 @@
 - `PUT /app-api/v1/purchase-orders/settings` — 更新采购管理商户配置
 - `GET /app-api/v1/purchase-orders/tab-counts` — 采购单列表页签计数
 
-## 仓间调拨单 — [transfer.md](transfer.md)（21）
+## 仓间调拨单 — [transfer.md](transfer.md)（22）
 
 - `GET /app-api/v1/transfer-orders` — 分页查询调拨单
 - `POST /app-api/v1/transfer-orders` — 创建调拨单草稿
@@ -639,6 +639,7 @@
 - `POST /app-api/v1/transfer-orders/{id}/approve` — 审批通过并确认
 - `POST /app-api/v1/transfer-orders/{id}/cancel` — 取消调拨
 - `POST /app-api/v1/transfer-orders/{id}/close-short` — 短收关闭
+- `POST /app-api/v1/transfer-orders/{id}/companion-inbound-orders/{inboundOrderId}/cancel` — 取消配套入库单
 - `POST /app-api/v1/transfer-orders/{id}/confirm` — 确认调拨
 - `POST /app-api/v1/transfer-orders/{id}/inbound-orders/{inboundOrderId}/reassign` — 调拨的一张入库单换收货仓
 - `GET /app-api/v1/transfer-orders/{id}/legs` — 调拨单两腿执行
@@ -876,7 +877,7 @@
 - `GET /app-api/v1/suppliers/{supplierId}/procurement-profile` — 获取供应商采购档案（账期/模板/联系人/地址）
 - `PUT /app-api/v1/suppliers/{supplierId}/procurement-profile` — 保存供应商采购档案设置
 
-## 零售商、货主与仓库地点 — [partner-retailers-locations.md](partner-retailers-locations.md)（49）
+## 零售商、货主与仓库地点 — [partner-retailers-locations.md](partner-retailers-locations.md)（50）
 
 - `GET /app-api/v1/builtin-retailers` — 启用中的内置零售商清单（含推荐配置），供零售商表单选择与推荐配置卡使用
 - `GET /app-api/v1/locations` — 分页查询 Location
@@ -887,6 +888,7 @@
 - `POST /app-api/v1/locations/{id}/plugin-sync/refresh` — 立即刷新：实时拉取插件侧该仓最新信息并整组覆盖落库
 - `PATCH /app-api/v1/locations/{id}/routing` — OMS 端更新 Location 寻仓/路由属性
 - `PATCH /app-api/v1/locations/{id}/switches` — OMS 端更新 Location 开关
+- `PUT /app-api/v1/locations/{id}/tags` — 更新 Location 标签
 - `GET /app-api/v1/locations/fulfillment-eligible` — 列出当前商户能创建出库单的仓库
 - `GET /app-api/v1/owner-mappings/external-titles` — 拉仓库侧 title 候选（仓库插件清单，fail-soft）
 - `PUT /app-api/v1/owner-mappings/location-values` — 映射格 upsert（一格一值，已有则覆盖；同仓 title 唯一归属）

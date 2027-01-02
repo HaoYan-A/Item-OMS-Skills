@@ -1,11 +1,11 @@
 ---
 name: oms-app-api
-description: Item OMS 全量用户端 HTTP API（/app-api/** 及 /gtm-api/v1/cms/**，共 1082 个端点）静态接口参考手册，涵盖请求基址、IAM Bearer 认证与租户/商户上下文头、幂等键、统一响应信封与数据类型约定，以及按 29 个业务域拆分的完整接口与数据模型分册。用于帮助外部 AI Agent 与开发者准确了解如何构造 Item OMS 用户端 HTTP 请求与解析响应。
+description: Item OMS 全量用户端 HTTP API（/app-api/** 及 /gtm-api/v1/cms/**，共 1084 个端点）静态接口参考手册，涵盖请求基址、IAM Bearer 认证与租户/商户上下文头、幂等键、统一响应信封与数据类型约定，以及按 29 个业务域拆分的完整接口与数据模型分册。用于帮助外部 AI Agent 与开发者准确了解如何构造 Item OMS 用户端 HTTP 请求与解析响应。
 ---
 
 # Item OMS 用户端 API（`/app-api` 与 `/gtm-api`）参考指南
 
-本 Skill 提供 Item OMS **全量用户端 HTTP 接口（`/app-api/**` 和 `/gtm-api/v1/cms/**`，共 1082 个端点）** 的静态参考文档，聚焦于「如何正确构造 HTTP 请求与解析响应数据」，不包含具体调用工具或鉴权凭证。
+本 Skill 提供 Item OMS **全量用户端 HTTP 接口（`/app-api/**` 和 `/gtm-api/v1/cms/**`，共 1084 个端点）** 的静态参考文档，聚焦于「如何正确构造 HTTP 请求与解析响应数据」，不包含具体调用工具或鉴权凭证。
 
 > 如果宿主已安装 `oms-cli` 且任务仅需完成常规业务查询或操作，可优先使用 `oms-cli`；当你需要编写 HTTP 客户端、集成脚本、自动化测试、查询完整入参/出参字段契约或了解 CLI 未封装的端点时，查阅本 Skill。
 
@@ -52,7 +52,7 @@ description: Item OMS 全量用户端 HTTP API（/app-api/** 及 /gtm-api/v1/cms
 
 ### 1.4 幂等重放（`X-OMS-Idempotency-Key`）
 
-- 仅对明确接入白名单的 JSON 写端点生效（分册中标有「支持 `X-OMS-Idempotency-Key` 幂等」，共 80 个端点，涵盖销售订单、采购单/到货批次/供货关系/采购费用类型、调拨单、销售发票/应付账单/收付款/红冲单/开票设置/单据模板、售后单等核心写接口）；未带该头时按普通请求执行。
+- 仅对明确接入白名单的 JSON 写端点生效（分册中标有「支持 `X-OMS-Idempotency-Key` 幂等」，共 81 个端点，涵盖销售订单、采购单/到货批次/供货关系/采购费用类型、调拨单、销售发票/应付账单/收付款/红冲单/开票设置/单据模板、售后单等核心写接口）；未带该头时按普通请求执行。
 - 幂等作用域为 `(tenantId, merchantId, method, uri, key)`，对**原始 queryString + 原始请求体字节**计算 SHA-256 摘要，因此重试时必须保持字节完全一致（不要改动 JSON 键序或查询串顺序）。
 - 首次请求在途占位租约 **60 秒**；仅在成功（HTTP 2xx 且业务信封 `success: true`）后缓存响应快照 **24 小时**；业务失败（HTTP 200 + `success: false`）或异常不落缓存、占位立即释放，原键重试可重新执行：
   - 同键首个请求仍在执行中 → 返回 **HTTP 409**（业务码 `409900001`），稍后使用原键重试；
@@ -141,14 +141,14 @@ CMS 的内容、视频和社媒接口以及 GTM 的自有产品、竞品调研�
 | [入库单、换仓、同步信封与 Excel 导入](references/inbound-orders.md) | 入库单 CRUD/下发/撤单/收货、入库单换仓、入库回写信封、Excel 导入与入库概览 | 33 |
 | [库存、口径规则、低库存阈值与库存成本](references/inventory.md) | 库存查询与选品、可用/可售口径规则、低库存阈值、库存成本启用/台账/调整、库存看板 | 41 |
 | [采购订单、到货批次、验收与供货关系](references/purchase.md) | 采购单全生命周期、采购选品、到货批次及换收货仓、到货验收与对账、采购费用类型、商品供货关系 | 44 |
-| [仓间调拨单](references/transfer.md) | 调拨单 CRUD/审批/出入库执行/入库单换收货仓/短收关闭、调拨选品 | 21 |
+| [仓间调拨单](references/transfer.md) | 调拨单 CRUD/审批/出入库执行/入库单换收货仓/短收关闭/配套入库单取消、调拨选品 | 22 |
 | [独立运单、面单、物流追踪与报关单](references/shipping-customs.md) | 独立运单、直连面单与渠道/OMS 面单、物流轨迹、进口运单、报关单、运输概览 | 37 |
 | [承运商、发货账户与配送服务映射](references/carrier.md) | 承运商主数据、发货账户、运输服务目录、配送服务档位与映射矩阵、物流映射候选 | 30 |
 | [装运与收货通知单（856 ASN / 945 / 944）](references/notice.md) | 通知单通用查询/重发/忽略/放行、出库装运通知与发货确认、入库收货确认 | 36 |
 | [财务应收、单据模板与账期](references/finance-receivables.md) | 销售发票、客户收款与核销、红冲单与退款、开票设置、单据打印模板、账期字典 | 46 |
 | [财务应付（应付账单与供应商付款）](references/finance-payables.md) | 采购应付账单（Bill）与供应商付款单（SupplierPayment）及核销 | 18 |
 | [客户与供应商主数据](references/partner-customers-suppliers.md) | 客户档案/地址/联系人/Excel 导入/地区字典，供应商档案/采购资料/联系人/地址/映射 | 38 |
-| [零售商、货主与仓库地点](references/partner-retailers-locations.md) | 零售商主数据/内置清单/映射/SKU 映射/货主规则、货主主数据与映射、仓库与地点管理 | 49 |
+| [零售商、货主与仓库地点](references/partner-retailers-locations.md) | 零售商主数据/内置清单/映射/SKU 映射/货主规则、货主主数据与映射、仓库与地点管理 | 50 |
 | [自建应用、Webhook 与 MCP 日志](references/plugin-custom-apps.md) | 商户级与租户级自建应用、静态 API Key、Webhook 目标管理与投递监控、MCP 调用日志 | 54 |
 | [连接中心与插件安装](references/plugin-connections.md) | 渠道/仓储/承运商连接中心、插件安装实例、应用市场目录、插件 Skill、当前能力矩阵、插件错误码目录与图标 | 36 |
 | [GTM 市场增长中心](references/gtm.md) | 自有产品、竞品调研与改稿、活动计划、图文审核与分发、自动获客、落地页、线索与归因 | 77 |

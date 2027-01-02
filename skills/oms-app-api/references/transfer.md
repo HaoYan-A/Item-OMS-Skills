@@ -1,6 +1,6 @@
 # 仓间调拨单
 
-> 涵盖：调拨单 CRUD/审批/出入库执行/短收关闭、调拨选品。共 **21** 个端点、**24** 个本域 DTO。
+> 涵盖：调拨单 CRUD/审批/出入库执行/短收关闭、调拨选品。共 **22** 个端点、**26** 个本域 DTO。
 > 认证、公共请求头、`RespData<T>` / `RespPage<T>` 响应壳与数据类型约定见 `../SKILL.md`；跨多域共用 DTO 见 [common-schemas.md](common-schemas.md)。
 
 ## 接口目录
@@ -8,7 +8,7 @@
 - **调拨单选品**（2）
   - `GET /app-api/v1/transfer-orders/item-candidates` — 搜索选品候选
   - `POST /app-api/v1/transfer-orders/item-candidates/lookup` — 按编码精确查找选品候选
-- **TransferOrder 调拨单**（19）
+- **TransferOrder 调拨单**（20）
   - `GET /app-api/v1/transfer-orders` — 分页查询调拨单
   - `POST /app-api/v1/transfer-orders` — 创建调拨单草稿
   - `GET /app-api/v1/transfer-orders/{id}` — 调拨单详情（含行）
@@ -17,6 +17,7 @@
   - `POST /app-api/v1/transfer-orders/{id}/approve` — 审批通过并确认
   - `POST /app-api/v1/transfer-orders/{id}/cancel` — 取消调拨
   - `POST /app-api/v1/transfer-orders/{id}/close-short` — 短收关闭
+  - `POST /app-api/v1/transfer-orders/{id}/companion-inbound-orders/{inboundOrderId}/cancel` — 取消配套入库单
   - `POST /app-api/v1/transfer-orders/{id}/confirm` — 确认调拨
   - `POST /app-api/v1/transfer-orders/{id}/inbound-orders/{inboundOrderId}/reassign` — 调拨的一张入库单换收货仓
   - `GET /app-api/v1/transfer-orders/{id}/legs` — 调拨单两腿执行
@@ -84,13 +85,14 @@
 - **Response** (`RespData.data`): `boolean`
 
 #### `POST /app-api/v1/transfer-orders/{id}/approve` — 审批通过并确认
-> PENDING_APPROVAL 转 APPROVED：两端能力与商品配对校验、建出库腿（源仓占用入场，可用量不足拒绝）、事务提交后同步派单源仓，下发失败挂异常旗可重试。返回 true = 出库腿已下发；false = 下发未成功，异常保留（详情见出库单）
+> PENDING_APPROVAL 转 APPROVED：两端能力与商品配对校验、建出库腿（源仓占用入场，可用量不足拒绝，allowInsufficientStock=true 时照常建单）、事务提交后同步派单源仓，下发失败挂异常旗可重试。返回 true = 出库腿已下发；false = 下发未成功，异常保留（详情见出库单）
 - **请求说明**: 支持 `X-OMS-Idempotency-Key` 幂等
 - **Path 参数**: `id*` (`string (int64)`)
+- **Body** (`application/json`, 可选): `TransferOrderConfirmRequest`
 - **Response** (`RespData.data`): `boolean`
 
 #### `POST /app-api/v1/transfer-orders/{id}/cancel` — 取消调拨
-> 仅 APPROVED 且零发货可用：向出库腿发起撤单，撤单确认事件到达后转 CANCELLED（最终一致）；撤单被拒挂 CANCEL_REJECTED 异常旗。cancelShippingOrders 是对出库腿关联运单的选择，出库腿实际取消后才处理
+> 仅 APPROVED 且零发货可用：向出库腿发起撤单，撤单确认事件到达后转 CANCELLED（最终一致）；撤单被拒挂 CANCEL_REJECTED 异常旗。cancelShippingOrders 是对出库腿关联运单的选择，出库腿实际取消后才处理；force=true 时仓库没撤成也在 OMS 取消。出库腿取消后自动撤配套入库单，没撤成的留着
 - **请求说明**: 支持 `X-OMS-Idempotency-Key` 幂等
 - **Path 参数**: `id*` (`string (int64)`)
 - **Body** (`application/json`, 可选): `TransferOrderCancelRequest`
@@ -103,10 +105,18 @@
 - **Body** (`application/json`, 可选): `TransferOrderCloseShortRequest`
 - **Response** (`RespData.data`): `boolean`
 
+#### `POST /app-api/v1/transfer-orders/{id}/companion-inbound-orders/{inboundOrderId}/cancel` — 取消配套入库单
+> 仅已取消的调拨单可用：撤它留下的配套入库单。force=true 时仓库不同意或联系不上也在 OMS 取消，仓库可能照样收货；已开始收货的不能取消
+- **请求说明**: 支持 `X-OMS-Idempotency-Key` 幂等
+- **Path 参数**: `id*` (`string (int64)`)，`inboundOrderId*` (`string (int64)`)
+- **Body** (`application/json`, 可选): `TransferCompanionInboundCancelRequest`
+- **Response** (`RespData.data`): `boolean`
+
 #### `POST /app-api/v1/transfer-orders/{id}/confirm` — 确认调拨
 > 审批开关关闭时的直达入口：DRAFT 转 APPROVED，编排同审批通过；开关开启时草稿须走提交 / 审批。返回值同审批通过
 - **请求说明**: 支持 `X-OMS-Idempotency-Key` 幂等
 - **Path 参数**: `id*` (`string (int64)`)
+- **Body** (`application/json`, 可选): `TransferOrderConfirmRequest`
 - **Response** (`RespData.data`): `boolean`
 
 #### `POST /app-api/v1/transfer-orders/{id}/inbound-orders/{inboundOrderId}/reassign` — 调拨的一张入库单换收货仓
@@ -226,14 +236,23 @@ A source unit and the warehouse SKU selected for that unit. Pass the requested q
 - `code` (`string`): 查找的编码（去掉首尾空白）
 - `candidates` (`TransferItemCandidateResult[]`): 命中的商品；可能 0 个或多个，多个时由使用者挑
 
+#### `TransferCompanionInboundCancelRequest`
+调拨单取消后，再次取消它留下的配套入库单；整个请求体可以不传。
+- `force` (`boolean`): 仓库不同意或联系不上时是否只在 OMS 取消（仓库可能照样收货）；不传或 false 时仓库没撤成就报错
+
 #### `TransferOrderCancelRequest`
 取消调拨请求。
 - `cancelShippingOrders` (`boolean`): 是否同步取消出库腿的关联运单并处理面单：true 取消（经 OMS 物流买的面单向承运商作废申请退款， 上传面单在 OMS 本地作废）/ false 保留；不传表示弹窗没给这个选项（没有可取消的运单）， 按默认处理。出库腿实际取消后才执行
+- `force` (`boolean`): 仓库不同意撤单、没答复或核实不了时，是否只在 OMS 取消（仓库可能照样发货，由用户线下处理）；不传或 false 时仓库没撤成就报错、调拨单不取消
 
 #### `TransferOrderCloseShortRequest`
 短收关闭请求。
 - `shortReasonCode` (`string`): 长度: [0, 64]；短收原因码（开放词表，可空；给定时落到全部缺口行）
 - `note` (`string`): 核销备注（可空，落时间线）
+
+#### `TransferOrderConfirmRequest`
+确认 / 审批通过调拨单的请求，整个请求体可以不传。
+- `allowInsufficientStock` (`boolean`): 调出仓可用量不足时是否仍然建出库单；不传或 false 时缺货报错、调拨单停在原状态
 
 #### `TransferOrderCreateRequest`
 Transfer draft with a source, a different destination and the complete line list.
@@ -257,6 +276,7 @@ One variant and source warehouse unit per line.
 调拨单两腿执行响应（雪花 ID 字段由框架全局 Long 转 String 序列化）。
 - `outboundLeg` (`TransferOrderLegsResponse.OutboundLegResponse`): 出库腿，未确认建腿前为 null
 - `batches` (`TransferOrderLegsResponse.BatchResponse[]`): 发运批次，按发生顺序
+- `companionInbounds` (`TransferOrderLegsResponse.InboundLegResponse[]`): 配套入库单，不是收货腿
 
 #### `TransferOrderLegsResponse.BatchLineResponse`
 批次内的一行发货明细。

@@ -8,11 +8,12 @@
 oms locations list --type WAREHOUSE --enabled true --size 20
 oms locations list --status active --source-status ACTIVE --receivable-enabled true --size 20
 oms locations list --keyword 'CA' --size 10
+oms locations list --tag Factory --size 20
 oms locations get <locationId>
 oms locations fulfillment-eligible
 ```
 
-- `list` 支持的筛选参数：`--keyword`（按地点名称模糊查询）、`--type`（`WAREHOUSE | STORE | VIRTUAL | DROPSHIP`）、`--status`（`active | inactive | maintenance`）、`--enabled`（`true | false`）、`--source-status`（`ACTIVE | DETACHED`）、`--receivable-enabled`（`true | false`）。
+- `list` 支持的筛选参数：`--keyword`（按地点名称模糊查询）、`--type`（`WAREHOUSE | STORE | VIRTUAL | DROPSHIP`）、`--status`（`active | inactive | maintenance`）、`--enabled`（`true | false`）、`--source-status`（`ACTIVE | DETACHED`）、`--receivable-enabled`（`true | false`）、`--tag`（标签完全一致，区分大小写）。
 - `fulfillment-eligible` 返回当前商户具备履约资格的仓库列表；具体自动分仓逻辑见[自动分仓规则](rules-dispatch.md)。
 
 ## 第 2 节 新建、编辑与插件单仓刷新
@@ -70,6 +71,13 @@ oms locations routing-set <locationId> --data '{"clearFields":["dailyOutboundLim
 | `latitude` / `longitude` | 纬度 `[-90, 90]`、经度 `[-180, 180]` |
 | `contactEmail` | 仓库发件联系邮箱（供运单打单等场景使用） |
 | `clearFields` | 显式清空以下可空字段：`timeZone`、`cutoffTime`、`handlingDays`、`dailyOutboundLimit`、`latitude`、`longitude`、`contactEmail` |
+
+标签用 `tags-set` 改，自营仓和插件仓都能打，只存在 OMS，仓库同步不会覆盖。**整组替换**，改之前先 `get` 取现有 `tags`，传 `[]` 清空；最多 20 个，每个最长 32 字，大小写不同算同一个。自动化规则可以按标签判断仓库。
+
+```bash
+oms locations tags-set <locationId> --data '{"tags":["Factory","Overseas"]}' --preview
+oms locations tags-set <locationId> --data '{"tags":["Factory","Overseas"]}' --yes
+```
 
 与仓库开关的分工：
 - 决定仓库是否参与履约/对外可售/收货/退货/追踪库存（`enabled`、`fulfillableEnabled`、`sellableEnabled`、`receivableEnabled`、`returnableEnabled`、`inventoryTracked`），走 `oms connections warehouses switches-set <locationId>`（见[仓库连接](connections-warehouse.md)）。

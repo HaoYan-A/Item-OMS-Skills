@@ -172,6 +172,7 @@
 | `enabled` | boolean | 启用总闸（商户本地开关）：true 启用 / false 停用。停用的仓不进任何业务选仓、规则与分仓候选，已建单据不受影响；四个能力开关与库存追踪开关的值原样保留，只是整体不生效。与 status 各管各的——status 是来源系统推来的可用状态镜像，本列是商户自己的意愿，两者都通过才算这个仓可用 |
 | `contact_email` | character varying | 发货联系邮箱：经 OMS 物流连接询价、买面单时用作发货地址的邮箱，例 warehouse@example.com；商户在 OMS 维护，仓库插件同步不覆盖；为空时从出库单建出的运单发货地址没有邮箱，询价会被拦下 |
 | `accounting_code` | character varying | 仓库在来源系统里的会计编码，例 889；由仓库插件同步，插件没给时保留原值；不保证唯一，为空表示来源系统没有（例如自营仓） |
+| `tags` | jsonb | 仓库标签，JSON 字符串数组，例 ["Factory","West"]；商户在 OMS 里维护，仓库插件同步不改它；空数组表示没有标签 |
 
 ## supplier
 

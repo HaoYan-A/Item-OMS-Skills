@@ -75,6 +75,7 @@
 | `custom_po_no` | character varying | 商户自己的采购单号，只有采购到货批次生成的单从采购单带入，一批多张采购单时用逗号拼在一起；其余来源为空，仓库快照不覆盖 |
 | `retry_exception_type` | character varying | 重试开始前的下发异常类型，仅供重试结束时判定异常变化 |
 | `retry_exception_reason` | character varying | 重试开始前的下发异常原因，重试结束、认领或取消时与类型一并清空 |
+| `related_transfer_no` | character varying | 配套的调拨单号，例 TR-20260813-00001：这张入库单收的货由该调拨单从同一个仓发出；接口导入时给出，原样记录、不校验是否存在；不是调拨的收货单（收货单看 source_doc_type = TRANSFER_ORDER），不计入调拨收货；空表示没有配套调拨单 |
 
 ## inbound_order_line
 
