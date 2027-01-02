@@ -30,7 +30,7 @@
   - `GET /app-api/v1/customer-payments/summary` — 列表顶部汇总：各状态张数，未核销金额按币种；带客户时就是该客户的预收余额
 - **Document Template 单据模板（发票、应付账单、红冲单）**（10）
   - `GET /app-api/v1/invoice-templates` — 当前商户某种单据的全部模板，按创建先后
-  - `POST /app-api/v1/invoice-templates` — 新建单据模板：从这种单据的内置默认开始或复制同类型的一套；这种单据还没有默认模板时新建的就是默认
+  - `POST /app-api/v1/invoice-templates` — 新建单据模板：从这种单据的内置默认开始、复制同类型的一套，或按给定内容（mode、config、code）建；这种单据还没有默认模板时新建的就是默认
   - `GET /app-api/v1/invoice-templates/{id}` — 单据模板详情
   - `PUT /app-api/v1/invoice-templates/{id}` — 整份保存单据模板：先用这种单据的示例数据试渲染，模板有错就拦下；版本号加 1 并记一版历史
   - `DELETE /app-api/v1/invoice-templates/{id}` — 删除单据模板；默认模板、已有单据（含作废的）用过的模板不能删
@@ -195,7 +195,7 @@
 - **Query 参数**: `docType*` (`string`, 枚举: `INVOICE | BILL | CREDIT_NOTE`)
 - **Response** (`RespData.data`): `InvoiceTemplateSummaryResult[]`
 
-#### `POST /app-api/v1/invoice-templates` — 新建单据模板：从这种单据的内置默认开始或复制同类型的一套；这种单据还没有默认模板时新建的就是默认
+#### `POST /app-api/v1/invoice-templates` — 新建单据模板：从这种单据的内置默认开始、复制同类型的一套，或按给定内容（mode、config、code）建；这种单据还没有默认模板时新建的就是默认
 - **请求说明**: 支持 `X-OMS-Idempotency-Key` 幂等
 - **Body** (`application/json`, 必填): `InvoiceTemplateCreateRequest`
 - **Response** (`RespData.data`): `string (int64)`
@@ -777,6 +777,9 @@
 - `docType*` (`string`): 枚举: `INVOICE | BILL | CREDIT_NOTE`；哪种单据的模板：INVOICE 发票 / BILL 应付账单 / CREDIT_NOTE 红冲单；建好后不能改
 - `name*` (`string`): 长度: [0, 64]
 - `copyFromId` (`string (int64)`): 复制哪套模板（只能是同一种单据的）；为空从这种单据的内置默认开始
+- `mode` (`string`): 格式: `CONFIG|CODE`；按给定内容新建时传：CONFIG 配置模式 / CODE 代码模式；传了就用下面的配置和代码，不看 copyFromId
+- `config` (`InvoiceTemplateConfig`): 给定内容的配置；缺的项按默认补
+- `code` (`string`): 长度: [0, 100000]；给定内容的模板代码，代码模式必填；配置模式忽略
 
 #### `InvoiceTemplatePreviewRequest`
 用还没保存的模板预览 PDF。

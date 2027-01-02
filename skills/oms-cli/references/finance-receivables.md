@@ -190,6 +190,6 @@ oms document-templates delete 2071234567890123900 --preview
 oms document-templates delete 2071234567890123900 --yes
 ```
 
-- `create` 后 `docType` 不可修改；传 `copyFromId` 可从同类型现有模板复制。
+- `create` 后 `docType` 不可修改；传 `copyFromId` 可从同类型现有模板复制；传 `mode`（及 `config`、`code`）则直接按给定内容新建，此时不看 `copyFromId`，服务端先试渲染，有错就不建。
 - `save` 在服务端先试渲染验证通过才递增 `versionNo`（内部请求超时 60s）；`mode: "CODE"` 时必填非空 `code`（最大 100000 字符），`mode: "CONFIG"` 会丢弃自定义 `code`。务必传 `--if-version <versionNo>` 防止覆盖他人修改。
 - **高危二次确认红线**：`document-templates delete`（仅可删除非默认且未被单据引用的模板）在 `--preview` 返回 `risk: "high"`，须先预览再等用户新一轮确认后带 `--yes` 执行。
