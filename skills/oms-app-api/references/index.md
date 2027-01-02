@@ -1156,7 +1156,7 @@
 - `DELETE /app-api/notification-subscriptions` — 恢复推荐设置：删掉我的全部显式设置
 - `PUT /app-api/notification-subscriptions/batch` — 批量修改我的通知开关
 - `GET /app-api/v1/files/{id}/download` — 按文件 ID 下载（带商户归属校验）
-- `GET /app-api/v1/files/stream` — 预览/下载文件
+- `GET /app-api/v1/files/stream` — 按存储路径预览文件（带商户归属校验）
 - `POST /app-api/v1/files/upload` — 上传文件（支持图片/文档）
 - `GET /app-api/v1/geo/regions` — 查询国家列表
 - `GET /app-api/v1/geo/regions/cities` — 按国家和省州查询城市列表

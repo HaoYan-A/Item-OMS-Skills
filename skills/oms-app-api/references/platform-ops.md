@@ -13,7 +13,7 @@
   - `GET /app-api/changelogs/summary` — 日志中心汇总：时间窗内的变更条数、趋势与改动最多的单据类型
 - **File - 文件流式访问**（2）
   - `GET /app-api/v1/files/{id}/download` — 按文件 ID 下载（带商户归属校验）
-  - `GET /app-api/v1/files/stream` — 预览/下载文件
+  - `GET /app-api/v1/files/stream` — 按存储路径预览文件（带商户归属校验）
 - **File - 文件上传**（1）
   - `POST /app-api/v1/files/upload` — 上传文件（支持图片/文档）
 - **Geo 公共地区字典**（4）
@@ -88,13 +88,13 @@
 ### File - 文件流式访问
 
 #### `GET /app-api/v1/files/{id}/download` — 按文件 ID 下载（带商户归属校验）
-> 按文件 id 下载。 与 `/stream` 那条路不同，这里**不**加 `@TenantIgnore`：文件记录的查询走 租户 / 商户上下文过滤，别的商户的文件在这里查不到，所以业务数据（如订单导出结果）只能走这条路 下载。响应用 `attachment`，浏览器直接落盘。
+> 按文件 id 下载。 响应用 `attachment`，浏览器直接落盘。
 - **请求说明**: 文件不存在或跨商户归属不匹配返回 `HTTP 404`（空体）；流式读取异常返回 `HTTP 500` + `text/plain`（非 `RespData`）
 - **Path 参数**: `id*` (`string (int64)`)
 - **Response**: 二进制流 / 文件下载（非 `RespData` 信封）
 
-#### `GET /app-api/v1/files/stream` — 预览/下载文件
-- **请求说明**: 免 `x-tenant-id` 与 `x-merchant-id`（需 `Authorization: Bearer`；不查库直出对象存储流）；异常时返回 `HTTP 500` + `text/plain`（非 `RespData`）
+#### `GET /app-api/v1/files/stream` — 按存储路径预览文件（带商户归属校验）
+- **请求说明**: 文件不存在或跨商户归属不匹配返回 `HTTP 404`（空体）；流式读取异常返回 `HTTP 500` + `text/plain`（非 `RespData`）
 - **Query 参数**: `path*` (`string`)
 - **Response**: 二进制流 / 文件下载（非 `RespData` 信封）
 

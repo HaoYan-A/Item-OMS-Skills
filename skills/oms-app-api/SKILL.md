@@ -37,7 +37,6 @@ description: Item OMS 全量用户端 HTTP API（/app-api/** 及 /gtm-api/v1/cms
   - `GET /app-api/v1/catalog/agent/images/proxy`
 - **不要传 `x-tenant-id` 与 `x-merchant-id`**：
   - `/app-api/iam/invitation-acceptance/**`（受邀人查看/接受邀请，租户由邀请记录决定；**切勿**携带受邀人尚未归属的 `x-tenant-id`，否则租户过滤器会直接返回 `403`）
-  - `GET /app-api/v1/files/stream`（需 `Authorization: Bearer`，直出对象存储流，免 `x-tenant-id` 与 `x-merchant-id`）
 - **可选 `x-merchant-id`（行为随是否传入变化）**：
   - `GET /app-api/v1/search`：传入 `x-merchant-id` 时仅搜索该商户；省略时自动跨当前登录用户在当前租户下获授权的全部商户搜索
 - **免 `x-merchant-id`（仅需 `Authorization` + `x-tenant-id`；调用时建议不传，避免带入跨租户残留商户头触发 `403`）**：
